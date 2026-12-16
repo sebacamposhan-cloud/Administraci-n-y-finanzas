@@ -38,10 +38,7 @@ const rows=()=>state.history
 const byCell=i=>rows().filter(r=>cell(r)===i)
 const unlocked=()=>Math.min(5,1+Math.max(0,...state.results.filter(r=>r.pass).map(r=>r.level)))
 const title=n=>route[n]||'Test personalizado'
-let closeSite
 function view(html,learn=false){
- closeSite?.()
- closeSite=null
  $('#backCards').hidden=learn===-1||!!state.run
  $('[data-act="portal"]').disabled=!!state.run
  $('main').oninput=null
@@ -330,14 +327,14 @@ document.addEventListener('click',event=>{
  }
  save();question();return
  }
- const routes={portal:'#inicio',home:'#test',learn:'#lecciones',site:'#3d'}
+ const routes={portal:'#inicio',home:'#test',learn:'#lecciones',site:'#asientos'}
  if(Object.hasOwn(routes,a)&&location.hash!==routes[a]){
  location.hash=routes[a]
  return
  }
  switch(a){
  case 'portal':view(portalCards(),-1);break
- case 'site':closeSite=siteView(state,save,view);break
+ case 'site':siteView(state,save,view);break
  case 'home':home();break
  case 'learn':learn();break
  case 'category':{
@@ -384,7 +381,7 @@ all('nav button').forEach((b,i)=>{
 function openRoute(){
  if(state.run)return question()
  switch(location.hash){
- case '#3d':closeSite=siteView(state,save,view);break
+ case '#3d':case '#asientos':siteView(state,save,view);break
  case '#test':home();break
  case '#lecciones':learn();break
  default:view(portalCards(),-1)

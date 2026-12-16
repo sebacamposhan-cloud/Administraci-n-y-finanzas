@@ -12,12 +12,10 @@ Ver [auditoría](AUDITORIA.md) para procedencia, supuestos y limitaciones.
 
 Descarga Obra.html mediante el botón de descarga de GitHub y ábrelo en un navegador moderno. Para regenerarlo a partir de los módulos ejecuta `node portable.mjs`. Los navegadores pueden restringir la persistencia en archivos locales. Exporta el respaldo con frecuencia.
 
-## Obra Mirador
+## Asientos contables
 
-Entra en 3D para practicar Debe y Haber. Hay 56 casos independientes repartidos en siete zonas. Usa Anterior y Siguiente o elige un caso del menú. En cada fila escribe o elige la cuenta, selecciona su clasificación y registra el monto en pesos en una sola columna. Puedes ingresar las filas en cualquier orden.
-
-Alterna entre Tabla y Ver en 3D sin perder el borrador de cada ejercicio durante la sesión. Los borradores se descartan al recargar la página.
+La app propone 56 enunciados en orden aleatorio, primero los pendientes. Elige la cuenta y su clasificación e ingresa el monto en pesos al Debe o al Haber. Usa Siguiente para pasar de ejercicio. Los borradores se conservan mientras sigas en el taller.
 
 ## Publicación sin mezcla de versiones
 
-Edita template.html y los módulos fuente. Ejecuta `node portable.mjs` antes de subir cambios para generar index.html y Obra.html en conjunto. Ambos contienen estilos, JavaScript y Three.js de la misma revisión. Usa #inicio, #test, #lecciones o #3d para acceder directamente a cada pantalla. Los intentos en curso tienen prioridad.
+Edita template.html y los módulos fuente. Ejecuta `node portable.mjs` antes de subir cambios para generar index.html y Obra.html en conjunto. Ambos contienen estilos, JavaScript de la misma revisión. Usa #inicio, #test, #lecciones o #asientos para acceder directamente a cada pantalla. Los intentos en curso tienen prioridad.

@@ -1,12 +1,12 @@
 import {stations,journalCases,explainLine,postingError} from "./simulation.js"
 import {fmt,number,classes} from "./ledger.js"
-import {buildSite} from './model.js'
+
 import {shuffle} from './bank.js'
 
 export const symbols=[
  '<rect x="19" y="13" width="44" height="57" rx="5"/><path d="m27 30 4 4 7-9m-11 21 4 4 7-9m5-11h12m-12 16h12M27 60h28"/>',
  '<path d="M40 24Q27 13 8 18v43q20-5 32 6 12-11 32-6V18q-19-5-32 6v43M17 30l14 3m-14 9 14 3m18-12 14-3m-14 15 14-3"/>',
- '<path d="M40 6 70 23v34L40 74 10 57V23Zm0 34 30-17M40 40 10 23m30 17v34M25 15l30 17v17"/>'
+ '<rect x="9" y="12" width="62" height="56" rx="5"/><path d="M9 28h62M40 28v40M17 40h15m16 0h15M17 53h15m16 0h15"/>'
 ]
 export function portalCards(){
  return `<div class="welcome"><div class="eyebrow">Construcción Civil &nbsp; / &nbsp; Administración y Finanzas</div>
@@ -14,7 +14,7 @@ export function portalCards(){
  <div class="portals">${[
  ['home','Test','Mide tu nivel, practica fórmulas o avanza en la ruta de dominio.','Configurar evaluación'],
  ['learn','Lecciones','Estudia las tres materias con ejemplos resueltos y práctica inmediata.','Abrir biblioteca'],
- ['site','3D','Practica Debe y Haber con 56 ejemplos en una obra interactiva.','Practicar asientos']
+ ['site','Asientos contables','Lee el enunciado y completa el Debe y el Haber. Practica con 56 operaciones.','Resolver un asiento']
  ].map(([action,name,description,link],i)=>`<button class="portal" data-act="${action}">
  <span class="art"><svg viewBox="0 0 80 80" aria-hidden="true">${symbols[i]}</svg></span>
  <span class="portalname">${name}</span><span class="desc">${description}</span><span class="jump">${link} <span>→</span></span></button>`).join('')}</div></div>`
@@ -23,20 +23,22 @@ export function portalCards(){
 export function siteView(state,save,view){
  const find=id=>document.getElementById(id)
  const progress=state.postings??={index:0,filter:-1,solved:[]}
- let filter=progress.filter,index=progress.index,scene=false
+ const solved=new Set(progress.solved)
+ const order=shuffle(journalCases.map((_,i)=>i)).sort((a,b)=>Number(solved.has(a))-Number(solved.has(b)))
+ let filter=-1,index=order[0]
  const drafts=new Map()
  const cash=n=>n?'$'+fmt(n):'—'
- const subset=()=>journalCases.map((_,i)=>i).filter(i=>filter<0||journalCases[i].zone===filter)
+ const subset=()=>order.filter(i=>filter<0||journalCases[i].zone===filter)
  view(`<div id="construction">
- <div class="spread"><div><div class="eyebrow">Obra Mirador · Taller 3D</div><h1>Debe y Haber</h1></div>
- <div id="modes" class="row"><button data-post="table">Tabla</button><button data-post="scene">Ver en 3D</button></div></div>
+ <div class="eyebrow">Práctica de Debe y Haber</div><h1>Asientos contables</h1>
+
  <div class="spread pager"><div class="row"><button data-post="prev">← Anterior</button><b id="position"></b><button class="primary" data-post="next">Siguiente →</button></div>
- <div class="row"><select aria-label="Filtrar por zona" id="area">${['Todas las zonas',...stations].map((n,i)=>`<option value="${i-1}">${n}</option>`).join('')}</select><select aria-label="Ir al ejemplo" id="goCase"></select></div></div>
- <section id="mission"></section><div id="scene" hidden>
- <div id="model" data-names="${stations.join('|')}"></div>
- <div class="spread controls"><small>Gira la maqueta o toca una zona para ver sus asientos.</small>
- <div class="row">${['left','right','out','in','reset'].map((v,i)=>`<button data-post="move" value="${v}" aria-label="${['Girar izquierda','Girar derecha','Alejar','Acercar','Centrar'][i]}">${['↶','↷','−','+','Centrar'][i]}</button>`).join('')}</div></div>
- <div id="zones" class="row"></div></div>
+ <div class="row"><select aria-label="Filtrar por tema" id="area">${['Todos los temas',...stations].map((n,i)=>`<option value="${i-1}">${n}</option>`).join('')}</select><select aria-label="Ir al ejemplo" id="goCase"></select></div></div>
+ <section id="mission" aria-live="polite"></section>
+
+
+
+
 
  <div id="tally"></div>
  <details><summary>¿Cómo elijo entre Debe y Haber?</summary><p>Primero identifica las cuentas que cambian. Después decide si cada una aumenta o disminuye.</p>
@@ -45,7 +47,7 @@ export function siteView(state,save,view){
  <p>Comprueba que la suma del Debe coincida con la del Haber. Revisa también el sentido de cada movimiento. CP significa corto plazo y LP, largo plazo.</p></details>
  <small>Casos independientes en pesos chilenos. Se omiten impuestos y descuentos de remuneraciones para aislar cada asiento.</small></div>`,2)
  const root=find('construction')
- let model
+
  function chooseArea(i){
  filter=i
  index=subset()[0]
@@ -110,20 +112,20 @@ export function siteView(state,save,view){
  find('position').textContent=(pos+1)+' / '+ids.length
  root.querySelector('[data-post=prev]').disabled=pos===0
  root.querySelector('[data-post=next]').textContent=pos===ids.length-1?'Volver al primero ↻':'Siguiente →'
- for(const b of find('modes').children)b.classList.toggle('chosen',(b.dataset.post==='scene')===scene)
- find('zones').innerHTML=stations.map((n,i)=>`<button data-post="zone" value="${i}" class="${item.zone===i?'chosen':''}">${i+1} · ${n}</button>`).join('')
- find('scene').hidden=!scene
- if(scene){
- model??=buildSite(find('model'),chooseArea)
- model.update(item.zone,item.title)
- }
+
+
+
+
+
+
+
  const show=!!message
- find('mission').innerHTML=`<div class="eyebrow">${stations[item.zone]} · ${item.rows.length===2?'Asiento simple':'Asiento compuesto'}</div>
- <h2>${item.title}</h2><p>${item.prompt}</p>
+ find('mission').innerHTML=`<div class="eyebrow">Enunciado · ${pos+1} de ${ids.length}</div>
+ <h2>${item.prompt}</h2>
  ${message?'<b class="good">'+message+'</b>':''}
- ${scene?'<button class="primary" data-post="table">Completar en la tabla →</button>':show?answer(item):form(item)}
- <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show&&!scene?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
- if(!show&&!scene)bindForm(item)
+ ${show?answer(item):form(item)}
+ <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
+ if(!show)bindForm(item)
  find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} asientos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
  }
  find('area').onchange=e=>chooseArea(+e.target.value)
@@ -132,9 +134,9 @@ export function siteView(state,save,view){
  const b=e.target.closest('[data-post]')
  if(!b)return
  const act=b.dataset.post
- if(act==='move')return model.move(b.value)
- if(act==='zone')return chooseArea(+b.value)
- if(act==='table'||act==='scene')scene=act==='scene'
+
+
+
  if(act==='show')return render('Solución explicada')
  if(act==='try')drafts.delete(index)
 
@@ -143,8 +145,8 @@ export function siteView(state,save,view){
  index=ids[(ids.indexOf(index)+(act==='next'?1:-1)+ids.length)%ids.length]
  }
  render()
- if(!b.isConnected||act==='table'||act==='scene')find(scene?'scene':'mission').scrollIntoView({block:'nearest'})
+ if(!b.isConnected)find('mission').scrollIntoView({block:'start'})
  }
  render()
- return ()=>model?.dispose()
+
 }
