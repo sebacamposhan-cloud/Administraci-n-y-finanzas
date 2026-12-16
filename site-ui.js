@@ -14,7 +14,7 @@ export function portalCards(){
  <div class="portals">${[
  ['home','Test','Mide tu nivel, practica fórmulas o avanza en la ruta de dominio.','Configurar evaluación'],
  ['learn','Lecciones','Estudia las tres materias con ejemplos resueltos y práctica inmediata.','Abrir biblioteca'],
- ['site','Asientos contables','Lee el enunciado y completa el Debe y el Haber. Practica con 56 operaciones.','Resolver un asiento']
+ ['site','Asientos contables','Lee el enunciado y completa el Debe y el Haber. Resuelve casos de 1, 3, 4 o 5 asientos.','Resolver un asiento']
  ].map(([action,name,description,link],i)=>`<button class="portal" data-act="${action}">
  <span class="art"><svg viewBox="0 0 80 80" aria-hidden="true">${symbols[i]}</svg></span>
  <span class="portalname">${name}</span><span class="desc">${description}</span><span class="jump">${link} <span>→</span></span></button>`).join('')}</div></div>`
@@ -24,7 +24,16 @@ export function siteView(state,save,view){
  const find=id=>document.getElementById(id)
  const progress=state.postings??={index:0,filter:-1,solved:[]}
  const solved=new Set(progress.solved)
- const order=shuffle(journalCases.map((_,i)=>i)).sort((a,b)=>Number(solved.has(a))-Number(solved.has(b)))
+ const ids=shuffle(journalCases.map((_,i)=>i))
+ const order=[]
+ for(const done of [false,true]){
+ const pool=ids.filter(i=>solved.has(i)===done)
+ const short=pool.filter(i=>!journalCases[i].steps)
+ const long=pool.filter(i=>journalCases[i].steps)
+ while(long.length)order.push(long.pop(),...short.splice(0,2))
+ order.push(...short)
+ }
+ const stepsOf=item=>item.steps??[item]
  let filter=-1,index=order[0]
  const drafts=new Map()
  const cash=n=>n?'$'+fmt(n):'—'
@@ -33,12 +42,8 @@ export function siteView(state,save,view){
  <div class="eyebrow">Práctica de Debe y Haber</div><h1>Asientos contables</h1>
 
  <div class="spread pager"><div class="row"><button data-post="prev">← Anterior</button><b id="position"></b><button class="primary" data-post="next">Siguiente →</button></div>
- <div class="row"><select aria-label="Filtrar por tema" id="area">${['Todos los temas',...stations].map((n,i)=>`<option value="${i-1}">${n}</option>`).join('')}</select><select aria-label="Ir al ejemplo" id="goCase"></select></div></div>
+ <div class="row"><select aria-label="Filtrar por tema" id="area">${['Práctica mixta',...stations].map((n,i)=>`<option value="${i-1}">${n}</option>`).join('')}</select><select aria-label="Ir al ejemplo" id="goCase"></select></div></div>
  <section id="mission" aria-live="polite"></section>
-
-
-
-
 
  <div id="tally"></div>
  <details><summary>¿Cómo elijo entre Debe y Haber?</summary><p>Primero identifica las cuentas que cambian. Después decide si cada una aumenta o disminuye.</p>
@@ -60,48 +65,72 @@ export function siteView(state,save,view){
  <tr><td>Total</td><td>${cash(sum)}</td><td>${cash(sum)}</td></tr></tbody></table></div>
  <aside><b>¿Por qué se registra así?</b><p>${item.why}</p></aside>`
  }
- function form(item){
- if(!drafts.has(index)){
+ function table(item,key){
+ if(!drafts.get(index).has(key)){
  const required=item.rows.map(r=>r[0])
- const alternatives=shuffle([...new Set(journalCases.flatMap(x=>x.rows.map(r=>r[0])))].filter(n=>!required.includes(n)))
- drafts.set(index,{choices:[...required,...alternatives.slice(0,6)].sort(),input:item.rows.map(()=>['','','',''])})
+ const alternatives=shuffle([...new Set(journalCases.flatMap(stepsOf).flatMap(x=>x.rows.map(r=>r[0])))].filter(n=>!required.includes(n)))
+ drafts.get(index).set(key,{choices:[...required,...alternatives.slice(0,6)].sort(),input:item.rows.map(()=>['','','',''])})
  }
- const {choices,input}=drafts.get(index)
- return `<form id="posting">
- <small>Escribe o elige una cuenta, clasifícala y anota el monto en pesos en una sola columna. Puedes cambiar el orden de las filas.</small>
- <datalist id="suggestions">${choices.map(n=>`<option value="${n}"></option>`).join('')}</datalist>
+ const {choices,input}=drafts.get(index).get(key)
+ return `<section class="operation">
+ ${journalCases[index].steps?`<b>Asiento ${key+1}</b><p>${item.prompt}</p>`:''}
+ <datalist id="suggestions-${key}">${choices.map(n=>`<option value="${n}"></option>`).join('')}</datalist>
  <table class="big-ledger"><thead><tr><th>Cuenta</th><th>Clasificación</th><th class="debit">DEBE</th><th class="credit">HABER</th></tr></thead>
  <tbody>${input.map((_,i)=>`<tr>
- <td><input aria-label="Cuenta ${i+1}" list="suggestions" autocomplete="off" placeholder="Nombre de cuenta" maxlength="90"></td>
+ <td><input aria-label="Cuenta ${i+1}" list="suggestions-${key}" autocomplete="off" placeholder="Nombre de cuenta" maxlength="90"></td>
  <td><select aria-label="Clasificación ${i+1}"><option value="">Elige la clase</option>${classes.map(c=>`<option>${c}</option>`).join('')}</select></td>
  ${['Debe','Haber'].map(l=>`<td><label><span>${l.toUpperCase()}</span><input aria-label="${l} ${i+1}" inputmode="numeric" placeholder="$ 0"></label></td>`).join('')}</tr>`).join('')}</tbody>
- <tfoot><tr><th colspan="2">Totales</th><td class="debit" id="debitSum"></td><td class="credit" id="creditSum"></td></tr></tfoot></table>
- <div class="spread"><div class="row"><button class="primary">Comprobar asiento</button><button type="button" data-post="show">Ver solución</button></div><small id="totals"></small></div>
+ <tfoot><tr><th colspan="2">Totales</th><td class="debit debitSum"></td><td class="credit creditSum"></td></tr></tfoot></table>
+ <small class="totals"></small><p role="status" class="bad feedback"></p></section>`
+ }
+ function form(item){
+ if(!drafts.has(index))drafts.set(index,new Map())
+ const steps=stepsOf(item)
+ return `<form id="posting"><small>Elige cada cuenta, clasifícala y anota el monto en pesos al Debe o al Haber. Cada asiento debe cuadrar por separado.</small>
+ ${steps.map(table).join('')}
+ <div class="row"><button class="primary">Comprobar ${steps.length===1?'asiento':'los '+steps.length+' asientos'}</button><button type="button" data-post="show">Ver solución</button></div>
  <p role="status" id="notice"></p></form>`
  }
- function bindForm(item){
- const form=find('posting')
- const draft=drafts.get(index)
- const fields=[...form.querySelectorAll('tbody tr')].map(row=>[...row.querySelectorAll('input,select')])
+ function bindTable(form,item,key){
+ const draft=drafts.get(index).get(key)
+  const fields=[...form.querySelectorAll('tbody tr')].map(row=>[...row.querySelectorAll('input,select')])
  fields.forEach((row,i)=>row.forEach((el,j)=>el.value=draft.input[i][j]))
  const read=()=>{
  draft.input=fields.map(row=>row.map(el=>el.value.trim()))
  const sums=[2,3].map((j,k)=>{
  const sum=draft.input.reduce((t,r)=>t+number(r[j]||'0'),0)
- find(k?'creditSum':'debitSum').textContent=Number.isFinite(sum)?'$'+fmt(sum):'—'
+ form.querySelector(k?'.creditSum':'.debitSum').textContent=Number.isFinite(sum)?'$'+fmt(sum):'—'
  return sum
  })
  const gap=Math.abs(sums[0]-sums[1])
- find('totals').textContent=!Number.isFinite(gap)?'Usa pesos enteros.':gap?'Diferencia $'+fmt(gap):sums[0]?'Totales iguales · Falta comprobar las cuentas':''
+ form.querySelector('.totals').textContent=!Number.isFinite(gap)?'Usa pesos enteros.':gap?'Diferencia $'+fmt(gap):sums[0]?'Totales iguales · Falta comprobar las cuentas':''
+ form.querySelector('.feedback').textContent=''
  find('notice').textContent=''
  }
  form.oninput=read;read()
- form.onsubmit=e=>{
- e.preventDefault();read()
+ return ()=>{
+ read()
  const error=postingError(item,draft.input)
- if(error){find('notice').className='bad';find('notice').textContent=error;return}
- if(!progress.solved.includes(index))progress.solved.push(index)
- render('✓ Asiento correcto')
+ const feedback=form.querySelector('.feedback')
+ feedback.textContent=error||'✓ Asiento correcto'
+ feedback.className='feedback '+(error?'bad':'good')
+ return !error
+ }
+ }
+ function bindForm(item){
+ const form=find('posting')
+ const checks=stepsOf(item).map((step,i)=>bindTable(form.querySelectorAll('.operation')[i],step,i))
+ form.onsubmit=e=>{
+ e.preventDefault()
+ const correct=checks.filter(check=>check()).length
+ if(correct!==checks.length){
+ find('notice').textContent=correct+' de '+checks.length+' correctos. Revisa las indicaciones bajo cada tabla.'
+ form.querySelector('.feedback.bad').closest('.operation').scrollIntoView({block:'start'})
+ return
+ }
+  if(!progress.solved.includes(index))progress.solved.push(index)
+ render(item.steps?'✓ Caso completo · Todos los asientos correctos':'✓ Asiento correcto')
+ find('mission').scrollIntoView()
  }
  }
  function render(message=''){
@@ -113,20 +142,14 @@ export function siteView(state,save,view){
  root.querySelector('[data-post=prev]').disabled=pos===0
  root.querySelector('[data-post=next]').textContent=pos===ids.length-1?'Volver al primero ↻':'Siguiente →'
 
-
-
-
-
-
-
  const show=!!message
  find('mission').innerHTML=`<div class="eyebrow">Enunciado · ${pos+1} de ${ids.length}</div>
- <h2>${item.prompt}</h2>
+ <h2>${item.steps?item.title+' · '+item.steps.length+' asientos':item.prompt}</h2>
  ${message?'<b class="good">'+message+'</b>':''}
- ${show?answer(item):form(item)}
+ ${show?stepsOf(item).map((step,i)=>(item.steps?`<h3>Asiento ${i+1}</h3><p>${step.prompt}</p>`:'')+answer(step)).join(''):form(item)}
  <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
  if(!show)bindForm(item)
- find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} asientos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
+ find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} casos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
  }
  find('area').onchange=e=>chooseArea(+e.target.value)
  find('goCase').onchange=e=>{index=+e.target.value;render()}
@@ -135,9 +158,7 @@ export function siteView(state,save,view){
  if(!b)return
  const act=b.dataset.post
 
-
-
- if(act==='show')return render('Solución explicada')
+ if(act==='show'){render('Solución explicada');find('mission').scrollIntoView();return}
  if(act==='try')drafts.delete(index)
 
  if(act==='next'||act==='prev'){

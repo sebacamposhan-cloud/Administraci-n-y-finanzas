@@ -113,8 +113,8 @@ nav button{padding:9px}
 .posting-line{display:grid;gap:9px;grid-template-columns:1fr 1fr}
 .posting-line select{grid-column:1/-1}
 .posting-line label{min-width:0}
-#totals{font-size:14px;padding:7px 0}
-.posting-grid #notice.bad{color:var(--red)}
+.totals{font-size:14px;padding:7px 0}
+.feedback.bad{color:var(--red)}
 @media(max-width:930px){.pager .row{gap:5px;max-width:100%}.pager select{font-size:14px;max-width:100%}.pager button{padding:9px}.journal td{font-size:12px;padding:8px 3px}.journal small{font-size:11px}.journal td:first-child{min-width:95px}}
 #posting .big-ledger{table-layout:fixed;border-collapse:separate;border-spacing:0;margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#111617}
 .big-ledger td,.big-ledger th{padding:14px 12px}
@@ -145,3 +145,4 @@ nav button{padding:9px}
 .big-ledger input,.big-ledger select{font-size:14px;padding:12px 4px}
 #mission .journal td{font-size:13px}
 }
+.operation{min-width:0}.operation+.operation{border-top:1px solid var(--line);padding-top:24px}.operation>b{color:var(--green)}

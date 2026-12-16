@@ -68,4 +68,4 @@ En el caso base el banco termina en 133, el stock en 15 y el equipo neto en 50. 
 
 ## Taller de Debe y Haber
 
-El taller actual usa 56 operaciones independientes en pesos chilenos. Las pruebas automatizadas comprueban la partida doble y la corrección de asientos. Los ejercicios se presentan directamente en la tabla, en orden aleatorio y con prioridad para los pendientes.
+El taller actual usa 56 ejercicios individuales y 16 casos de varias operaciones en pesos chilenos. Las pruebas automatizadas comprueban la partida doble y la corrección de asientos. Los ejercicios se presentan directamente en la tabla, en orden aleatorio y con prioridad para los pendientes.

@@ -91,3 +91,40 @@ export function postingError(item,input){
  }
  return ''
 }
+
+// Índices estables para conservar el progreso de los 56 ejercicios originales.
+const operation=(id,prompt,why,...amounts)=>{
+ const base=journalCases[id]
+ return {...base,prompt,why,rows:base.rows.map(([name],i)=>[name,Math.max(0,amounts[i]*1000),Math.max(0,-amounts[i]*1000)])}
+}
+function sequence(title,...parts){
+ const steps=parts.map(x=>typeof x==='number'?journalCases[x]:x)
+ journalCases.push({title,steps,zone:stations.indexOf(steps.length+' asientos')})
+}
+stations.push('3 asientos','4 asientos','5 asientos')
+const contribution=operation(0,'Los socios aportan $40.000.000 a la cuenta bancaria como capital.','El aporte aumenta Banco y Capital por igual.',40000,-40000)
+const equipment=operation(10,'Compra una excavadora por $30.000.000. Transfiere el 40 % y deja el resto a crédito con el proveedor.','El 40 % son $12.000.000. La deuda por el 60 % restante es de $18.000.000.',30000,-12000,-18000)
+const installment=operation(13,'Paga por banco la mitad de lo que aún debe al proveedor de la excavadora.','La deuda era $18.000.000. El pago de $9.000.000 reduce tanto la deuda como Banco.',9000,-9000)
+const payroll=operation(33,'Transfiere el saldo completo de los sueldos pendientes.','El saldo es $2.000.000 menos $1.600.000. El gasto ya se reconoció.',400,-400)
+const materials=operation(25,'Se incorpora el 75 % de los materiales recibidos a una vivienda en construcción para venta.','El 75 % de $2.000.000 pasa de bodega a obra en curso. Quedan $500.000 en materiales.',1500,-1500)
+const settle=operation(13,'Liquida por banco el saldo pendiente con el proveedor de materiales.','Al precio de $2.000.000 se le restan $600.000 ya anticipados.',1400,-1400)
+const collection=operation(43,'El cliente paga por transferencia un tercio de la factura.','Un tercio de $36.000.000 son $12.000.000. El cobro reduce Clientes sin generar otro ingreso.',12000,-12000)
+const note=operation(44,'El cliente firma un pagaré a 90 días por todo el saldo impago.','Los $24.000.000 restantes cambian de Clientes a Documentos por cobrar CP.',24000,-24000)
+const delivery=operation(46,'Entrega la obra contratada por $20.000.000. Aplica el anticipo recibido y cobra el saldo por banco. Registra solo el ingreso y su cobro.','Se cancela el pasivo de $5.000.000 y entran $15.000.000 al banco. El ingreso es el precio completo.',5000,15000,-20000)
+const dividend={title:'Pago de dividendos',prompt:'Un mes después se transfieren todos los dividendos declarados.',why:'Al declarar se redujeron las utilidades retenidas. Ahora se extingue la deuda y sale dinero del banco.',rows:[['Dividendos por pagar',3000000,0],['Banco',0,3000000]]}
+sequence('Maquinaria con pie y abono',contribution,equipment,installment)
+sequence('Financiamiento y primera cuota',0,1,6)
+sequence('Apertura y primera nómina',0,38,payroll)
+sequence('Capital en especie y producción',12,32,14)
+sequence('Servicio pagado por adelantado',0,40,41)
+sequence('Capital y sede hipotecada',contribution,30,51)
+sequence('Construcción con materiales anticipados',0,19,20,materials)
+sequence('Compra y habilitación de equipo',contribution,9,11,13)
+sequence('Trabajo directo y pago',0,26,32,33)
+sequence('Contrato con anticipo y remuneraciones',0,40,38,delivery)
+sequence('Factura y pagaré con financiamiento inicial',0,1,29,collection,note)
+sequence('Liquidación de materiales',0,19,20,settle,materials)
+sequence('Intereses y amortización',0,1,4,5,2)
+sequence('Sede y cobertura anual',contribution,30,49,50,51)
+sequence('Equipo listo para producir',contribution,equipment,11,installment,14)
+sequence('Empresa con utilidades retenidas previas suficientes',0,55,dividend,38,payroll)

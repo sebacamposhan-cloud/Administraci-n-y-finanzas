@@ -14,7 +14,7 @@ Descarga Obra.html mediante el botón de descarga de GitHub y ábrelo en un nave
 
 ## Asientos contables
 
-La app propone 56 enunciados en orden aleatorio, primero los pendientes. Elige la cuenta y su clasificación e ingresa el monto en pesos al Debe o al Haber. Usa Siguiente para pasar de ejercicio. Los borradores se conservan mientras sigas en el taller.
+La app intercala 56 ejercicios individuales y 16 casos de 3, 4 o 5 asientos, primero los pendientes. Cada tabla se corrige por separado. El caso se completa al acertar todas las tablas. Elige la cuenta y su clasificación e ingresa el monto en pesos al Debe o al Haber. Usa Siguiente para pasar de ejercicio. Los borradores se conservan mientras sigas en el taller.
 
 ## Publicación sin mezcla de versiones
 
