@@ -1,3 +1,4 @@
+import {journalCases} from './simulation.js'
 import {portalCards,siteView,symbols} from './site-ui.js'
 import {formulas,examples} from './formulas.js'
 import {course,chapter,journal,sheet,checks,categoryPractice} from './course.js'
@@ -286,6 +287,12 @@ function restore(e){
  const data=JSON.parse(s)
  if(data.version!==1||!['history','results','seen','read'].every(k=>Array.isArray(data[k]))||data.run||!Number.isFinite(data.cut)||data.cut<=0||data.cut>=100||!Number.isInteger(data.practice))throw Error()
  const validated=fresh()
+ if(data.postings){
+ const {index,filter,solved}=data.postings
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<journalCases.length
+ if(!valid(index)||!Number.isInteger(filter)||(filter!==-1&&journalCases[index].zone!==filter)||!Array.isArray(solved)||!solved.every(valid))throw Error()
+ validated.postings={index,filter,solved:[...new Set(solved)]}
+ }
  if(data.site){
  const {mode,learned,solved,results=[],factor}=data.site
  if(![0,1,2].includes(mode)||![learned,solved].every(n=>Number.isInteger(n)&&n>=0&&n<=11)||![1,2,3,4].includes(factor)||!Array.isArray(results)||!results.every(x=>typeof x==='boolean')||!(results.length===solved||solved===11&&results.length===17))throw Error()

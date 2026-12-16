@@ -117,6 +117,54 @@ nav button{padding:9px}
  #backCards nav button{padding:9px 2px;flex-direction:column;gap:3px;font-size:14px}
  #backCards nav svg{width:23px;height:23px}
 }
+.pager{margin:12px 0;padding:12px 0;border-block:1px solid var(--line)}
+.pager select{max-width:240px}
+.posting-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+.posting-grid #model{height:clamp(340px,32vw,440px)}
+.posting-grid #mission{margin:0}
+.journal small{display:block;font-size:12px;line-height:1.5}
+.journal th:not(:first-child),.journal td:not(:first-child){text-align:right}
+.journal tr:last-child td{font-weight:700}
+.debit{color:var(--green)}
+.credit{color:var(--blue)}
+.posting-line{display:grid;gap:9px;grid-template-columns:1fr 1fr}
+.posting-line select{grid-column:1/-1}
+.posting-line label{min-width:0}
+#totals{font-size:14px;padding:7px 0}
+.posting-grid #notice.bad{color:var(--red)}
+@media(max-width:930px){.posting-grid{grid-template-columns:minmax(0,1fr)}.posting-grid #model{height:clamp(270px,75vw,400px)}.pager .row{gap:5px;max-width:100%}.pager select{font-size:14px;max-width:100%}.pager button{padding:9px}.journal td{font-size:12px;padding:8px 3px}.journal small{font-size:11px}.journal td:first-child{min-width:95px}}
+#construction #modes button{padding:12px 24px;font-size:17px}
+#scene{max-width:920px;margin:0 auto 20px}
+#posting .big-ledger{table-layout:fixed;border-collapse:separate;border-spacing:0;margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#111617}
+.big-ledger td,.big-ledger th{padding:14px 12px}
+.big-ledger thead th{font-size:17px;font-weight:700;color:#e3ebe9}
+.big-ledger th:first-child{width:30%}
+.big-ledger tr>*:nth-child(3),.big-ledger tr>*:nth-child(4){background:#c2f7820a;border-left:1px solid #3b4834}
+.big-ledger tr>*:nth-child(4){background:#9cc7ff0b;border-color:#344458}
+.big-ledger thead th:nth-child(n+3){font:bold 24px system-ui;text-align:center;color:var(--green)}
+.big-ledger thead th:last-child{color:var(--blue)}
+.big-ledger input,.big-ledger select{width:100%;min-width:0;padding:15px 10px;font-size:16px}
+.big-ledger label input{text-align:right;font-size:21px;font-weight:600}
+.big-ledger label span{display:none}
+.big-ledger tfoot td{text-align:right;font-weight:700;font-size:21px;overflow-wrap:anywhere}
+.big-ledger tfoot th{font-size:18px}
+.step-footer{margin-top:14px;justify-content:space-between}
+#mission .journal td{font-size:18px}
+@media(max-width:760px){
+#posting .big-ledger,#posting .big-ledger :is(tbody,thead,tfoot){display:block}
+.big-ledger tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.big-ledger td,.big-ledger th{padding:7px}
+.big-ledger th:first-child{width:auto}
+.big-ledger thead th{font-size:14px}
+.big-ledger thead th:nth-child(n+3){display:none}
+.big-ledger label span{display:block;color:var(--green);font-weight:bold;text-align:center}
+.big-ledger tr td:last-child span{color:var(--blue)}
+.big-ledger label input,.big-ledger tfoot td{font-size:15px;padding:11px 4px}
+.big-ledger tfoot th{grid-column:1/-1}
+.big-ledger input,.big-ledger select{font-size:14px;padding:12px 4px}
+#mission .journal td{font-size:13px}
+#construction #modes button{padding:9px 15px}
+}
 </style>
 <header><div><button class="brand" aria-label="Inicio" data-act="portal"><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c2f782" d="M1 29V17L9 12V29ZM12 29V10L20 5V29ZM23 29V3L31 8V29Z"/></svg> Obra <small> / &nbsp; Administración y Finanzas</small></strong></button></div></header>
 <div id="backCards" hidden>
@@ -3974,50 +4022,98 @@ const categoryPractice=[
 ]
 
 ;
-// Todos los importes del caso se expresan en millones de CLP.
-const stations=[
- ['Banco','El préstamo aumenta el dinero disponible y crea una deuda por igual importe. Recibirlo no aumenta la utilidad.'],
- ['Excavadora','El equipo es un activo no corriente. La compra financiada cambia el balance. El desgaste se reconoce gradualmente.'],
- ['Bodega','Los materiales almacenados son inventario. Su compra cambia dinero por bienes.'],
- ['Vivienda','Los materiales instalados en una vivienda propia para vender siguen siendo un activo hasta la venta.'],
- ['Cuadrilla','La mano de obra directa se incorpora al costo de la vivienda. Los sueldos administrativos son gastos del período.'],
- ['Cliente','Un anticipo obliga a entregar la vivienda. La venta se reconoce aquí al transferir el control.'],
- ['Oficina','Separa los gastos administrativos del costo de venta. Para el impuesto, ajusta el resultado según las condiciones del caso.']
-]
-function project(scale=1){
- const s=scale
- const log=[]
- function event(site,title,prompt,why,lines){
- const rows=lines.map(([name,n])=>[name,n*s])
- const dr=rows.filter(r=>r[1]>0).map(r=>r[0]).join(' + ')
- const cr=rows.filter(r=>r[1]<0).map(r=>r[0]).join(' + ')
- log.push({site,title,prompt,why,rows,dr,cr})
+
+
+const stations=['Banco','Excavadora','Bodega','Vivienda','Cuadrilla','Cliente','Oficina']
+const journalCases=[]
+// Montos firmados en miles de pesos. Positivo = Debe, negativo = Haber.
+function entry(zone,title,prompt,why,...lines){
+ const rows=lines.map(([name,value])=>[name,Math.max(0,value*1000),Math.max(0,-value*1000)])
+ journalCases.push({zone,title,prompt,why,rows})
+}
+entry(0,'Aporte inicial','Los socios depositan $8.000.000 en el banco de la empresa como capital.','Entra dinero y crece la participación de los socios. El aporte no es una venta.',['Banco',8000],['Capital',-8000])
+entry(0,'Préstamo recibido','El banco deposita un préstamo de $6.000.000 a seis meses.','También entra dinero, pero esta vez hay que devolverlo. Reconoce la deuda de corto plazo.',['Banco',6000],['Préstamos CP',-6000])
+entry(0,'Devolver el principal','Transfiere $900.000 para amortizar exclusivamente el principal del préstamo de corto plazo.','Bajan la deuda y el dinero disponible. El pago de principal no es gasto.',['Préstamos CP',900],['Banco',-900])
+entry(0,'Crear caja chica','Retira $120.000 del banco para constituir la caja chica de la obra.','El dinero cambia de ubicación. Una cuenta de activo aumenta y otra disminuye.',['Caja chica',120],['Banco',-120])
+entry(0,'Interés devengado','Se generan $85.000 de intereses del préstamo este mes, aún sin pagar. Reconócelos como gasto.','El gasto corresponde al mes aunque Banco todavía no cambie.',['Intereses gasto',85],['Intereses por pagar',-85])
+entry(0,'Pagar intereses registrados','Paga por transferencia $85.000 de intereses que ya estaban registrados como deuda.','El gasto ya se reconoció. Ahora se cancela la obligación.',['Intereses por pagar',85],['Banco',-85])
+entry(0,'Cuota con interés','Transfiere $540.000 por una cuota de préstamo CP. Incluye $40.000 de interés del período aún sin registrar.','El capital devuelto es $540.000 − $40.000. Solo el interés constituye gasto.',['Préstamos CP',500],['Intereses gasto',40],['Banco',-540])
+entry(0,'Reclasificar vencimientos','De un préstamo LP, $2.000.000 vencen dentro de seis meses. Traspasa esa parte a Cuotas corrientes de deuda.','Cambia la clasificación de la deuda. No hubo pago.',['Préstamos LP',2000],['Cuotas corrientes de deuda',-2000])
+
+entry(1,'Excavadora al contado','Adquiere una excavadora para uso propio por $18.000.000 mediante transferencia. Usa Excavadoras.','La máquina prestará servicios futuros. El activo sustituye al dinero entregado.',['Excavadoras',18000],['Banco',-18000])
+entry(1,'Compra a crédito','Recibe una excavadora de $18.000.000 a 90 días con el proveedor.','La empresa controla el equipo desde la entrega y aún debe el precio.',['Excavadoras',18000],['Proveedores',-18000])
+entry(1,'Financiamiento parcial','Una excavadora cuesta $60.000.000. Transfiere $20.000.000 y deja el resto a 90 días con el proveedor.','El cargo es por el precio completo. El Haber se reparte entre el pago y los $40.000.000 pendientes.',['Excavadoras',60000],['Banco',-20000],['Proveedores',-40000])
+entry(1,'Transporte inicial','Paga por banco $350.000 para trasladar una excavadora nueva al punto donde comenzará a operar. Capitaliza el flete.','El traslado inicial necesario aumenta el costo de la excavadora.',['Excavadoras',350],['Banco',-350])
+entry(1,'Aporte en especie','Un socio aporta una excavadora valorizada en $25.000.000 como capital.','La empresa recibe equipo en lugar de efectivo. No nace una deuda.',['Excavadoras',25000],['Capital',-25000])
+entry(1,'Abono al proveedor','Paga por banco $4.500.000 de la factura pendiente de la excavadora.','La excavadora ya fue activada. Solo cambian Banco y Proveedores.',['Proveedores',4500],['Banco',-4500])
+entry(1,'Depreciación productiva','La cuota de depreciación de la excavadora es $700.000 y corresponde íntegramente a una vivienda propia en curso para venta.','El uso se incorpora a la obra en curso. La correctora de maquinaria acumula la depreciación sin salida de dinero.',['Obras en curso para venta',700],['Depreciación acumulada de maquinaria',-700])
+entry(1,'Venta del equipo','Vende una máquina por transferencia de $9.000.000. En Maquinaria figura a $12.000.000 y lleva $5.000.000 depreciados.','El valor libro es $7.000.000. Da de baja el costo y su correctora. La diferencia de $2.000.000 es ganancia.',['Banco',9000],['Depreciación acumulada de maquinaria',5000],['Maquinaria',-12000],['Ganancia en venta de equipos',-2000])
+
+entry(2,'Comprar para bodega','Compra materiales por $3.200.000 y transfiere todo el precio. Se almacenan sin utilizar.','Los materiales siguen disponibles. Todavía no hay costo de venta.',['Materiales',3200],['Banco',-3200])
+entry(2,'Cemento a plazo','Recibe cemento para bodega por $800.000 a crédito del proveedor. Usa Cemento en bodega.','Aumentan el stock y la obligación con el vendedor.',['Cemento en bodega',800],['Proveedores',-800])
+entry(2,'Devolver cemento','Devuelve al proveedor $150.000 de cemento defectuoso almacenado y aún pendiente de pago.','Se revierte parte de la compra. Bajan la obligación y el inventario.',['Proveedores',150],['Cemento en bodega',-150])
+entry(2,'Reservar materiales','Anticipa por banco $600.000 al proveedor por una entrega del mes siguiente.','Aún no hay materiales. Se adquiere el derecho a recibirlos.',['Anticipo a proveedores',600],['Banco',-600])
+entry(2,'Recibir con anticipo','Recibe materiales por $2.000.000. Aplica un anticipo de $600.000 y queda debiendo el resto al proveedor.','Se extingue el derecho anticipado y solo quedan $1.400.000 por pagar.',['Materiales',2000],['Anticipo a proveedores',-600],['Proveedores',-1400])
+entry(2,'Compra con pagaré','Compra acero para bodega por $1.900.000 contra un pagaré a 60 días.','El pagaré origina un documento por pagar a corto plazo.',['Acero en bodega',1900],['Documentos por pagar CP',-1900])
+entry(2,'Consumir en obra vendida','Registra $950.000 de materiales consumidos directamente en una obra ya entregada y vendida. Usa la cuenta específica de materiales consumidos.','El inventario se transforma en costo de la venta reconocida.',['Materiales consumidos en obra vendida',950],['Materiales',-950])
+entry(2,'Devolver sobrantes','Reingresan a bodega $260.000 de materiales sin usar que se habían cargado a una vivienda en curso para venta.','El costo sale de la vivienda en proceso y vuelve a materiales disponibles.',['Materiales',260],['Obras en curso para venta',-260])
+
+entry(3,'Terreno para desarrollar','Compra por banco un terreno por $28.000.000 destinado a reventa dentro del giro.','El destino es la venta. El terreno forma parte del inventario.',['Terrenos para venta',28000],['Banco',-28000])
+entry(3,'Incorporar materiales','Se instalan materiales de $7.500.000 en una vivienda propia en curso para venta.','Cambia la forma del inventario. No se ha vendido la vivienda.',['Obras en curso para venta',7500],['Materiales',-7500])
+entry(3,'Subcontrato pendiente','Un proveedor ejecuta instalaciones por $3.500.000 en una vivienda propia en construcción para la venta. Se acepta la factura a 30 días.','El trabajo aumenta el costo de producción y se adeuda al proveedor.',['Obras en curso para venta',3500],['Proveedores',-3500])
+entry(3,'Vivienda terminada','La obra propia para venta se termina con un costo acumulado de $48.000.000. Traspásala a Productos terminados.','Terminar la construcción cambia su etapa. Todavía no se vende.',['Productos terminados',48000],['Obras en curso para venta',-48000])
+entry(3,'Costo de la entrega','La vivienda terminada se entrega al comprador. Registra solo la salida de Productos terminados por su costo de $48.000.000.','El costo de ventas se reconoce cuando se entrega la vivienda vendida.',['Costo de ventas',48000],['Productos terminados',-48000])
+entry(3,'Obra ejecutada a crédito','Una constructora cumple un contrato por $36.000.000. Se reconoce el ingreso por construcción y el cliente pagará en 30 días. Registra solo el ingreso.','El trabajo ya se ganó y existe un derecho de cobro.',['Clientes',36000],['Ingresos por construcción',-36000])
+entry(3,'Compra para sede propia','Compra un edificio terminado de $80.000.000 para sede permanente. Transfiere $30.000.000 y firma hipoteca a largo plazo por el resto.','Se registra un edificio para uso propio. La hipoteca cubre $50.000.000.',['Edificios',80000],['Banco',-30000],['Hipotecas por pagar LP',-50000])
+entry(3,'Doble efecto de la venta','Entrega una vivienda terminada por $65.000.000 cobrados por banco. Costó $44.000.000. Registra venta y costo juntos.','El cobro y la venta se registran al precio. La salida del inventario y su costo se registran al costo histórico.',['Banco',65000],['Costo de ventas',44000],['Ventas',-65000],['Productos terminados',-44000])
+
+entry(4,'Trabajo directo','Se deben $4.200.000 a la cuadrilla por trabajo directo en una vivienda propia en curso para venta.','Los sueldos se incorporan al costo del inventario y quedan pendientes.',['Obras en curso para venta',4200],['Sueldos por pagar',-4200])
+entry(4,'Liquidar sueldos','Transfiere $4.200.000 de sueldos ya registrados como deuda.','El pago cancela la deuda con los trabajadores. No vuelvas a reconocer el trabajo.',['Sueldos por pagar',4200],['Banco',-4200])
+entry(4,'Sueldo administrativo','El administrador gana $1.500.000 este mes. Queda todo pendiente de pago.','La administración se lleva a gastos del mes y se registra la deuda.',['Sueldos administrativos',1500],['Sueldos por pagar',-1500])
+entry(4,'Trabajo en obra vendida','Paga por banco $2.300.000 de mano de obra directa de una obra vendida, sin registro previo. Usa la cuenta específica de mano de obra.','El servicio se relaciona con una venta ya reconocida.',['Mano de obra de obra vendida',2300],['Banco',-2300])
+entry(4,'Préstamo al trabajador','Entrega por banco un préstamo recuperable de $400.000 a un trabajador, a devolver en dos meses.','La empresa adquiere el derecho a cobrar. No es una remuneración.',['Préstamos al personal CP',400],['Banco',-400])
+entry(4,'Reintegro en efectivo','Un trabajador devuelve en efectivo $100.000 de un préstamo de corto plazo recibido de la empresa.','Aumenta Caja y baja el derecho de cobro al trabajador.',['Caja',100],['Préstamos al personal CP',-100])
+entry(4,'Pago parcial del sueldo','Reconoce sueldos administrativos de $2.000.000. Transfiere $1.600.000 y deja pendiente el saldo.','El gasto es el total devengado. La parte aún impaga es $400.000.',['Sueldos administrativos',2000],['Banco',-1600],['Sueldos por pagar',-400])
+entry(4,'Remuneraciones de dos áreas','Transfiere sueldos aún no registrados. Corresponden $900.000 a administración y $600.000 a vendedores.','Separa las funciones de ambos gastos. El banco disminuye por la suma de las transferencias.',['Sueldos administrativos',900],['Sueldos de vendedores',600],['Banco',-1500])
+
+entry(5,'Anticipo recibido','Recibe $5.000.000 por banco de un cliente por trabajo que se hará el próximo mes.','Existe una obligación de cumplir con el cliente. Todavía no hay un ingreso ganado.',['Banco',5000],['Anticipos de clientes CP',-5000])
+entry(5,'Aplicar un anticipo','Se presta el servicio acordado por $5.000.000, cubierto totalmente por un anticipo registrado.','Al cumplir se extingue la obligación y se reconoce el servicio ganado.',['Anticipos de clientes CP',5000],['Servicios prestados',-5000])
+entry(5,'Cancelar un encargo','Devuelve por banco $1.200.000 de anticipo al cancelar un contrato aún sin ejecutar.','Desaparece la obligación al devolver el dinero. No se genera gasto.',['Anticipos de clientes CP',1200],['Banco',-1200])
+entry(5,'Cobro de factura','El cliente transfiere $3.100.000 por una factura ya registrada a su nombre.','El ingreso se registró antes. Ahora disminuye la cuenta por cobrar.',['Banco',3100],['Clientes',-3100])
+entry(5,'Documentar una deuda','El cliente reemplaza su deuda simple de $2.400.000 por un pagaré a 60 días.','El derecho de cobro pasa de Clientes a Documentos por cobrar. Aún no se ha cobrado.',['Documentos por cobrar CP',2400],['Clientes',-2400])
+entry(5,'Venta con pago mixto','Reconoce solo la venta de $12.000.000 ya entregada. El cliente transfiere $5.000.000 y pagará el resto en 30 días.','El precio se reparte entre el dinero cobrado y el derecho por $7.000.000.',['Banco',5000],['Clientes',7000],['Ventas',-12000])
+entry(5,'Entrega con saldo','Reconoce ingresos por construcción de $30.000.000 al entregar la obra. Aplica el anticipo de $8.000.000 y cobra el resto por banco.','El anticipo se carga porque disminuye el pasivo. Los $22.000.000 restantes entran al banco.',['Anticipos de clientes CP',8000],['Banco',22000],['Ingresos por construcción',-30000])
+entry(5,'Cobro con interés','Un cliente paga por banco $3.000.000 de deuda más $90.000 de interés ganado hoy sin registrar.','El banco recibe ambos montos. Solo los intereses generan un ingreso nuevo.',['Banco',3090],['Clientes',-3000],['Intereses ganados',-90])
+
+entry(6,'Arriendo del mes','Transfiere $650.000 por el arriendo de oficina del mes, aún sin registrar.','El servicio ya fue consumido. Se reconoce el gasto y la salida de dinero.',['Arriendo de oficina',650],['Banco',-650])
+entry(6,'Seguro por adelantado','Paga por banco $1.200.000 por doce meses de seguro que comienzan mañana.','Todavía se tiene derecho a toda la cobertura futura.',['Seguros anticipados CP',1200],['Banco',-1200])
+entry(6,'Consumir cobertura','Transcurre un mes de un seguro anual anticipado de $1.200.000 con cobertura uniforme.','Se reconoce un doceavo como gasto y baja el activo pagado por adelantado.',['Seguro del período',100],['Seguros anticipados CP',-100])
+entry(6,'Luz pendiente','La oficina consume $85.000 de electricidad este mes. La factura se pagará el próximo. Usa Servicios por pagar.','El gasto se reconoce por el consumo y queda una obligación.',['Electricidad de oficina',85],['Servicios por pagar',-85])
+entry(6,'Muebles de oficina','Compra mobiliario duradero por $2.200.000 mediante transferencia.','El mobiliario se usa durante varios ejercicios. Aumenta un activo y disminuye otro.',['Mobiliario',2200],['Banco',-2200])
+entry(6,'Depreciación de oficina','Registra la depreciación mensual del mobiliario administrativo por $75.000.','El gasto del mes se carga y la correctora se abona. No se paga dinero.',['Depreciación de oficina',75],['Depreciación acumulada de mobiliario',-75])
+entry(6,'Comisión bancaria','El banco descuenta $18.000 de comisiones por mantenimiento de la cuenta.','Se reconoce el gasto financiero cobrado directamente por el banco.',['Comisiones bancarias',18],['Banco',-18])
+entry(6,'Reparto de utilidades','Se declaran dividendos exigibles por $3.000.000 con cargo a utilidades retenidas. Se pagarán en un mes.','La distribución reduce patrimonio y crea una deuda con los socios. No es un gasto.',['Utilidades retenidas',3000],['Dividendos por pagar',-3000])
+
+function explainLine([name,d,h]){
+ const a=account(name)
+ return classes[a.k]+' · '+(a.debit===!!d?'aumenta':'disminuye')+' al '+(d?'Debe':'Haber')
+}
+function postingError(item,input){
+ if(input.length!==item.rows.length)return 'Revisa el número de filas.'
+ const used=new Set()
+ for(const [i,[name,kind,d,h]] of input.entries()){
+ const key=canonical(name)
+ const expected=item.rows.find(r=>r[0]===key)
+ const prefix='Fila '+(i+1)+' · '
+ if(!expected||used.has(key))return prefix+'Revisa la cuenta seleccionada y evita repetir cuentas.'
+ used.add(key)
+ if(kind!==classes[account(key).k])return prefix+'Revisa la clasificación de '+key+'.'
+ const debit=number(d||'0'),credit=number(h||'0')
+ if(!Number.isFinite(debit)||!Number.isFinite(credit)||debit<0||credit<0)return prefix+'Usa pesos enteros positivos.'
+ if(!!debit!==!!expected[1]||!!credit!==!!expected[2])return prefix+'Revisa el lado del movimiento. Usa solo una columna para esta cuenta.'
+ if(debit!==expected[1]||credit!==expected[2])return prefix+'El lado es correcto. Revisa el monto.'
  }
- event(0,'Financiar la obra',`El banco deposita un préstamo de ${30*s} a un año. El capital inicial de ${100*s} ya está depositado.`,'El principal se devuelve. Aumentan activo y pasivo sin generar un ingreso.',[['Banco',30],['Préstamo CP',-30]])
- event(1,'Comprar maquinaria',`Adquiere una excavadora de ${60*s}. Transfiere ${20*s} y deja el saldo a un año con el proveedor.`,'Activa el precio completo. La deuda es el precio menos la transferencia.',[['Maquinaria',60],['Banco',-20],['Proveedores',-40]])
- event(2,'Recibir materiales',`Compra ocho lotes de materiales a ${5*s} cada uno. Paga todo por banco.`,'La compra aumenta el inventario disponible. Todavía no hay costo vendido.',[['Materiales',40],['Banco',-40]])
- event(3,'Construir para la venta',`Incorpora cinco lotes de ${5*s} a la vivienda propia aún sin vender.`,'Se trasladan recursos entre dos activos. Quedan tres lotes en bodega.',[['Obra en curso',25],['Materiales',-25]])
- event(4,'Pagar mano de obra',`Transfiere ${10*s} a la cuadrilla por trabajo directo en la vivienda aún en construcción.`,'El trabajo forma parte del costo de producir la vivienda y se mantiene en inventario.',[['Obra en curso',10],['Banco',-10]])
- event(5,'Recibir un anticipo',`El comprador deposita ${15*s} antes de que le entregues la vivienda.`,'El dinero entra pero la obligación de entregar sigue pendiente.',[['Banco',15],['Anticipo de cliente',-15]])
- event(5,'Entregar y cobrar',`La vivienda se termina y se transfiere por ${80*s}. Aplica el anticipo de ${15*s} y cobra la diferencia por banco. Registra solo el ingreso.`,'La venta comprende todo el precio. Se cancela el anticipo. El siguiente asiento completa la entrega.',[['Banco',65],['Anticipo de cliente',15],['Ventas',-80]])
- event(3,'Reconocer el costo',`Completa el registro de la venta. La vivienda entregada acumuló ${25*s} en materiales y ${10*s} en trabajo directo.`,'Transfiere el costo de la vivienda entregada a resultados, sin tocar los lotes que siguen en bodega.',[['Costo de ventas',35],['Obra en curso',-35]])
- event(6,'Administrar',`Paga por banco ${7*s} de gastos administrativos del período. Incluyen ${2*s} que el caso exige agregar para fines tributarios.`,'Se reconoce el gasto completo en contabilidad. El ajuste se realiza solo al determinar la base fiscal.',[['Administración',7],['Banco',-7]])
- event(1,'Registrar depreciación',`La excavadora estuvo disponible un año completo. Costo ${60*s}, residual ${10*s}, vida útil 5 años. Cuota lineal del primer año, asignada a la obra ya vendida.`,'(Costo − residual) ÷ años. La cuota de producción se lleva al costo de lo vendido. La acumulada disminuye el valor libro sin salida de dinero.',[['Costo de ventas',10],['Depreciación acumulada',-10]])
- event(6,'Determinar el IDPC',`Ventas ${80*s}, costo vendido total ${45*s}, administración ${7*s}. Agregado ${2*s}. Sin otras diferencias, créditos ni diferidos. Registra el impuesto corriente pendiente al 25% supuesto.`,'RLI = ventas − costo − administración + agregado. Multiplica la base positiva por 0,25. El impuesto queda por pagar.',[['Gasto por IDPC',7.5],['IDPC por pagar',-7.5]])
- return log
-}
-function balances(step,scale=1){
- const amounts={Banco:100*scale,Capital:-100*scale}
- for(const {rows} of project(scale).slice(0,step))for(const [key,n] of rows)amounts[key]=(amounts[key]||0)+n
- const sum=(...keys)=>keys.reduce((a,k)=>a+(amounts[k]||0),0)
- const assets=sum('Banco','Maquinaria','Depreciación acumulada','Materiales','Obra en curso')
- const liabilities=-sum('Préstamo CP','Proveedores','Anticipo de cliente','IDPC por pagar')||0
- const sales=-sum('Ventas')||0,cost=sum('Costo de ventas'),admin=sum('Administración'),tax=sum('Gasto por IDPC')
- const gross=sales-cost,before=gross-admin,net=before-tax
- return {amounts,assets,liabilities,equity:100*scale+net,sales,cost,admin,tax,gross,before,net,base:before+(step>=9?2*scale:0)}
-}
-function wear(year,scale=1){
- return {cost:60*scale,charge:year?10*scale:0,total:year*10*scale,book:(60-year*10)*scale}
+ return ''
 }
 
 ;
@@ -4219,18 +4315,24 @@ function buildSite(host,onPick){
  else zoom=Math.max(.72,Math.min(1.85,zoom+(cmd==='in'?.15:-.15)))
  draw()
  },
- update(step,index){
- lots.forEach((g,i)=>g.visible=step>=3&&i<(step>=4?3:8))
- groups[1].visible=step>=2
- phases[1].visible=step>=4;phases[2].visible=step>=5;walls.visible=step>=7
+ update(index,title){
+ const stocked=index===2&&['Comprar para bodega','Cemento a plazo','Recibir con anticipo','Compra con pagaré','Devolver sobrantes'].includes(title)
+ lots.forEach((g,i)=>g.visible=i<(stocked?8:3))
+ walls.visible=['Vivienda terminada','Costo de la entrega','Doble efecto de la venta','Obra ejecutada a crédito','Compra para sede propia'].includes(title)
+ groups.forEach((group,i)=>group.traverse(o=>{
+ if(!o.isMesh)return
+ if(!o.userData.own){o.material=o.material.clone();o.userData.own=true}
+ o.material.emissive.setHex(i===index?0x55430c:0)
+ }))
  markers.forEach((b,i)=>b.classList.toggle('active',index===i))
  draw()
  },
- dispose(){observer.disconnect();materials.forEach(m=>m.dispose());geos.forEach(g=>g.dispose());renderer.dispose()}
+ dispose(){observer.disconnect();groups.forEach(g=>g.traverse(o=>{if(o.isMesh)o.material.dispose()}));materials.forEach(m=>m.dispose());geos.forEach(g=>g.dispose());renderer.dispose()}
  }
 }
 
 ;
+
 
 
 
@@ -4246,176 +4348,143 @@ function portalCards(){
  <div class="portals">${[
  ['home','Test','Mide tu nivel, practica fórmulas o avanza en la ruta de dominio.','Configurar evaluación'],
  ['learn','Lecciones','Estudia las tres materias con ejemplos resueltos y práctica inmediata.','Abrir biblioteca'],
- ['site','3D','Explora una obra y registra las operaciones de tu constructora.','Entrar a la obra']
+ ['site','3D','Practica Debe y Haber con 56 ejemplos en una obra interactiva.','Practicar asientos']
  ].map(([action,name,description,link],i)=>`<button class="portal" data-act="${action}">
  <span class="art"><svg viewBox="0 0 80 80" aria-hidden="true">${symbols[i]}</svg></span>
  <span class="portalname">${name}</span><span class="desc">${description}</span><span class="jump">${link} <span>→</span></span></button>`).join('')}</div></div>`
 }
-const money=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2})
+
 function siteView(state,save,view){
- const buttons=(items,action,current)=>items.map((x,i)=>`<button data-site="${action}" value="${i}" aria-pressed="${i===current}" class="${i===current?'chosen':''}">${x}</button>`).join('')
- const modes=['Explorar','Práctica guiada','Desafío']
- view(`<div id="construction">
- <div class="spread"><div><div class="eyebrow">Laboratorio 3D · Constructora</div><h1>Obra Mirador</h1></div>
- <div class="row" id="modes"></div></div>
- <div class="sitegrid"><div><div id="model" data-names="${stations.map(s=>s[0]).join('|')}"></div>
- <div class="spread controls"><small>Arrastra para girar · Toca un objeto</small><div class="row">${['left','right','out','in','reset'].map((x,i)=>`<button data-site="move" value="${x}" aria-label="${['Girar izquierda','Girar derecha','Alejar','Acercar','Restablecer'][i]}">${['↶','↷','−','+','Centrar'][i]}</button>`).join('')}</div></div>
- <div class="row" id="zones"></div></div>
- <section id="mission"></section></div>
- <div id="reports"></div>
- <small>Modelo en millones de pesos chilenos. Terreno, grúa e instalaciones de contexto quedan fuera del caso. Importes sin IVA. El préstamo y la deuda con proveedores siguen pendientes al cierre según el supuesto del ejercicio. No se modelan intereses ni recargos. El progreso de la obra es independiente de los test.</small></div>`,2)
  const find=id=>document.getElementById(id)
+ const progress=state.postings??={index:0,filter:-1,solved:[]}
+ let filter=progress.filter,index=progress.index,scene=false
+ const drafts=new Map()
+ const cash=n=>n?'$'+fmt(n):'—'
+ const subset=()=>journalCases.map((_,i)=>i).filter(i=>filter<0||journalCases[i].zone===filter)
+ view(`<div id="construction">
+ <div class="spread"><div><div class="eyebrow">Obra Mirador · Taller 3D</div><h1>Debe y Haber</h1></div>
+ <div id="modes" class="row"><button data-post="table">Tabla</button><button data-post="scene">Ver en 3D</button></div></div>
+ <div class="spread pager"><div class="row"><button data-post="prev">← Anterior</button><b id="position"></b><button class="primary" data-post="next">Siguiente →</button></div>
+ <div class="row"><select aria-label="Filtrar por zona" id="area">${['Todas las zonas',...stations].map((n,i)=>`<option value="${i-1}">${n}</option>`).join('')}</select><select aria-label="Ir al ejemplo" id="goCase"></select></div></div>
+ <section id="mission"></section><div id="scene" hidden>
+ <div id="model" data-names="${stations.join('|')}"></div>
+ <div class="spread controls"><small>Gira la maqueta o toca una zona para ver sus asientos.</small>
+ <div class="row">${['left','right','out','in','reset'].map((v,i)=>`<button data-post="move" value="${v}" aria-label="${['Girar izquierda','Girar derecha','Alejar','Acercar','Centrar'][i]}">${['↶','↷','−','+','Centrar'][i]}</button>`).join('')}</div></div>
+ <div id="zones" class="row"></div></div>
+
+ <div id="tally"></div>
+ <details><summary>¿Cómo elijo entre Debe y Haber?</summary><p>Primero identifica las cuentas que cambian. Después decide si cada una aumenta o disminuye.</p>
+ <p><b class="debit">Debe</b> · Aumentan activos, costos y gastos. Disminuyen pasivos, patrimonio e ingresos.</p>
+ <p><b class="credit">Haber</b> · Aumentan pasivos, patrimonio e ingresos. Disminuyen activos, costos y gastos. La depreciación acumulada aumenta al Haber porque corrige un activo.</p>
+ <p>Comprueba que la suma del Debe coincida con la del Haber. Revisa también el sentido de cada movimiento. CP significa corto plazo y LP, largo plazo.</p></details>
+ <small>Casos independientes en pesos chilenos. Se omiten impuestos y descuentos de remuneraciones para aislar cada asiento.</small></div>`,2)
  const root=find('construction')
- const labState=state.site??={mode:0,learned:0,solved:0,factor:2,points:0}
- let mode=labState.mode,zone=1,year=1,preview=5,feedback='',review=false
- const model=buildSite(find('model'),i=>{zone=i;renderZone()})
- function phase(){return mode===0?preview:mode===1?labState.learned:labState.solved}
- function mult(){return mode===2?labState.factor:1}
- function renderZone(){
- find('zones').innerHTML=buttons(stations.map((s,i)=>(i+1)+' · '+s[0]),'zone',zone)
- model.update(phase(),zone)
- if(mode!==0){
- find('zoneNote').textContent=stations[zone][0]+(mode===1?' · '+stations[zone][1]:' · Observa el objeto y vuelve a la operación en curso.')
- return
+ let model
+ function chooseArea(i){
+ filter=i
+ index=subset()[0]
+ render()
  }
- 
- const steps=project()
- const results=balances(preview)
- const accounts=results.amounts
- const snapshot=[
- 'Banco disponible · '+money(accounts.Banco),
- preview<2?'El equipo aún no se compra.':'Valor libro en la obra · '+money(accounts.Maquinaria+(accounts['Depreciación acumulada']||0)),
- 'Inventario · '+money(accounts.Materiales||0)+' en '+(preview<3?0:preview===3?8:3)+' lotes',
- 'Obra en curso · '+money(accounts['Obra en curso']||0),
- 'Trabajo directo incorporado · '+(preview>=5?10:0),
- 'Anticipo pendiente · '+money(-accounts['Anticipo de cliente']||0),
- 'Resultado acumulado · '+money(results.net)
- ]
- 
- find('mission').innerHTML=`<div class="eyebrow">Estación 0${zone+1}</div><h2>${stations[zone][0]}</h2><p>${stations[zone][1]}</p><p class="good">${snapshot[zone]} · MM CLP</p>
- ${zone===1?`<aside><label>Depreciación lineal · Año <b id="yr">${year}</b><input type="range" min="0" max="5" value="${year}" id="years"></label>
- <div id="depr"></div><small>Ejemplo independiente del diario. Costo 60, residual 10, vida útil 5 años. (60 − 10) ÷ 5 = 10 al año.</small></aside>`:''}
- <label>Momento de la obra<select id="stage">${['Capital inicial',...steps.map(e=>e.title)].map((s,i)=>`<option value="${i}" ${i===preview?'selected':''}>${i}. ${s}</option>`).join('')}</select></label>
- <div class="row item"><button data-site="prev" ${!preview?'disabled':''}>Anterior</button><button data-site="next" ${preview===steps.length?'disabled':''}>Siguiente →</button></div>
- <p>${preview?steps[preview-1].why:'Los socios aportan 100 al banco a cambio de capital.'}</p>
- <button data-site="mode" value="1" class="primary">Practicar operaciones →</button>`
- if(zone===1){
- const refresh=()=>{
- year=+find('years').value
- const a=wear(year)
- find('yr').textContent=year
- find('depr').innerHTML=`<b>Valor libro · ${a.book} MM</b><progress max="60" value="${a.book}"></progress><p>Cuota del año ${a.charge} · Acumulada ${a.total}</p>`
+ function answer(item){
+ const sum=item.rows.reduce((s,r)=>s+r[1],0)
+ return `<div class="scroll"><table class="journal"><thead><tr><th>Cuenta</th><th class="debit">Debe</th><th class="credit">Haber</th></tr></thead><tbody>
+ ${item.rows.map(row=>`<tr><td>${row[0]}<small>${explainLine(row)}</small></td><td class="debit">${cash(row[1])}</td><td class="credit">${cash(row[2])}</td></tr>`).join('')}
+ <tr><td>Total</td><td>${cash(sum)}</td><td>${cash(sum)}</td></tr></tbody></table></div>
+ <aside><b>¿Por qué se registra así?</b><p>${item.why}</p></aside>`
  }
- find('years').oninput=refresh;refresh()
+ function form(item){
+ if(!drafts.has(index)){
+ const required=item.rows.map(r=>r[0])
+ const alternatives=shuffle([...new Set(journalCases.flatMap(x=>x.rows.map(r=>r[0])))].filter(n=>!required.includes(n)))
+ drafts.set(index,{choices:[...required,...alternatives.slice(0,6)].sort(),input:item.rows.map(()=>['','','',''])})
  }
- find('stage').onchange=e=>{preview=+e.target.value;render()}
+ const {choices,input}=drafts.get(index)
+ return `<form id="posting">
+ <small>Escribe o elige una cuenta, clasifícala y anota el monto en pesos en una sola columna. Puedes cambiar el orden de las filas.</small>
+ <datalist id="suggestions">${choices.map(n=>`<option value="${n}"></option>`).join('')}</datalist>
+ <table class="big-ledger"><thead><tr><th>Cuenta</th><th>Clasificación</th><th class="debit">DEBE</th><th class="credit">HABER</th></tr></thead>
+ <tbody>${input.map((_,i)=>`<tr>
+ <td><input aria-label="Cuenta ${i+1}" list="suggestions" autocomplete="off" placeholder="Nombre de cuenta" maxlength="90"></td>
+ <td><select aria-label="Clasificación ${i+1}"><option value="">Elige la clase</option>${classes.map(c=>`<option>${c}</option>`).join('')}</select></td>
+ ${['Debe','Haber'].map(l=>`<td><label><span>${l.toUpperCase()}</span><input aria-label="${l} ${i+1}" inputmode="numeric" placeholder="$ 0"></label></td>`).join('')}</tr>`).join('')}</tbody>
+ <tfoot><tr><th colspan="2">Totales</th><td class="debit" id="debitSum"></td><td class="credit" id="creditSum"></td></tr></tfoot></table>
+ <div class="spread"><div class="row"><button class="primary">Comprobar asiento</button><button type="button" data-post="show">Ver solución</button></div><small id="totals"></small></div>
+ <p role="status" id="notice"></p></form>`
  }
- const report=(name,items)=>`<section><h3>${name}</h3>${items.map(([key,n])=>`<div class="spread item"><span>${key}</span><b>${money(n)}</b></div>`).join('')}</section>`
- function journalTable(e){
- return `<div class="scroll"><table><thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead><tbody>${e.rows.map(([key,n])=>`<tr><td>${key}</td><td>${n>0?money(n):'—'}</td><td>${n<0?money(-n):'—'}</td></tr>`).join('')}</tbody></table></div>`
- }
- function reports(){
- const n=phase(),b=balances(n,mult()),a=b.amounts,events=project(mult()).slice(0,n)
- const hidden=mode===2&&!review
- const intro={title:'Aporte de socios',rows:[['Banco',100*mult()],['Capital',-100*mult()]]}
- const latest=events.at(-1)||intro
- find('reports').innerHTML=hidden?'<aside>El diario y los estados se revelan al entregar el desafío.</aside>':`
- <div class="spread"><h2>Estado de la obra</h2><small>Importes en millones de CLP · Paso ${n}/11</small></div>
- <aside><b class="good">Activo ${money(b.assets)} = Pasivo ${money(b.liabilities)} + Patrimonio ${money(b.equity)}</b><p>${n>=3?(n>=4?'3':'8'):'0'} lotes en bodega · ${n===7?'Venta en proceso de registro. Falta traspasar el costo.':n<11?'Saldos parciales antes del cierre.':'Cierre del ejercicio.'}</p></aside>
- <section><h3>Último asiento · ${latest.title}</h3>${journalTable(latest)}</section>
- <div class="trio">
- ${report('Balance',[['Banco',a.Banco],['Materiales',a.Materiales||0],['Obra en curso',a['Obra en curso']||0],['Equipo neto',(a.Maquinaria||0)+(a['Depreciación acumulada']||0)],['Activo total',b.assets],['Préstamo',-a['Préstamo CP']||0],['Proveedores',-a.Proveedores||0],['Anticipo',-a['Anticipo de cliente']||0],['IDPC pendiente',b.tax],['Patrimonio',b.equity]])}
- ${report('Resultados',[['Ventas',b.sales],['− Costo vendido',b.cost],['Utilidad bruta',b.gross],['− Administración',b.admin],['Antes de impuesto',b.before],['− Impuesto registrado',b.tax],['Resultado',b.net]])}
- ${report('Renta e impuesto',[['Resultado previo',b.before],['+ Agregado',b.base-b.before],['Base estimada',b.base],['IDPC estimado al 25%',Math.max(0,b.base)*.25],['IDPC registrado',b.tax]])}</div>
- <details><summary>Libro diario completo</summary>${[intro,...events].map((e,i)=>`<b>${i} · ${e.title}</b>${journalTable(e)}`).join('')}</details>`
- }
- function render(){
- const n=phase(),steps=project(mult()),current=steps[n]
- find('modes').innerHTML=buttons(modes,'mode',mode)
- if(mode){
- const opts=[...new Set(steps.flatMap(s=>[s.dr,s.cr]))].sort()
- const split=current?.rows.length===3?current.rows[1]:null
- const field=(id,label)=>`<label>${label}<select id="${id}" required><option value="">Elige cuentas</option>${opts.map(v=>`<option>${v}</option>`).join('')}</select></label>`
- find('mission').innerHTML=`<small id="zoneNote"></small><progress max="11" value="${n}"></progress>${current?`
- <div class="eyebrow">Operación ${n+1}/11 · Millones de CLP</div><h2>${current.title}</h2><p>${current.prompt}</p>
- <form id="posting">${field('debit','Debe')}${field('credit','Haber')}
- <label>Total de cada columna en millones<input required id="amount3d" inputmode="decimal" placeholder="Ej. 12,5"></label>
- ${split?`<label>Desglose · ${n===1?'pago inicial':'anticipo aplicado'}<input required id="portion" inputmode="decimal"></label>`:''}
- <button class="primary">${mode===1?'Comprobar y registrar':'Registrar respuesta →'}</button></form>
- <div role="status" id="notice">${feedback}</div>
- ${mode===1?`<details><summary>Ver pista</summary>${current.why}</details>`:''}`:
- mode===2&&!review?`<h2>Cierra el ejercicio</h2><p>Reconstruye los estados sin consultar el diario. Cifras en millones de CLP.</p>
- <details><summary>Consultar enunciados</summary>${steps.map(e=>'<p>'+e.prompt+'</p>').join('')}</details>
- <form id="closeCase">${['Activo total','Pasivo total','Patrimonio','Utilidad neta','RLI','IDPC'].map(t=>`<label>${t}<input required inputmode="decimal"></label>`).join('')}<button class="primary">Entregar desafío</button></form>`:
- `<h2>Ejercicio terminado</h2><p>${mode===1?'Completaste los once asientos. Revisa los estados y prueba otro caso sin ayudas.':labState.points+' / 17 respuestas correctas. Revisa las correcciones y el diario.'}</p>
- ${mode===2?labState.results.map((ok,i)=>`<p class="${ok?'good':'bad'}">${ok?'✓':'×'} ${steps[i]?.title||['Activo','Pasivo','Patrimonio','Utilidad neta','RLI','IDPC'][i-11]}</p>`).join(''):''}
- <button data-site="again">Nuevo caso</button> ${mode===1?'<button class="primary" data-site="mode" value="2">Intentar desafío</button>':''}`}`
- if(review&&mode===2){
- const b=balances(11,mult())
- const amounts=[b.assets,b.liabilities,b.equity,b.net,b.base,b.tax]
- find('mission').querySelectorAll('p.bad').forEach(el=>{
- const i=[...find('mission').querySelectorAll('p.good,p.bad')].indexOf(el)
- const note=document.createElement('small')
- note.textContent='Tu respuesta · '+(labState.responses?.[i]||'Sin registro')+' / '+(steps[i]?steps[i].why:'Solución · '+money(amounts[i-11]))
- el.append(document.createElement('br'),note)
+ function bindForm(item){
+ const form=find('posting')
+ const draft=drafts.get(index)
+ const fields=[...form.querySelectorAll('tbody tr')].map(row=>[...row.querySelectorAll('input,select')])
+ fields.forEach((row,i)=>row.forEach((el,j)=>el.value=draft.input[i][j]))
+ const read=()=>{
+ draft.input=fields.map(row=>row.map(el=>el.value.trim()))
+ const sums=[2,3].map((j,k)=>{
+ const sum=draft.input.reduce((t,r)=>t+number(r[j]||'0'),0)
+ find(k?'creditSum':'debitSum').textContent=Number.isFinite(sum)?'$'+fmt(sum):'—'
+ return sum
  })
+ const gap=Math.abs(sums[0]-sums[1])
+ find('totals').textContent=!Number.isFinite(gap)?'Usa pesos enteros.':gap?'Diferencia $'+fmt(gap):sums[0]?'Totales iguales · Falta comprobar las cuentas':''
+ find('notice').textContent=''
  }
- if(current){
- zone=current.site
- find('posting').onsubmit=e=>{
- e.preventDefault()
- const amount=current.rows.reduce((sum,[,n])=>sum+Math.max(0,n),0)
- const correct=find('debit').value===current.dr&&find('credit').value===current.cr&&parse(find('amount3d').value)===amount&&(!split||parse(find('portion').value)===Math.abs(split[1]))
- if(mode===1){
- if(!correct){
- find('notice').textContent=(find('debit').value!==current.dr?'Revisa el Debe. ':find('credit').value!==current.cr?'Revisa el Haber. ':'Revisa los importes. ')+current.why
- return
- }
- labState.learned++;feedback='✓ '+current.why
- }else{
- labState.results??=[];labState.results[n]=correct
- labState.responses??=[]
- labState.responses[n]=[find('debit').value,find('credit').value,find('amount3d').value,find('portion')?.value].filter(Boolean).join(' · ')
- labState.solved++
- }
- save();render()
- }
- }else if(find('closeCase')){
- find('closeCase').onsubmit=e=>{
- e.preventDefault()
- const b=balances(11,mult())
- const expected=[b.assets,b.liabilities,b.equity,b.net,b.base,b.tax]
- labState.results=labState.results.slice(0,11).concat([...e.target.querySelectorAll('input')].map((el,i)=>parse(el.value)===expected[i]))
- labState.responses=(labState.responses||[]).slice(0,11).concat([...e.target.querySelectorAll('input')].map(el=>el.value))
- labState.points=labState.results.filter(Boolean).length
- review=true;save();render()
+ form.oninput=read;read()
+ form.onsubmit=e=>{
+ e.preventDefault();read()
+ const error=postingError(item,draft.input)
+ if(error){find('notice').className='bad';find('notice').textContent=error;return}
+ if(!progress.solved.includes(index))progress.solved.push(index)
+ render('✓ Asiento correcto')
  }
  }
+ function render(message=''){
+ const item=journalCases[index],ids=subset(),pos=ids.indexOf(index)
+ progress.index=index;progress.filter=filter;save()
+ find('area').value=filter
+ find('goCase').innerHTML=ids.map((k,i)=>`<option value="${k}" ${k===index?'selected':''}>${i+1}. ${journalCases[k].title}</option>`).join('')
+ find('position').textContent=(pos+1)+' / '+ids.length
+ root.querySelector('[data-post=prev]').disabled=pos===0
+ root.querySelector('[data-post=next]').textContent=pos===ids.length-1?'Volver al primero ↻':'Siguiente →'
+ for(const b of find('modes').children)b.classList.toggle('chosen',(b.dataset.post==='scene')===scene)
+ find('zones').innerHTML=stations.map((n,i)=>`<button data-post="zone" value="${i}" class="${item.zone===i?'chosen':''}">${i+1} · ${n}</button>`).join('')
+ find('scene').hidden=!scene
+ if(scene){
+ model??=buildSite(find('model'),chooseArea)
+ model.update(item.zone,item.title)
  }
- renderZone();reports()
+ const show=!!message
+ find('mission').innerHTML=`<div class="eyebrow">${stations[item.zone]} · ${item.rows.length===2?'Asiento simple':'Asiento compuesto'}</div>
+ <h2>${item.title}</h2><p>${item.prompt}</p>
+ ${message?'<b class="good">'+message+'</b>':''}
+ ${scene?'<button class="primary" data-post="table">Completar en la tabla →</button>':show?answer(item):form(item)}
+ <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show&&!scene?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
+ if(!show&&!scene)bindForm(item)
+ find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} asientos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
  }
- function parse(v){return /^\d+([.,]\d+)?$/.test(v.trim())?Number(v.trim().replace(',','.')):NaN}
+ find('area').onchange=e=>chooseArea(+e.target.value)
+ find('goCase').onchange=e=>{index=+e.target.value;render()}
  root.onclick=e=>{
- const b=e.target.closest('[data-site]')
+ const b=e.target.closest('[data-post]')
  if(!b)return
- const action=b.dataset.site
- if(action==='move')return model.move(b.value)
- if(action==='zone'){zone=+b.value;renderZone();return}
- if(action==='mode'){mode=labState.mode=+b.value;feedback='';review=mode===2&&labState.results?.length===17;save()}
- if(action==='again'){
- if(mode===1)labState.learned=0
- else{labState.solved=0;labState.factor=labState.factor%4+1;labState.results=[];labState.responses=[];review=false}
- feedback='';save()
+ const act=b.dataset.post
+ if(act==='move')return model.move(b.value)
+ if(act==='zone')return chooseArea(+b.value)
+ if(act==='table'||act==='scene')scene=act==='scene'
+ if(act==='show')return render('Solución explicada')
+ if(act==='try')drafts.delete(index)
+
+ if(act==='next'||act==='prev'){
+ const ids=subset()
+ index=ids[(ids.indexOf(index)+(act==='next'?1:-1)+ids.length)%ids.length]
  }
- if(action==='prev'||action==='next')preview+=action==='prev'?-1:1
  render()
+ if(!b.isConnected||act==='table'||act==='scene')find(scene?'scene':'mission').scrollIntoView({block:'nearest'})
  }
- review=mode===2&&labState.results?.length===17
  render()
- return ()=>model.dispose()
+ return ()=>model?.dispose()
 }
 
 ;
+
 
 
 
@@ -4704,6 +4773,12 @@ function restore(e){
  const data=JSON.parse(s)
  if(data.version!==1||!['history','results','seen','read'].every(k=>Array.isArray(data[k]))||data.run||!Number.isFinite(data.cut)||data.cut<=0||data.cut>=100||!Number.isInteger(data.practice))throw Error()
  const validated=fresh()
+ if(data.postings){
+ const {index,filter,solved}=data.postings
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<journalCases.length
+ if(!valid(index)||!Number.isInteger(filter)||(filter!==-1&&journalCases[index].zone!==filter)||!Array.isArray(solved)||!solved.every(valid))throw Error()
+ validated.postings={index,filter,solved:[...new Set(solved)]}
+ }
  if(data.site){
  const {mode,learned,solved,results=[],factor}=data.site
  if(![0,1,2].includes(mode)||![learned,solved].every(n=>Number.isInteger(n)&&n>=0&&n<=11)||![1,2,3,4].includes(factor)||!Array.isArray(results)||!results.every(x=>typeof x==='boolean')||!(results.length===solved||solved===11&&results.length===17))throw Error()

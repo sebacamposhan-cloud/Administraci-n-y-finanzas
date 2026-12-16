@@ -196,13 +196,18 @@ export function buildSite(host,onPick){
  else zoom=Math.max(.72,Math.min(1.85,zoom+(cmd==='in'?.15:-.15)))
  draw()
  },
- update(step,index){
- lots.forEach((g,i)=>g.visible=step>=3&&i<(step>=4?3:8))
- groups[1].visible=step>=2
- phases[1].visible=step>=4;phases[2].visible=step>=5;walls.visible=step>=7
+ update(index,title){
+ const stocked=index===2&&['Comprar para bodega','Cemento a plazo','Recibir con anticipo','Compra con pagaré','Devolver sobrantes'].includes(title)
+ lots.forEach((g,i)=>g.visible=i<(stocked?8:3))
+ walls.visible=['Vivienda terminada','Costo de la entrega','Doble efecto de la venta','Obra ejecutada a crédito','Compra para sede propia'].includes(title)
+ groups.forEach((group,i)=>group.traverse(o=>{
+ if(!o.isMesh)return
+ if(!o.userData.own){o.material=o.material.clone();o.userData.own=true}
+ o.material.emissive.setHex(i===index?0x55430c:0)
+ }))
  markers.forEach((b,i)=>b.classList.toggle('active',index===i))
  draw()
  },
- dispose(){observer.disconnect();materials.forEach(m=>m.dispose());geos.forEach(g=>g.dispose());renderer.dispose()}
+ dispose(){observer.disconnect();groups.forEach(g=>g.traverse(o=>{if(o.isMesh)o.material.dispose()}));materials.forEach(m=>m.dispose());geos.forEach(g=>g.dispose());renderer.dispose()}
  }
 }

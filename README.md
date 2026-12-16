@@ -14,9 +14,9 @@ Descarga Obra.html mediante el botón de descarga de GitHub y ábrelo en un nave
 
 ## Obra Mirador
 
-La portada abre Test, Lecciones y 3D. El laboratorio usa Three.js 0.160.1 alojado en vendor con su licencia MIT. La maqueta se construye con geometría local en model.js. Arrastra para girar, selecciona los puntos numerados o usa los botones con el teclado. Si no hay WebGL, las estaciones y las operaciones contables siguen disponibles en los controles de texto.
+Entra en 3D para practicar Debe y Haber. Hay 56 casos independientes repartidos en siete zonas. Usa Anterior y Siguiente o elige un caso del menú. En cada fila escribe o elige la cuenta, selecciona su clasificación y registra el monto en pesos en una sola columna. Puedes ingresar las filas en cualquier orden.
 
-En Explorar puedes retroceder y avanzar por el diario. El control de depreciación de la excavadora es un ejemplo independiente. La práctica guiada exige elegir las cuentas de cada columna e introducir los importes en millones de pesos. El desafío evalúa once operaciones y seis cifras de cierre. Cada nuevo intento cambia la escala monetaria, manteniendo la misma estructura. El progreso de ambos modos se guarda al confirmar una operación y se incluye en el respaldo. No cuenta para los niveles de Test.
+Alterna entre Tabla y Ver en 3D sin perder el borrador de cada ejercicio durante la sesión. Los borradores se descartan al recargar la página.
 
 ## Publicación sin mezcla de versiones
 

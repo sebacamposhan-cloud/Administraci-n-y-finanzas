@@ -60,8 +60,12 @@ Se ampliaron las 15 lecturas. La comparación introductoria entre actividad empr
 
 Se agregaron 24 fichas en los 15 apartados. Cada una aporta una pregunta de teoría, una de aplicación y una numérica, más tres variantes de despeje para la reserva. Las cifras de las tablas anteriores describen la edición previa. El banco actual suma 481 principales y 234 reservadas. Las 144 preguntas adicionales son originales y representan 24 relaciones, no 144 competencias independientes. Las fórmulas aplican a los supuestos de la lección. Se probaron la selección por nivel, el filtro exclusivo y los resultados en pantalla móvil.
 
-## Caso Obra Mirador
+## Caso Obra Mirador (versión anterior)
 
 Caso didáctico original en millones de CLP. Se supone que la maquinaria se utiliza durante todo el año para la vivienda que se entrega al cierre. La cuota de depreciación se incluye en el costo vendido mediante un ajuste de cierre. Los pasos 7 y 8 separan ingreso y costo para practicar ambos asientos. Las cifras intermedias son provisionales. Se usa una tasa hipotética de 25%, sin créditos ni impuesto diferido.
 
 En el caso base el banco termina en 133, el stock en 15 y el equipo neto en 50. El activo de 198 coincide con 77,5 de obligaciones y 120,5 de patrimonio. RLI 30, impuesto 7,5 y utilidad neta 20,5. Se verificó la partida doble tras cada paso en cuatro escalas y el recorrido en Chromium en la versión modular y portátil.
+
+## Taller de Debe y Haber
+
+El taller actual usa 56 operaciones independientes en pesos chilenos. Las pruebas automatizadas comprueban la partida doble y la corrección de asientos. Se probó la alternancia entre tabla y maqueta en Chromium con anchos de 1366 y 390 píxeles.

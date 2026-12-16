@@ -1,4 +1,5 @@
-import {stations,project,balances,wear} from './simulation.js'
+import {stations,journalCases,explainLine,postingError} from "./simulation.js"
+import {fmt,number,classes} from "./ledger.js"
 import {buildSite} from './model.js'
 import {shuffle} from './bank.js'
 
@@ -13,171 +14,137 @@ export function portalCards(){
  <div class="portals">${[
  ['home','Test','Mide tu nivel, practica fórmulas o avanza en la ruta de dominio.','Configurar evaluación'],
  ['learn','Lecciones','Estudia las tres materias con ejemplos resueltos y práctica inmediata.','Abrir biblioteca'],
- ['site','3D','Explora una obra y registra las operaciones de tu constructora.','Entrar a la obra']
+ ['site','3D','Practica Debe y Haber con 56 ejemplos en una obra interactiva.','Practicar asientos']
  ].map(([action,name,description,link],i)=>`<button class="portal" data-act="${action}">
  <span class="art"><svg viewBox="0 0 80 80" aria-hidden="true">${symbols[i]}</svg></span>
  <span class="portalname">${name}</span><span class="desc">${description}</span><span class="jump">${link} <span>→</span></span></button>`).join('')}</div></div>`
 }
-const money=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2})
+
 export function siteView(state,save,view){
- const buttons=(items,action,current)=>items.map((x,i)=>`<button data-site="${action}" value="${i}" aria-pressed="${i===current}" class="${i===current?'chosen':''}">${x}</button>`).join('')
- const modes=['Explorar','Práctica guiada','Desafío']
- view(`<div id="construction">
- <div class="spread"><div><div class="eyebrow">Laboratorio 3D · Constructora</div><h1>Obra Mirador</h1></div>
- <div class="row" id="modes"></div></div>
- <div class="sitegrid"><div><div id="model" data-names="${stations.map(s=>s[0]).join('|')}"></div>
- <div class="spread controls"><small>Arrastra para girar · Toca un objeto</small><div class="row">${['left','right','out','in','reset'].map((x,i)=>`<button data-site="move" value="${x}" aria-label="${['Girar izquierda','Girar derecha','Alejar','Acercar','Restablecer'][i]}">${['↶','↷','−','+','Centrar'][i]}</button>`).join('')}</div></div>
- <div class="row" id="zones"></div></div>
- <section id="mission"></section></div>
- <div id="reports"></div>
- <small>Modelo en millones de pesos chilenos. Terreno, grúa e instalaciones de contexto quedan fuera del caso. Importes sin IVA. El préstamo y la deuda con proveedores siguen pendientes al cierre según el supuesto del ejercicio. No se modelan intereses ni recargos. El progreso de la obra es independiente de los test.</small></div>`,2)
  const find=id=>document.getElementById(id)
+ const progress=state.postings??={index:0,filter:-1,solved:[]}
+ let filter=progress.filter,index=progress.index,scene=false
+ const drafts=new Map()
+ const cash=n=>n?'$'+fmt(n):'—'
+ const subset=()=>journalCases.map((_,i)=>i).filter(i=>filter<0||journalCases[i].zone===filter)
+ view(`<div id="construction">
+ <div class="spread"><div><div class="eyebrow">Obra Mirador · Taller 3D</div><h1>Debe y Haber</h1></div>
+ <div id="modes" class="row"><button data-post="table">Tabla</button><button data-post="scene">Ver en 3D</button></div></div>
+ <div class="spread pager"><div class="row"><button data-post="prev">← Anterior</button><b id="position"></b><button class="primary" data-post="next">Siguiente →</button></div>
+ <div class="row"><select aria-label="Filtrar por zona" id="area">${['Todas las zonas',...stations].map((n,i)=>`<option value="${i-1}">${n}</option>`).join('')}</select><select aria-label="Ir al ejemplo" id="goCase"></select></div></div>
+ <section id="mission"></section><div id="scene" hidden>
+ <div id="model" data-names="${stations.join('|')}"></div>
+ <div class="spread controls"><small>Gira la maqueta o toca una zona para ver sus asientos.</small>
+ <div class="row">${['left','right','out','in','reset'].map((v,i)=>`<button data-post="move" value="${v}" aria-label="${['Girar izquierda','Girar derecha','Alejar','Acercar','Centrar'][i]}">${['↶','↷','−','+','Centrar'][i]}</button>`).join('')}</div></div>
+ <div id="zones" class="row"></div></div>
+
+ <div id="tally"></div>
+ <details><summary>¿Cómo elijo entre Debe y Haber?</summary><p>Primero identifica las cuentas que cambian. Después decide si cada una aumenta o disminuye.</p>
+ <p><b class="debit">Debe</b> · Aumentan activos, costos y gastos. Disminuyen pasivos, patrimonio e ingresos.</p>
+ <p><b class="credit">Haber</b> · Aumentan pasivos, patrimonio e ingresos. Disminuyen activos, costos y gastos. La depreciación acumulada aumenta al Haber porque corrige un activo.</p>
+ <p>Comprueba que la suma del Debe coincida con la del Haber. Revisa también el sentido de cada movimiento. CP significa corto plazo y LP, largo plazo.</p></details>
+ <small>Casos independientes en pesos chilenos. Se omiten impuestos y descuentos de remuneraciones para aislar cada asiento.</small></div>`,2)
  const root=find('construction')
- const labState=state.site??={mode:0,learned:0,solved:0,factor:2,points:0}
- let mode=labState.mode,zone=1,year=1,preview=5,feedback='',review=false
- const model=buildSite(find('model'),i=>{zone=i;renderZone()})
- function phase(){return mode===0?preview:mode===1?labState.learned:labState.solved}
- function mult(){return mode===2?labState.factor:1}
- function renderZone(){
- find('zones').innerHTML=buttons(stations.map((s,i)=>(i+1)+' · '+s[0]),'zone',zone)
- model.update(phase(),zone)
- if(mode!==0){
- find('zoneNote').textContent=stations[zone][0]+(mode===1?' · '+stations[zone][1]:' · Observa el objeto y vuelve a la operación en curso.')
- return
+ let model
+ function chooseArea(i){
+ filter=i
+ index=subset()[0]
+ render()
  }
- 
- const steps=project()
- const results=balances(preview)
- const accounts=results.amounts
- const snapshot=[
- 'Banco disponible · '+money(accounts.Banco),
- preview<2?'El equipo aún no se compra.':'Valor libro en la obra · '+money(accounts.Maquinaria+(accounts['Depreciación acumulada']||0)),
- 'Inventario · '+money(accounts.Materiales||0)+' en '+(preview<3?0:preview===3?8:3)+' lotes',
- 'Obra en curso · '+money(accounts['Obra en curso']||0),
- 'Trabajo directo incorporado · '+(preview>=5?10:0),
- 'Anticipo pendiente · '+money(-accounts['Anticipo de cliente']||0),
- 'Resultado acumulado · '+money(results.net)
- ]
- 
- find('mission').innerHTML=`<div class="eyebrow">Estación 0${zone+1}</div><h2>${stations[zone][0]}</h2><p>${stations[zone][1]}</p><p class="good">${snapshot[zone]} · MM CLP</p>
- ${zone===1?`<aside><label>Depreciación lineal · Año <b id="yr">${year}</b><input type="range" min="0" max="5" value="${year}" id="years"></label>
- <div id="depr"></div><small>Ejemplo independiente del diario. Costo 60, residual 10, vida útil 5 años. (60 − 10) ÷ 5 = 10 al año.</small></aside>`:''}
- <label>Momento de la obra<select id="stage">${['Capital inicial',...steps.map(e=>e.title)].map((s,i)=>`<option value="${i}" ${i===preview?'selected':''}>${i}. ${s}</option>`).join('')}</select></label>
- <div class="row item"><button data-site="prev" ${!preview?'disabled':''}>Anterior</button><button data-site="next" ${preview===steps.length?'disabled':''}>Siguiente →</button></div>
- <p>${preview?steps[preview-1].why:'Los socios aportan 100 al banco a cambio de capital.'}</p>
- <button data-site="mode" value="1" class="primary">Practicar operaciones →</button>`
- if(zone===1){
- const refresh=()=>{
- year=+find('years').value
- const a=wear(year)
- find('yr').textContent=year
- find('depr').innerHTML=`<b>Valor libro · ${a.book} MM</b><progress max="60" value="${a.book}"></progress><p>Cuota del año ${a.charge} · Acumulada ${a.total}</p>`
+ function answer(item){
+ const sum=item.rows.reduce((s,r)=>s+r[1],0)
+ return `<div class="scroll"><table class="journal"><thead><tr><th>Cuenta</th><th class="debit">Debe</th><th class="credit">Haber</th></tr></thead><tbody>
+ ${item.rows.map(row=>`<tr><td>${row[0]}<small>${explainLine(row)}</small></td><td class="debit">${cash(row[1])}</td><td class="credit">${cash(row[2])}</td></tr>`).join('')}
+ <tr><td>Total</td><td>${cash(sum)}</td><td>${cash(sum)}</td></tr></tbody></table></div>
+ <aside><b>¿Por qué se registra así?</b><p>${item.why}</p></aside>`
  }
- find('years').oninput=refresh;refresh()
+ function form(item){
+ if(!drafts.has(index)){
+ const required=item.rows.map(r=>r[0])
+ const alternatives=shuffle([...new Set(journalCases.flatMap(x=>x.rows.map(r=>r[0])))].filter(n=>!required.includes(n)))
+ drafts.set(index,{choices:[...required,...alternatives.slice(0,6)].sort(),input:item.rows.map(()=>['','','',''])})
  }
- find('stage').onchange=e=>{preview=+e.target.value;render()}
+ const {choices,input}=drafts.get(index)
+ return `<form id="posting">
+ <small>Escribe o elige una cuenta, clasifícala y anota el monto en pesos en una sola columna. Puedes cambiar el orden de las filas.</small>
+ <datalist id="suggestions">${choices.map(n=>`<option value="${n}"></option>`).join('')}</datalist>
+ <table class="big-ledger"><thead><tr><th>Cuenta</th><th>Clasificación</th><th class="debit">DEBE</th><th class="credit">HABER</th></tr></thead>
+ <tbody>${input.map((_,i)=>`<tr>
+ <td><input aria-label="Cuenta ${i+1}" list="suggestions" autocomplete="off" placeholder="Nombre de cuenta" maxlength="90"></td>
+ <td><select aria-label="Clasificación ${i+1}"><option value="">Elige la clase</option>${classes.map(c=>`<option>${c}</option>`).join('')}</select></td>
+ ${['Debe','Haber'].map(l=>`<td><label><span>${l.toUpperCase()}</span><input aria-label="${l} ${i+1}" inputmode="numeric" placeholder="$ 0"></label></td>`).join('')}</tr>`).join('')}</tbody>
+ <tfoot><tr><th colspan="2">Totales</th><td class="debit" id="debitSum"></td><td class="credit" id="creditSum"></td></tr></tfoot></table>
+ <div class="spread"><div class="row"><button class="primary">Comprobar asiento</button><button type="button" data-post="show">Ver solución</button></div><small id="totals"></small></div>
+ <p role="status" id="notice"></p></form>`
  }
- const report=(name,items)=>`<section><h3>${name}</h3>${items.map(([key,n])=>`<div class="spread item"><span>${key}</span><b>${money(n)}</b></div>`).join('')}</section>`
- function journalTable(e){
- return `<div class="scroll"><table><thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead><tbody>${e.rows.map(([key,n])=>`<tr><td>${key}</td><td>${n>0?money(n):'—'}</td><td>${n<0?money(-n):'—'}</td></tr>`).join('')}</tbody></table></div>`
- }
- function reports(){
- const n=phase(),b=balances(n,mult()),a=b.amounts,events=project(mult()).slice(0,n)
- const hidden=mode===2&&!review
- const intro={title:'Aporte de socios',rows:[['Banco',100*mult()],['Capital',-100*mult()]]}
- const latest=events.at(-1)||intro
- find('reports').innerHTML=hidden?'<aside>El diario y los estados se revelan al entregar el desafío.</aside>':`
- <div class="spread"><h2>Estado de la obra</h2><small>Importes en millones de CLP · Paso ${n}/11</small></div>
- <aside><b class="good">Activo ${money(b.assets)} = Pasivo ${money(b.liabilities)} + Patrimonio ${money(b.equity)}</b><p>${n>=3?(n>=4?'3':'8'):'0'} lotes en bodega · ${n===7?'Venta en proceso de registro. Falta traspasar el costo.':n<11?'Saldos parciales antes del cierre.':'Cierre del ejercicio.'}</p></aside>
- <section><h3>Último asiento · ${latest.title}</h3>${journalTable(latest)}</section>
- <div class="trio">
- ${report('Balance',[['Banco',a.Banco],['Materiales',a.Materiales||0],['Obra en curso',a['Obra en curso']||0],['Equipo neto',(a.Maquinaria||0)+(a['Depreciación acumulada']||0)],['Activo total',b.assets],['Préstamo',-a['Préstamo CP']||0],['Proveedores',-a.Proveedores||0],['Anticipo',-a['Anticipo de cliente']||0],['IDPC pendiente',b.tax],['Patrimonio',b.equity]])}
- ${report('Resultados',[['Ventas',b.sales],['− Costo vendido',b.cost],['Utilidad bruta',b.gross],['− Administración',b.admin],['Antes de impuesto',b.before],['− Impuesto registrado',b.tax],['Resultado',b.net]])}
- ${report('Renta e impuesto',[['Resultado previo',b.before],['+ Agregado',b.base-b.before],['Base estimada',b.base],['IDPC estimado al 25%',Math.max(0,b.base)*.25],['IDPC registrado',b.tax]])}</div>
- <details><summary>Libro diario completo</summary>${[intro,...events].map((e,i)=>`<b>${i} · ${e.title}</b>${journalTable(e)}`).join('')}</details>`
- }
- function render(){
- const n=phase(),steps=project(mult()),current=steps[n]
- find('modes').innerHTML=buttons(modes,'mode',mode)
- if(mode){
- const opts=[...new Set(steps.flatMap(s=>[s.dr,s.cr]))].sort()
- const split=current?.rows.length===3?current.rows[1]:null
- const field=(id,label)=>`<label>${label}<select id="${id}" required><option value="">Elige cuentas</option>${opts.map(v=>`<option>${v}</option>`).join('')}</select></label>`
- find('mission').innerHTML=`<small id="zoneNote"></small><progress max="11" value="${n}"></progress>${current?`
- <div class="eyebrow">Operación ${n+1}/11 · Millones de CLP</div><h2>${current.title}</h2><p>${current.prompt}</p>
- <form id="posting">${field('debit','Debe')}${field('credit','Haber')}
- <label>Total de cada columna en millones<input required id="amount3d" inputmode="decimal" placeholder="Ej. 12,5"></label>
- ${split?`<label>Desglose · ${n===1?'pago inicial':'anticipo aplicado'}<input required id="portion" inputmode="decimal"></label>`:''}
- <button class="primary">${mode===1?'Comprobar y registrar':'Registrar respuesta →'}</button></form>
- <div role="status" id="notice">${feedback}</div>
- ${mode===1?`<details><summary>Ver pista</summary>${current.why}</details>`:''}`:
- mode===2&&!review?`<h2>Cierra el ejercicio</h2><p>Reconstruye los estados sin consultar el diario. Cifras en millones de CLP.</p>
- <details><summary>Consultar enunciados</summary>${steps.map(e=>'<p>'+e.prompt+'</p>').join('')}</details>
- <form id="closeCase">${['Activo total','Pasivo total','Patrimonio','Utilidad neta','RLI','IDPC'].map(t=>`<label>${t}<input required inputmode="decimal"></label>`).join('')}<button class="primary">Entregar desafío</button></form>`:
- `<h2>Ejercicio terminado</h2><p>${mode===1?'Completaste los once asientos. Revisa los estados y prueba otro caso sin ayudas.':labState.points+' / 17 respuestas correctas. Revisa las correcciones y el diario.'}</p>
- ${mode===2?labState.results.map((ok,i)=>`<p class="${ok?'good':'bad'}">${ok?'✓':'×'} ${steps[i]?.title||['Activo','Pasivo','Patrimonio','Utilidad neta','RLI','IDPC'][i-11]}</p>`).join(''):''}
- <button data-site="again">Nuevo caso</button> ${mode===1?'<button class="primary" data-site="mode" value="2">Intentar desafío</button>':''}`}`
- if(review&&mode===2){
- const b=balances(11,mult())
- const amounts=[b.assets,b.liabilities,b.equity,b.net,b.base,b.tax]
- find('mission').querySelectorAll('p.bad').forEach(el=>{
- const i=[...find('mission').querySelectorAll('p.good,p.bad')].indexOf(el)
- const note=document.createElement('small')
- note.textContent='Tu respuesta · '+(labState.responses?.[i]||'Sin registro')+' / '+(steps[i]?steps[i].why:'Solución · '+money(amounts[i-11]))
- el.append(document.createElement('br'),note)
+ function bindForm(item){
+ const form=find('posting')
+ const draft=drafts.get(index)
+ const fields=[...form.querySelectorAll('tbody tr')].map(row=>[...row.querySelectorAll('input,select')])
+ fields.forEach((row,i)=>row.forEach((el,j)=>el.value=draft.input[i][j]))
+ const read=()=>{
+ draft.input=fields.map(row=>row.map(el=>el.value.trim()))
+ const sums=[2,3].map((j,k)=>{
+ const sum=draft.input.reduce((t,r)=>t+number(r[j]||'0'),0)
+ find(k?'creditSum':'debitSum').textContent=Number.isFinite(sum)?'$'+fmt(sum):'—'
+ return sum
  })
+ const gap=Math.abs(sums[0]-sums[1])
+ find('totals').textContent=!Number.isFinite(gap)?'Usa pesos enteros.':gap?'Diferencia $'+fmt(gap):sums[0]?'Totales iguales · Falta comprobar las cuentas':''
+ find('notice').textContent=''
  }
- if(current){
- zone=current.site
- find('posting').onsubmit=e=>{
- e.preventDefault()
- const amount=current.rows.reduce((sum,[,n])=>sum+Math.max(0,n),0)
- const correct=find('debit').value===current.dr&&find('credit').value===current.cr&&parse(find('amount3d').value)===amount&&(!split||parse(find('portion').value)===Math.abs(split[1]))
- if(mode===1){
- if(!correct){
- find('notice').textContent=(find('debit').value!==current.dr?'Revisa el Debe. ':find('credit').value!==current.cr?'Revisa el Haber. ':'Revisa los importes. ')+current.why
- return
- }
- labState.learned++;feedback='✓ '+current.why
- }else{
- labState.results??=[];labState.results[n]=correct
- labState.responses??=[]
- labState.responses[n]=[find('debit').value,find('credit').value,find('amount3d').value,find('portion')?.value].filter(Boolean).join(' · ')
- labState.solved++
- }
- save();render()
- }
- }else if(find('closeCase')){
- find('closeCase').onsubmit=e=>{
- e.preventDefault()
- const b=balances(11,mult())
- const expected=[b.assets,b.liabilities,b.equity,b.net,b.base,b.tax]
- labState.results=labState.results.slice(0,11).concat([...e.target.querySelectorAll('input')].map((el,i)=>parse(el.value)===expected[i]))
- labState.responses=(labState.responses||[]).slice(0,11).concat([...e.target.querySelectorAll('input')].map(el=>el.value))
- labState.points=labState.results.filter(Boolean).length
- review=true;save();render()
+ form.oninput=read;read()
+ form.onsubmit=e=>{
+ e.preventDefault();read()
+ const error=postingError(item,draft.input)
+ if(error){find('notice').className='bad';find('notice').textContent=error;return}
+ if(!progress.solved.includes(index))progress.solved.push(index)
+ render('✓ Asiento correcto')
  }
  }
+ function render(message=''){
+ const item=journalCases[index],ids=subset(),pos=ids.indexOf(index)
+ progress.index=index;progress.filter=filter;save()
+ find('area').value=filter
+ find('goCase').innerHTML=ids.map((k,i)=>`<option value="${k}" ${k===index?'selected':''}>${i+1}. ${journalCases[k].title}</option>`).join('')
+ find('position').textContent=(pos+1)+' / '+ids.length
+ root.querySelector('[data-post=prev]').disabled=pos===0
+ root.querySelector('[data-post=next]').textContent=pos===ids.length-1?'Volver al primero ↻':'Siguiente →'
+ for(const b of find('modes').children)b.classList.toggle('chosen',(b.dataset.post==='scene')===scene)
+ find('zones').innerHTML=stations.map((n,i)=>`<button data-post="zone" value="${i}" class="${item.zone===i?'chosen':''}">${i+1} · ${n}</button>`).join('')
+ find('scene').hidden=!scene
+ if(scene){
+ model??=buildSite(find('model'),chooseArea)
+ model.update(item.zone,item.title)
  }
- renderZone();reports()
+ const show=!!message
+ find('mission').innerHTML=`<div class="eyebrow">${stations[item.zone]} · ${item.rows.length===2?'Asiento simple':'Asiento compuesto'}</div>
+ <h2>${item.title}</h2><p>${item.prompt}</p>
+ ${message?'<b class="good">'+message+'</b>':''}
+ ${scene?'<button class="primary" data-post="table">Completar en la tabla →</button>':show?answer(item):form(item)}
+ <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show&&!scene?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
+ if(!show&&!scene)bindForm(item)
+ find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} asientos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
  }
- function parse(v){return /^\d+([.,]\d+)?$/.test(v.trim())?Number(v.trim().replace(',','.')):NaN}
+ find('area').onchange=e=>chooseArea(+e.target.value)
+ find('goCase').onchange=e=>{index=+e.target.value;render()}
  root.onclick=e=>{
- const b=e.target.closest('[data-site]')
+ const b=e.target.closest('[data-post]')
  if(!b)return
- const action=b.dataset.site
- if(action==='move')return model.move(b.value)
- if(action==='zone'){zone=+b.value;renderZone();return}
- if(action==='mode'){mode=labState.mode=+b.value;feedback='';review=mode===2&&labState.results?.length===17;save()}
- if(action==='again'){
- if(mode===1)labState.learned=0
- else{labState.solved=0;labState.factor=labState.factor%4+1;labState.results=[];labState.responses=[];review=false}
- feedback='';save()
+ const act=b.dataset.post
+ if(act==='move')return model.move(b.value)
+ if(act==='zone')return chooseArea(+b.value)
+ if(act==='table'||act==='scene')scene=act==='scene'
+ if(act==='show')return render('Solución explicada')
+ if(act==='try')drafts.delete(index)
+
+ if(act==='next'||act==='prev'){
+ const ids=subset()
+ index=ids[(ids.indexOf(index)+(act==='next'?1:-1)+ids.length)%ids.length]
  }
- if(action==='prev'||action==='next')preview+=action==='prev'?-1:1
  render()
+ if(!b.isConnected||act==='table'||act==='scene')find(scene?'scene':'mission').scrollIntoView({block:'nearest'})
  }
- review=mode===2&&labState.results?.length===17
  render()
- return ()=>model.dispose()
+ return ()=>model?.dispose()
 }

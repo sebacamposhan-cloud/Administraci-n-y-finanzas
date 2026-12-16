@@ -1,39 +1,29 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {balances,project,stations,wear} from './simulation.js'
+import {journalCases,stations,postingError,explainLine} from './simulation.js'
+import {fmt,classes,account} from './ledger.js'
 
-test('Partida doble y conciliación de todos los hitos de la constructora',()=>{
- for(const s of [1,2,3,4]){
- const steps=project(s)
- assert.equal(steps.length,11)
- for(const [i,e] of steps.entries()){
- assert.ok(stations[e.site])
- assert.equal(e.rows.reduce((sum,[,n])=>sum+n,0),0)
- const b=balances(i+1,s)
- assert.equal(b.assets,b.liabilities+b.equity)
- assert.equal(b.net,b.sales-b.cost-b.admin-b.tax)
+test('Siete estaciones, ocho casos distintos por estación y partida doble',()=>{
+ assert.equal(journalCases.length,56)
+ assert.equal(new Set(journalCases.map(c=>c.prompt)).size,56)
+ stations.forEach((_,i)=>assert.equal(journalCases.filter(x=>x.zone===i).length,8))
+ for(const item of journalCases){
+ assert.ok(item.why&&item.title)
+ assert.equal(item.rows.reduce((t,[,d,h])=>t+d-h,0),0)
+ for(const row of item.rows){
+ assert.ok((row[1]>0)!==(row[2]>0))
+ assert.match(explainLine(row),/aumenta|disminuye/)
  }
- const b=balances(11,s)
- assert.equal(b.assets,198*s)
- assert.equal(b.amounts.Banco,133*s)
- assert.equal(b.amounts.Materiales,15*s)
- assert.equal(b.amounts['Obra en curso'],0)
- assert.equal(b.amounts['Anticipo de cliente'],0)
- assert.equal(b.base,30*s)
- assert.equal(b.tax,7.5*s)
- assert.equal(b.net,20.5*s)
- assert.equal(b.liabilities,77.5*s)
  }
 })
-test('Anticipo, transferencia de inventarios y depreciación',()=>{
- assert.equal(balances(6).sales,0)
- assert.equal(balances(6).amounts['Obra en curso'],35)
- assert.equal(balances(8).cost,35)
- assert.equal(balances(10).cost,45)
- assert.equal(balances(9).amounts.Banco,balances(10).amounts.Banco)
- for(let i=0;i<=5;i++){
- const w=wear(i)
- assert.equal(w.total+w.book,w.cost)
- assert.equal(w.book,60-10*i)
+test('Admite filas desordenadas y rechaza errores aunque cuadren',()=>{
+ for(const item of journalCases){
+ const attempt=item.rows.map(([n,d,h])=>[n,classes[account(n).k],d?fmt(d):'',h?fmt(h):'']).reverse()
+ assert.equal(postingError(item,attempt),"")
+ assert.match(postingError(item,attempt.map(([n,k,d,h])=>[n,"",d,h])),/clasificación/)
+ assert.ok(postingError(item,attempt.map(([n,k,d,h])=>[n,k,h,d])))
+ assert.ok(postingError(item,attempt.map(([n,k,d,h])=>[n,k,d?d+'0':'',h?h+'0':''])))
+ attempt[0][0]=attempt[1][0]
+ assert.ok(postingError(item,attempt))
  }
 })
