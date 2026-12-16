@@ -1,0 +1,308 @@
+import {bank,reserve,topics,types,levels,calc,shuffle,integrated} from './bank.js'
+import {account,accounts,entries,situations,cases,classes,fmt,check} from './ledger.js'
+import {lessons} from './material.js'
+import {cells,cell,route,minutes,quota,percent,family,select,finish,grade,mastery,due} from './engine.js'
+
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(a,s,c='',disabled=false)=>`<button data-act="${esc(a)}" class="${c}" ${disabled?'disabled':''}>${s}</button>`
+const tag=s=>`<span class="tag">${s}</span>`
+const box=(s,b,open=false)=>`<details ${open?'open':''}><summary>${s}</summary>${b}</details>`
+const cap=s=>`<div class="eyebrow">${s}</div>`
+const table=(heads,rows)=>`<div class="scroll"><table class="matrix"><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+const matrix=fn=>table(['Materia',...types],['Impuesto','Cuentas','Balance'].map((s,m)=>[s,...types.map((_,i)=>fn(m*3+i))]))
+const options=(values,v)=>values.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')
+const list=(a,fn)=>a.map(fn).join('')
+const pct=rows=>rows.length?Math.round(percent(rows))+'%':'—'
+const duration=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')
+const db=await new Promise((resolve,reject)=>{
+ const req=indexedDB.open('obra-ayf',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('progress')
+ req.onsuccess=()=>resolve(req.result)
+ req.onerror=()=>reject(req.error)
+})
+const fresh=()=>({version:1,history:[],results:[],read:[],practice:0,cut:60,seen:[]})
+let state=await new Promise(resolve=>{let req=db.transaction('progress').objectStore('progress').get('data');req.onsuccess=()=>resolve(req.result||fresh())})
+function save(){
+ const tx=db.transaction('progress','readwrite')
+ tx.objectStore('progress').put(state,'data')
+ tx.onabort=()=>alert('El navegador no pudo guardar los cambios. Exporta tu respaldo.')
+}
+let lab,lesson=0,guide=0,filters=[],practiceMode='all'
+const rows=()=>state.history
+const byCell=i=>rows().filter(r=>cell(r)===i)
+const unlocked=()=>Math.min(5,1+Math.max(0,...state.results.filter(r=>r.pass).map(r=>r.level)))
+const title=n=>route[n]||'Test personalizado'
+function view(html,learn=false){
+ $('main').innerHTML=html
+ all('nav button').forEach((b,i)=>{b.disabled=!!state.run;b.classList.toggle('current',i===+learn)})
+ scrollTo(0,0)
+}
+function pending(){
+ const map=new Map(rows().map(r=>[family(r),r]))
+ return [...map.values()].filter(r=>due(r)&&bank.some(q=>family(q)===family(r))).sort((a,b)=>a.ok-b.ok||a.at-b.at)
+}
+function readiness(){
+ const v=cells.map(i=>mastery(byCell(i)))
+ if(v.includes(null))return 'Evidencia insuficiente'
+ const avg=v.reduce((x,y)=>x+y)/9
+ const finals=state.results.filter(r=>r.level===5).slice(-2)
+ if(avg<60||Math.min(...v)<50)return 'Insuficiente'
+ if(avg<75||Math.min(...v)<65)return 'En desarrollo'
+ if(avg<85||!finals.at(-1)?.pass||Math.min(...v)<75)return 'Adecuada'
+ return avg>=93&&finals.length===2&&finals.every(r=>r.pass)&&finals[1].at-finals[0].at>=86400000&&finals[0].score+finals[1].score>=186?'Muy sólida':'Sólida'
+}
+function home(){
+ const n=unlocked(),first=!state.results.length,todo=pending()
+ const scores=state.results.slice().reverse()
+ view(`${cap('Administración y Finanzas / Entrenamiento')}
+ <div class="spread"><h1>Tu entrenamiento</h1>${tag(rows().length+' respuestas · '+state.practice+' prácticas')}</div>
+ <div class="grid"><section class="hero">${cap(first?'Punto de partida':'Siguiente desafío')}
+ <h2>${first?'Descubre tu nivel':title(n)}</h2>
+ <p>${first?'Resuelve 36 preguntas de las tres materias para saber qué reforzar. El diagnóstico es voluntario.':quota(n).reduce((a,b)=>a+b)+' preguntas · '+minutes[n]+' minutos · sin ayudas'}</p>
+ ${btn('start:'+(first?0:n),first?'Iniciar diagnóstico &nbsp; →':'Comenzar &nbsp; →','primary')} ${first?'<small>60 min</small>':''}</section>
+ <section>${cap('Práctica libre')}<h2>Test personalizado</h2><p>Combina materias, tipos de pregunta y dificultad. Tú eliges el tiempo.</p>
+ ${btn('custom','Configurar test &nbsp; →')}</section></div>
+ ${todo.length?`<aside class="spread"><div><b>Repaso pendiente · ${todo.length}</b><br><small>${esc(todo.slice(0,3).map(r=>r.f).join(' · '))}</small></div>${btn('review','Practicar ahora')}</aside>`:''}
+ <div class="grid"><section><div class="spread"><h2>Ruta de dominio</h2>${tag((n-1)+' / 4 niveles')}</div>
+ ${list(route.slice(1),(s,i)=>`<div class="spread item"><div class="row"><span class="num">0${i+1}</span><div><b>${s}</b><br><small>${quota(i+1).reduce((a,b)=>a+b)} preguntas · ${minutes[i+1]} min</small></div></div>${btn('start:'+(i+1),i+1>n?'Bloqueado':i+1<n?'✓ Repetir':'Iniciar →','',i+1>n)}</div>`)}
+ <small>Exige 90% global (85% en el simulacro) y 80% por materia. Desde nivel 4, también 80% por tipo.</small></section>
+ <section><h2>Dominio demostrado</h2>${tag(readiness())}
+ ${matrix(i=>{let v=mastery(byCell(i));return v==null?'—':v+'%'})}
+ <p>El guion indica que falta evidencia. Se necesitan 15 respuestas, seis familias, tres sesiones, dificultad intermedia o superior y tres comprobaciones tras 24 horas por celda.</p>
+ ${btn('stats','Ver diagnóstico')} ${!first?btn('start:0','Repetir diagnóstico'):''}</section></div>
+ ${scores.length?box('Historial de evaluaciones · '+scores.length,list(scores,(r,i)=>`<div class="spread item"><span>${title(r.level)} · ${new Date(r.at).toLocaleDateString('es-CL')} · ${Math.round(r.score)}%</span>${btn('result:'+(scores.length-i-1),'Revisar')}</div>`)):''}
+ ${box('Respaldo y escala de notas',`<p>El avance queda en este navegador. Exporta para cambiar de dispositivo. Importar sustituye el historial local.</p><div class="row">${btn('export','Exportar progreso')}<label>Importar respaldo<input id="file" type="file" accept=".json"></label><label>Exigencia para nota 4,0 (%)<input id="cut" type="number" min="1" max="99" value="${state.cut}"></label></div>`)}`)
+ $('#cut').onchange=e=>{state.cut=Math.max(1,Math.min(99,Math.round(+e.target.value||60)));save();home()}
+ $('#file').onchange=restore
+}
+function stats(){
+ const h=rows(),recent=h.slice(-90)
+ const groups=[...new Set(recent.map(family))].map(k=>recent.filter(r=>family(r)===k)).sort((a,b)=>percent(a)-percent(b))
+ view(`${btn('home','← Test')}<h1>Diagnóstico</h1><section><h2>${readiness()}</h2>
+ <p>Últimas 90 respuestas · ${pct(recent)} correctas · ${pct(recent.filter(r=>r.fresh))} en familias nuevas · ${pct(recent.filter(r=>r.retained))} en repasos diferidos.</p>
+ <p>Banco principal visto en test: ${bank.filter(q=>h.some(r=>r.id===q.id)).length} / ${bank.length}. Lecturas: ${state.read.length} / ${lessons.length}. Prácticas: ${state.practice}.</p>
+ ${matrix(i=>pct(byCell(i))+' · '+byCell(i).length)}
+ <small>Porcentaje acumulado · cantidad de respuestas. El dominio pondera desempeño reciente (25%), novedad (25%), retención (20%), dificultad (15%) y variedad (15%). Estimación de estudio sin garantía de aprobación.</small></section>
+ <section><h2>Competencias recientes</h2>${list(groups,g=>`<div class="spread item"><span>${esc(g[0].f)} · ${pct(g)}<br><small>${types[g[0].t]} · ${g.length} intentos · ${g.filter(r=>!r.ok&&r.confidence==='Seguro').length} errores con alta seguridad</small></span>${btn('lesson:'+g[0].m,'Reforzar')}</div>`)} </section>`)
+}
+function custom(){
+ view(`${btn('home','← Test')}<h1>Test personalizado</h1><section><h2>Distribución</h2><p>Define la cantidad por celda. Debajo verás cuántas preguntas hay disponibles con los filtros actuales.</p>
+ ${matrix(i=>`<input aria-label="${topics[Math.floor(i/3)]} ${types[i%3]}" class="qty" type="number" min="0" value="2"><br><small class="available"></small>`)}
+ <div class="row">${btn('general','General · 18')}${btn('clear','Poner en cero')}</div></section>
+ <section><div class="row">${list([['Dificultad',...levels],['Origen','Adaptación','Original'],['Historial','Sin responder','Con errores'],['Subtema',...new Set(bank.map(q=>q.f))],['Selección','Aleatoria']],([s,...values])=>`<label>${s}<select class="filter">${options([s==='Selección'?'Inteligente':'Todos',...values])}</select></label>`)}
+ <label>Minutos (0 = libre)<input type="number" id="limit" min="0" value="0"></label></div></section><div class="spread"><b id="total"></b>${btn('go','Comenzar test →','primary')}</div>`)
+ $('main').oninput=update
+ update()
+}
+function update(){
+ if(!$('#total'))return
+ const [d,o,h,f]=all('.filter').map(x=>x.value)
+ filters=bank.filter(q=>(d==='Todos'||levels[q.d]===d)&&(o==='Todos'||q.origin===o)&&(f==='Todos'||q.f===f)&&(h==='Todos'||(h==='Sin responder'?!state.seen.includes(q.id):rows().some(r=>r.id===q.id&&!r.ok))))
+ let invalid=false,sum=0
+ all('.qty').forEach((x,i)=>{
+ const max=filters.filter(q=>cell(q)===i).length
+ x.max=max
+ const bad=!x.validity.valid||+x.value>max
+ invalid||=bad
+ sum+=+x.value
+ all('.available')[i].textContent='de '+max
+ all('.available')[i].className='available '+(bad?'bad':'')
+ })
+ $('#total').textContent=invalid?'Revisa la disponibilidad':sum+' preguntas'
+ $('[data-act="go"]').disabled=invalid||!sum||!$('#limit').validity.valid
+}
+function start(level,list,min){
+ const start=Date.now()
+ state.run={list,level,start,end:min?start+min*60000:null,answers:[],conf:[],i:0,cut:state.cut}
+ state.seen=[...new Set([...state.seen,...list.map(q=>q.id)])]
+ save();question()
+}
+function answerUI(q,x,g=0){
+ if(q.opts)return list(q.opts,(o,i)=>btn('pick:'+i,esc(o),'answer '+(x===o?'chosen':'')))
+ if(q.fields)return table(['Partida','Monto'],q.fields.map((n,i)=>[n,`<input class="field" aria-label="${n}" inputmode="numeric" value="${esc(x?.[i])}">`]))
+ if(Array.isArray(q.v)){
+ return '<datalist id="catalog">'+options(accounts.map(a=>a.name).sort())+'</datalist><small>Usa las cuentas del catálogo. Deja en blanco la columna sin movimiento. CP = corto plazo, LP = largo plazo.</small>'+table(['Cuenta','Clase','Debe','Haber'],q.v.map(([n,d,h],i)=>{
+ const r=x?.[i]||[]
+ return [`<input style="width:210px" list="catalog" aria-label="Cuenta ${i+1}" value="${esc(r[0]??(g?n:''))}">`,`<select aria-label="Clase ${i+1}">${options(['',...classes],r[1]||(g>1?classes[account(n).k]:''))}</select>`,...[d,h].map((a,j)=>`<input aria-label="${j?'Haber':'Debe'} ${i+1}" inputmode="numeric" value="${esc(r[j+2]??(g===3&&a?a:''))}">`)]
+ }))
+ }
+ return `<label>Resultado en pesos enteros<input id="amount" inputmode="numeric" placeholder="Ej. 1.200.000" value="${esc(x==='?'?'':x)}"></label>`
+}
+function bind(container,fn){
+ const el=$(container)
+ el.oninput=()=>fn(el.querySelector('#amount')?.value??(el.querySelector('.field')?[...el.querySelectorAll('.field')].map(x=>x.value):[...el.querySelectorAll('tbody tr')].map(r=>[...r.querySelectorAll('input,select')].map(x=>x.value))))
+}
+function question(){
+ const r=state.run,{list:qs,i,answers}=r,q=qs[i]
+ const done=answers.filter(x=>x!=null&&x!=='').length
+ view(`<div class="read"><div class="spread">${cap(title(r.level))}<span class="clock"></span></div>
+ <div class="spread"><b>Pregunta ${i+1} de ${qs.length}</b><small>${done} registradas · ${qs.length-done} pendientes</small></div>
+ <progress value="${done}" max="${qs.length}"></progress>
+ <section>${cap(topics[q.m]+' / '+types[q.t])}<h2 class="copy">${esc(q.p)}</h2><div id="response">${answerUI(q,answers[i])}</div>
+ <div class="row item">${btn('skip','No sé',answers[i]==='?'?'chosen':'')}${r.level<1?`<label>Seguridad opcional<select id="conf">${options(['Sin indicar','Seguro','Con dudas','Adiviné'],r.conf[i])}</select></label>`:''}</div></section>
+ <div class="spread">${btn('move:-1','← Anterior','',!i)}${btn('submit','Finalizar')}${btn('move:1','Siguiente →','primary',i===qs.length-1)}</div>
+ <div class="item">${box('Ir a pregunta',`<div class="row">${list(qs,(_,j)=>btn('jump:'+j,j+1,answers[j]!=null&&answers[j]!==''?'chosen':''))}</div>`)}</div></div>`)
+ bind('#response',x=>{answers[i]=x;save();let n=answers.filter(x=>x!=null&&x!=='').length;$('progress').value=n;$('.read .spread small').textContent=n+' registradas · '+(qs.length-n)+' pendientes'})
+ if($('#conf'))$('#conf').onchange=e=>{r.conf[i]=e.target.value;save()}
+ tick()
+}
+function tick(){
+ const r=state.run
+ if(!r)return
+ if(r.end&&Date.now()>=r.end){submit();return}
+ if($('.clock'))$('.clock').textContent=r.end?duration(r.end-Date.now()+999):'Sin límite'
+}
+function submit(){
+ const r=state.run
+ const result=finish(r,rows(),Math.min(Date.now(),r.end||Infinity))
+ state.history.push(...result.rows)
+ state.results.push(result);delete state.run;save();showResult(result)
+}
+function showValue(q,x){
+ if(x==='?')return 'No sé'
+ if(x==null||x==='')return 'Sin responder'
+ if(q.fields)return q.fields.map((s,i)=>s+' = '+(x[i]??'—')).join(' · ')
+ if(Array.isArray(x))return x.map(r=>r.join(' / ')).join('\n')
+ return typeof x==='number'?fmt(x):x
+}
+function showResult(r){
+ const a=r.rows,blank=a.filter(x=>x.blank).length,skip=a.filter(x=>x.skip).length,ok=a.filter(x=>x.ok).length
+ const weak=[...new Set(a.filter(x=>!x.ok).map(x=>x.f))]
+ view(`${btn('home','← Test')}${cap(title(r.level))}<h1>${r.level>0?r.pass?'Aprobado':'Sigue practicando':'Resultados'}</h1>
+ <section><div class="spread"><b class="big">${ok} / ${a.length} · ${r.score.toFixed(1)}%</b><b>Nota ${grade(r.score,r.cut)} · ${duration(r.at-r.start)}</b></div>
+ <p>${a.length-ok-blank-skip} incorrectas · ${skip} «No sé» · ${blank} pendientes · Exigencia ${r.cut}%</p>
+ ${matrix(i=>pct(a.filter(x=>cell(x)===i)))}
+ <p>${topics.map((t,i)=>t+' '+pct(a.filter(x=>x.m===i))).join(' · ')}<br>${types.map((t,i)=>t+' '+pct(a.filter(x=>x.t===i))).join(' · ')}</p>
+ ${weak.length?'<p>Refuerza: '+esc(weak.join(' · '))+'</p>':''}${btn('stats','Ver diagnóstico')}</section>
+ <h2>Revisión</h2>${list(r.list,(q,i)=>box('<span class="'+(a[i].ok?'good':'bad')+'">'+(a[i].ok?'✓':'×')+' '+(i+1)+'. '+esc(q.f)+'</span>',`<p>${esc(q.p)}</p><p class="copy">Tu respuesta · ${esc(showValue(q,r.answers[i]))}</p>${solution(q)}${btn('lesson:'+q.m,'Estudiar esta materia')}</div>`))}`)
+}
+function solution(q){return `<aside><b class="good copy">${esc(showValue(q,q.v))}</b><p class="copy">${esc(q.e)}</p><small>${esc(q.source)}</small></aside>`}
+function learn(){
+ view(`${cap('Biblioteca / 03 materias')}<h1>Lecciones</h1><p>Orden sugerido: cuentas → estados financieros → impuesto. Practica junto a cada explicación.</p>
+ <div class="trio">${list(topics,(t,m)=>`<section>${cap('0'+(m+1))}<h2>${t}</h2><p>${['Base imponible, ajustes, tasas y depreciación tributaria.','Diccionario, clasificación y laboratorio de asientos.','Balance clasificado, cierre y estados conectados.'][m]}</p>
+ <small>${lessons.slice(5*m,5*m+5).filter(l=>state.read.includes(l.id)).length}/5 lecturas · ${pct(rows().filter(r=>r.m===m))} en test</small><div class="item">${btn('lesson:'+m,'Abrir lección →','primary')}</div></section>`)}</div>
+ <aside>Los casos tributarios usan tasas indicadas como supuestos. La normativa vigente y las referencias externas del banco previo están pendientes de verificación.</aside>`,true)
+}
+const extras=[
+ 'Depreciación tributaria · En el método normal usa la vida fiscal que corresponda. Si se autoriza una vida acelerada menor, aumenta la cuota inicial. Por ejemplo, $9.000.000 sin residual en 9 años dan $1.000.000 por año. En 3 años dan $3.000.000. Si ya descontaste la primera cuota contable, la rebaja adicional sería $2.000.000 en este supuesto. No cambies automáticamente la vida contable.',
+ 'Partida doble · Una excavadora de $84.000 pagada con $20.000 por transferencia y $64.000 a 90 días genera un cargo a maquinaria de $84.000, un abono a banco de $20.000 y otro a proveedores de $64.000. El activo neto aumenta en $64.000 y el pasivo también. Comprueba primero el hecho económico, después el cuadre.',
+ 'Ocho columnas · Parte de débitos y créditos, calcula saldo deudor o acreedor y distribuye en Activo, Pasivo (incluye patrimonio en esta hoja), Pérdidas y Ganancias. Ventas con Haber 90 y Debe 10 dejan saldo acreedor 80 en Ganancias. Con gasto 50, la utilidad es 30. Para cerrar carga Ventas 80, abona Gastos 50 y abona Resultado 30. Las cuentas permanentes conservan saldo.'
+]
+function openLesson(m){
+ lesson=m
+ const section=lessons.slice(5*m,5*m+5)
+ view(`<div class="read">${btn('learn','← Lecciones')}<h1>${topics[m]}</h1>
+ <p>Gálvez y Clarke (2013) · ${['IX, pp. 604–607','I y II, pp. 87–88 y 139–140','III, pp. 205–206'][m]} · Síntesis y ejercicios de estudio.</p>
+ ${m===0?'<aside>Tasas didácticas. Verifica régimen y período con la normativa vigente antes de extrapolar.</aside>':''}
+ ${list(section,(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),`<p class="copy">${esc(l.body).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}</p>
+ <div class="row">${btn('read:'+i,state.read.includes(l.id)?'✓ Leído':'Marcar leído')}${btn('inline:'+i,'Practicar concepto','primary')}</div><div id="slot${i}"></div>`,!i))}
+ <aside class="copy">${extras[m]}</aside>
+ ${m===1?box('Diccionario · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
+ <section><h2>Laboratorio</h2><p>Corrige al momento. La práctica asistida queda fuera de las notas.</p><div class="row">
+ ${m===1?btn('lab:basic','Activo, pasivo y patrimonio')+btn('lab:class','Clasificar')+btn('lab:nature','Saldos y presentación')+btn('lab:guided','Asiento guiado')+btn('lab:entry','Debe y Haber'):btn('lab:calc','Nuevo ejercicio')}
+ ${btn('lab:case','Caso integrado')}${btn('lab:all','Práctica mixta')}</div><div id="slot5"></div></section></div>`,true)
+ if($('#search')){
+ const search=()=>{$('#dict').innerHTML=list(accounts.filter(a=>a.name.toLowerCase().includes($('#search').value.toLowerCase())),a=>`<div class="item"><b>${a.name}</b> · ${classes[a.k]} · ${a.sub}<p>${a.desc}. ${a.report} · aumenta al ${a.side}.</p><small>Ejemplo: un aumento de $1.000 se registra al ${a.side}. Al disminuir, usa el lado contrario.</small></div>`)}
+ $('#search').oninput=search;search()
+ }
+}
+function nextPractice(mode,slot=5){
+ all('[id^="slot"]').forEach(node=>node.replaceChildren())
+ practiceMode=mode
+ const random=n=>Math.floor(Math.random()*n)
+ let q
+ if(mode==='entry'||mode==='guided')q={...entries[random(entries.length)],source:'Laboratorio de partida doble'}
+ else if(mode==='nature')q={...shuffle(situations)[0],source:'Diccionario de cuentas'}
+ else if(mode==='class'||mode==='basic'){
+ const pool=mode==='class'?cases:cases.filter(s=>s.a.k<3)
+ q={...pool[random(pool.length)],source:'Diccionario · '+topics[1]}
+ if(mode==='basic')q.opts=classes.slice(0,3)
+ }
+ else if(mode==='calc')q=calc(lesson,random(18),random(490)+10)
+ else if(mode==='case')q=integrated(lesson,random(490)+10)
+ else {
+ const match=[[ /Fundamentos/,/Tasas|Tasa|Año/,/RLI|Conciliación/,/Gastos|Agregado|Deducción/,/impuesto|PPM/],[/Conceptos/,/corriente|Clasificación/,/Clasificación/,/Movimientos|saldo|Débito/,/Devengo|anticipado/],[/Ecuación|Balance/,/Estado de resultados/,/Depreciación/,/Patrimonio|Cierre/,/Resultado|Balance/]][lesson][slot]
+ q=shuffle(bank.filter(x=>x.m===lesson&&(!match||match.test(x.f))&&x.id!==lab?.q.id))[0]
+ if(q.opts)q={...q,opts:shuffle(q.opts)}
+ state.seen=[...new Set([...state.seen,q.id])];save()
+ }
+ if(lab?.q.p===q.p&&mode!=='all')return nextPractice(mode,slot)
+ lab={q,slot}
+ renderLab()
+ $('#slot'+slot).scrollIntoView({block:'nearest'})
+}
+function renderLab(){
+ const {q,slot,x,done}=lab
+ $('#slot'+slot).innerHTML=`<aside>${cap('Práctica · '+esc(q.f))}<p>${esc(q.p)}</p>
+ ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q)}${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
+ if(!done)bind('#practice',x=>lab.x=x)
+}
+function restore(e){
+ const file=e.target.files[0]
+ if(!file)return
+ file.text().then(s=>{
+ const data=JSON.parse(s)
+ if(data.version!==1||!['history','results','seen','read'].every(k=>Array.isArray(data[k]))||data.run||!Number.isFinite(data.cut)||data.cut<=0||data.cut>=100||!Number.isInteger(data.practice))throw Error()
+ const validated=fresh()
+ validated.cut=data.cut;validated.practice=data.practice;validated.read=data.read.filter(id=>lessons.some(l=>l.id===id));validated.seen=data.seen.filter(id=>bank.some(q=>q.id===id))
+ for(const r of data.results){
+ if(!Number.isInteger(r.level)||r.level< -1||r.level>5||![r.start,r.at,r.cut].every(Number.isFinite)||r.cut<=0||r.cut>=100)throw Error()
+ const qs=r.list.map(q=>{
+ const known=[...bank,...reserve].find(k=>k.id===q.id)
+ if(known)return known
+ const match=/^X([012])-(\d+)$/.exec(q.id)
+ if(!match)throw Error()
+ return integrated(+match[1],+match[2])
+ })
+ const result=finish({...r,list:qs},validated.history,r.at)
+ validated.history.push(...result.rows);validated.results.push(result)
+ }
+ if(confirm('¿Reemplazar tu progreso por este respaldo?')){state=validated;save();home()}
+ }).catch(()=>alert('Respaldo inválido o incompatible.'))
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button[data-act]')
+ if(!b)return
+ const [a,v]=b.dataset.act.split(':'),n=Number(v),r=state.run
+ if(r){
+ if(r.end&&Date.now()>=r.end)return submit()
+ if(a==='pick')r.answers[r.i]=r.list[r.i].opts[n]
+ else if(a==='skip')r.answers[r.i]='?'
+ else if(a==='jump')r.i=n
+ else if(a==='move')r.i+=n
+ else if(a==='submit'){
+ if(confirm('¿Entregar? Las pendientes valen cero.'))submit()
+ return
+ }
+ save();question();return
+ }
+ switch(a){
+ case 'home':home();break
+ case 'learn':learn();break
+ case 'lesson':openLesson(n);break
+ case 'read':{const id=lessons[lesson*5+n].id;state.read=[...new Set([...state.read,id])];save();b.textContent='✓ Leído';break}
+ case 'lab':guide=0;nextPractice(v);break
+ case 'inline':nextPractice('all',n);break
+ case 'pick':lab.x=lab.q.opts[n];renderLab();break
+ case 'check':{
+ const el=$('#practice input,#practice select')
+ if(el)el.dispatchEvent(new Event('input',{bubbles:true}))
+ lab.ok=check(lab.q,lab.x);lab.done=true;state.practice++;save();renderLab();break}
+ case 'next':if(lab.ok)guide=Math.min(3,guide+1);nextPractice(practiceMode,lab.slot);break
+ case 'stats':stats();break
+ case 'custom':custom();break
+ case 'general':case 'clear':all('.qty').forEach(x=>x.value=a==='general'?2:0);update();break
+ case 'go':start(-1,select(filters,all('.qty').map(x=>+x.value),rows(),all('.filter')[4].selectedIndex?'random':'auto'),+$('#limit').value);break
+ case 'start':if(n<=unlocked())start(n,select(n===5?reserve:bank,quota(n),rows(),'auto',n),minutes[n]);break
+ case 'review':{
+ const qs=pending().slice(0,12).map(r=>shuffle(bank.filter(q=>family(q)===family(r))).sort((x,y)=>Number(state.seen.includes(x.id))-Number(state.seen.includes(y.id)))[0])
+ start(-1,shuffle(qs),0);break}
+ case 'result':showResult(state.results[n]);break
+ case 'export':{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));link.download='obra-progreso.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);break}
+ }
+})
+setInterval(tick,300)
+document.addEventListener('visibilitychange',tick)
+if(state.run)question();else home()

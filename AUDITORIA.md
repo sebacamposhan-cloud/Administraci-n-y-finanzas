@@ -1,0 +1,27 @@
+# Auditoría de la edición de estudio
+
+## Material consultado
+
+- Julio Gálvez B. y Vivian Clarke L., Contabilidad financiera para dirección de empresas, UC, 2013. PDF aportado por el estudiante. I, pp. 87–88, ejercicios 1–4 sobre estados, saldos, entidad y medición. II, pp. 139–140, ejercicios 1–4 sobre mayor, anticipos, terrenos, inventario y costo inicial. III, pp. 205–206, ejercicios 1–4 sobre devengo, cierre, columnas y depreciación. IX, pp. 604–607, secciones 2.4–2.4.3 sobre modelos históricos, anticipos, devengo y conciliación. Las preguntas son adaptaciones y desarrollos propios. La comparación histórica del capítulo IX no describe la vigencia actual. Localizador del ejemplar indicado por el estudiante: https://ftpeauc.integralit.cl/mbauc/files/jgalvez/Libro/Libro-Contabilidad-JulioGalvez-2013.pdf
+- Pauta I2 AyF, segundo semestre 2024, sección Contabilidad. Las operaciones de marzo y las tareas de diario, mayor y estados orientan las prácticas. Se excluyeron evaluación de inversiones y otros temas ajenos.
+- Solución Ayudantía 6 AyF, Ejercicio 2, B1:B10. La fórmula en B8 descuenta 3 millones rotulados no deducibles. B9 resta la amortización y B10 aplica 25% a 172 millones. Suponiendo 5 millones de rendimientos íntegramente afectos, gastos adicionales sin duplicación, agregado obligatorio de esos 3 millones y amortización admitida de 10, la base sería 175 millones e IDPC 43,75 millones frente a 43. El régimen y año no se infieren del archivo. Se excluyeron las otras hojas.
+- Pauta Examen AyF OBS JU, P2, filas 1–40. En fila 37 aparecen existencias negativas por 1,7 millones pese al cuadre. No se conoce si faltaba un saldo inicial. Se elaboró una reconstrucción con aporte de inventario explícito. Se separaron ingresos y costos de patrimonio. Se excluyeron materias fuera del alcance.
+- Administracion_Finanzas_contenido.zip. Inspección de los 150 ítems, recomputación por tipo de los 51 numéricos con coincidencia de las claves, conservación de 148 como originales previos y exclusión de IDPC-011 y 012 por tasas sin contraste oficial. Se conservan los identificadores previos en la revisión. Se adaptó la sección de tasas de las 15 lecturas. Las fuentes citadas por el banco previo son referencias declaradas, pendientes de cotejo independiente.
+
+## Banco
+
+El núcleo editorial corresponde a bank.slice(0,250). La etiqueta Adaptación identifica transformaciones de ejercicios, ejemplos y problemas de los materiales, incluidas preguntas de revisión conceptual y distintas incógnitas de un caso. No son 150 enunciados independientes encontrados literalmente en publicaciones. Los adjuntos privados no tienen URL pública ni paginación estable, se identifican por hoja, fecha o sección. Original incluye contenido de IA previo y nuevo. Las variantes numéricas de un procedimiento no acreditan por sí solas competencias nuevas.
+
+| Materia | Teoría | Aplicación | Ejercicios | Adaptaciones | Originales |
+|---|---:|---:|---:|---:|---:|
+| Impuesto |34|29|71|76|58|
+| Cuentas |33|69|40|56|86|
+| Estados |29|28|66|57|66|
+
+409 principales, más 162 preguntas reservadas y casos integrados parametrizados. Hay 122 cuentas y 317 operaciones para practicar asientos. La clasificación reutiliza las operaciones con una tarea diferente y añade ejercicios de naturaleza y presentación. El conjunto reservado incluye variaciones de familias enseñadas. Los criterios de preparación y tiempos son experimentales. No se dispone del formato oficial del disciplinar.
+
+## Validación y límites
+
+Pruebas Node en engine.test.js. Verifican integridad, distribución del núcleo, claves disponibles, asientos, selección, umbrales y 500 variantes integradas. Comprobaciones en Chromium de navegación, práctica guiada, persistencia tras recarga, exportación/importación, expiración simulada y ancho de 390 píxeles. Las pruebas estructurales no sustituyen una revisión docente independiente de cada distractor.
+
+Las solicitudes a la UC y al SII devolvieron 403. El PDF del libro se leyó localmente. Quedan pendientes el contraste externo de las tasas, la tabla de vida útil y la legislación consolidada. Las tasas, períodos de depreciación y ajustes dados en problemas son supuestos didácticos. No usar para declaraciones reales. No se consultaron clases completas de Canvas.
