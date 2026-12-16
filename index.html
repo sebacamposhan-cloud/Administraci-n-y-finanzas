@@ -4185,9 +4185,8 @@ function siteView(state,save,view){
  }
  function table(item,key){
  if(!drafts.get(index).has(key)){
- const required=item.rows.map(r=>r[0])
- const alternatives=shuffle([...new Set(journalCases.flatMap(stepsOf).flatMap(x=>x.rows.map(r=>r[0])))].filter(n=>!required.includes(n)))
- drafts.get(index).set(key,{choices:[...required,...alternatives.slice(0,6)].sort(),input:item.rows.map(()=>['','','',''])})
+ const choices=[...new Set(item.rows.map(([name])=>name))].sort((a,b)=>a.localeCompare(b,'es'))
+ drafts.get(index).set(key,{choices,input:item.rows.map(()=>['','','',''])})
  }
  const {choices,input}=drafts.get(index).get(key)
  return `<section class="operation">
