@@ -1,3 +1,4 @@
+import {formulas,examples} from './formulas.js'
 import {course,chapter,journal,sheet,checks,categoryPractice} from './course.js'
 import {bank,reserve,topics,types,levels,calc,shuffle,integrated,worksheet} from './bank.js'
 import {account,accounts,entries,situations,classification,classes,fmt,check} from './ledger.js'
@@ -65,7 +66,7 @@ function home(){
  <p>${first?'Resuelve 36 preguntas de las tres materias para saber qué reforzar. El diagnóstico es voluntario.':quota(n).reduce((a,b)=>a+b)+' preguntas · '+minutes[n]+' minutos · sin ayudas'}</p>
  ${btn('start:'+(first?0:n),first?'Iniciar diagnóstico &nbsp; →':'Comenzar &nbsp; →','primary')} ${first?'<small>60 min</small>':''}</section>
  <section>${cap('Práctica libre')}<h2>Test personalizado</h2><p>Combina materias, tipos de pregunta y dificultad. Tú eliges el tiempo.</p>
- ${btn('custom','Configurar test &nbsp; →')}</section></div>
+ ${btn('custom','Configurar test &nbsp; →')} ${btn('formulaTest','Solo fórmulas')}</section></div>
  ${todo.length?`<aside class="spread"><div><b>Repaso pendiente · ${todo.length}</b><br><small>${esc(todo.slice(0,3).map(r=>r.f).join(' · '))}</small></div>${btn('review','Practicar ahora')}</aside>`:''}
  <div class="grid"><section><div class="spread"><h2>Ruta de dominio</h2>${tag((n-1)+' / 4 niveles')}</div>
  ${list(route.slice(1),(s,i)=>`<div class="spread item"><div class="row"><span class="num">0${i+1}</span><div><b>${s}</b><br><small>${quota(i+1).reduce((a,b)=>a+b)} preguntas · ${minutes[i+1]} min</small></div></div>${btn('start:'+(i+1),i+1>n?'Bloqueado':i+1<n?'✓ Repetir':'Iniciar →','',i+1>n)}</div>`)}
@@ -90,7 +91,7 @@ function stats(){
  <section><h2>Competencias recientes</h2>${list(groups,g=>`<div class="spread item"><span>${esc(g[0].f)} · ${pct(g)}<br><small>${types[g[0].t]} · ${g.length} intentos · ${g.filter(r=>!r.ok&&r.confidence==='Seguro').length} errores con alta seguridad</small></span>${btn('lesson:'+g[0].m,'Reforzar')}</div>`)} </section>`)
 }
 function custom(){
- view(`${btn('home','← Test')}<h1>Test personalizado</h1><section><h2>Distribución</h2><p>Define la cantidad por celda. Debajo verás cuántas preguntas hay disponibles con los filtros actuales.</p>
+ view(`${btn('home','← Test')}<h1>Test personalizado</h1><section><label class="row"><input id="formulaOnly" type="checkbox"> Solo fórmulas</label><p>Teoría para recordar la expresión, aplicación para elegirla y ejercicios para calcular sin alternativas.</p><h2>Distribución</h2><p>Define la cantidad por celda. Debajo verás cuántas preguntas hay disponibles con los filtros actuales.</p>
  ${matrix(i=>`<input aria-label="${topics[Math.floor(i/3)]} ${types[i%3]}" class="qty" type="number" min="0" value="2"><br><small class="available"></small>`)}
  <div class="row">${btn('general','General · 18')}${btn('clear','Poner en cero')}</div></section>
  <section><div class="row">${list([['Dificultad',...levels],['Origen','Adaptación','Original'],['Historial','Sin responder','Con errores'],['Subtema',...new Set(bank.map(q=>q.f))],['Selección','Aleatoria']],([s,...values])=>`<label>${s}<select class="filter">${options([s==='Selección'?'Inteligente':'Todos',...values])}</select></label>`)}
@@ -101,7 +102,7 @@ function custom(){
 function update(){
  if(!$('#total'))return
  const [d,o,h,f]=all('.filter').map(x=>x.value)
- filters=bank.filter(q=>(d==='Todos'||levels[q.d]===d)&&(o==='Todos'||q.origin===o)&&(f==='Todos'||q.f===f)&&(h==='Todos'||(h==='Sin responder'?!state.seen.includes(q.id):rows().some(r=>r.id===q.id&&!r.ok))))
+ filters=bank.filter(q=>(!$('#formulaOnly').checked||q.formula!=null)&&(d==='Todos'||levels[q.d]===d)&&(o==='Todos'||q.origin===o)&&(f==='Todos'||q.f===f)&&(h==='Todos'||(h==='Sin responder'?!state.seen.includes(q.id):rows().some(r=>r.id===q.id&&!r.ok))))
  let invalid=false,sum=0
  all('.qty').forEach((x,i)=>{
  const max=filters.filter(q=>cell(q)===i).length
@@ -178,6 +179,7 @@ function showResult(r){
  ${matrix(i=>pct(a.filter(x=>cell(x)===i)))}
  <p>${topics.map((t,i)=>t+' '+pct(a.filter(x=>x.m===i))).join(' · ')}<br>${types.map((t,i)=>t+' '+pct(a.filter(x=>x.t===i))).join(' · ')}</p>
  ${weak.length?'<p>Refuerza: '+esc(weak.join(' · '))+'</p>':''}${btn('stats','Ver diagnóstico')}</section>
+ ${r.list.some(q=>q.formula!=null)?'<aside>Fórmulas · '+pct(a.filter((_,i)=>r.list[i].formula!=null))+' de aciertos en '+r.list.filter(q=>q.formula!=null).length+' preguntas</aside>':''}
  <h2>Revisión</h2>${list(r.list,(q,i)=>box('<span class="'+(a[i].ok?'good':'bad')+'">'+(a[i].ok?'✓':'×')+' '+(i+1)+'. '+esc(q.f)+'</span>',`<p>${esc(q.p)}</p><p class="copy">Tu respuesta · ${esc(showValue(q,r.answers[i]))}</p>${solution(q)}${btn('study:'+chapter(q),'Estudiar · '+course[chapter(q)][0])}</div>`))}`)
 }
 function solution(q){return `<aside><b class="good copy">${esc(showValue(q,q.v))}</b><p class="copy">${esc(q.e)}</p><small>${esc(q.source)}</small></aside>`}
@@ -200,6 +202,16 @@ function reading(body){
   return '<p class="copy">'+esc(block).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')+'</p>'
  }).join('')
 }
+function cards(section){
+ return list(formulas.filter(x=>x.section===section),x=>`<div class="formula">
+ ${cap('Fórmula clave')}
+ <h3>${esc(x.name)} = ${esc(x.rule)}</h3>
+ <p>${esc(x.condition)}</p>
+ <b>Despeje</b><p>${esc(x.inverse)}</p>
+ <b>Ejemplo</b><p>${esc(examples[x.id])}</p>
+ <small>${esc(x.tip)}</small>
+ </div>`)
+}
 function lessonGuide(i){
  const [heading,,body]=course[i]
  const example=i===8?table(['Operación','Debe','Haber'],journal):
@@ -214,7 +226,7 @@ function openLesson(m,focus=0){
  <p>Gálvez y Clarke (2013) · ${['IX, pp. 604–607','I y II, pp. 87–88 y 139–140','III, pp. 205–206'][m]} · Síntesis y ejercicios de estudio.</p>
  ${m===0?'<aside>Tasas didácticas. Verifica régimen y período con la normativa vigente antes de extrapolar.</aside>':''}
  ${list(section,(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),`${reading(l.body)}${m===0&&i===0?categoryExercise():""}
- ${lessonGuide(m*5+i)}
+ ${cards(m*5+i)}${lessonGuide(m*5+i)}
  <div class="row">${btn('read:'+i,state.read.includes(l.id)?'✓ Leído':'Marcar leído')}${btn('inline:'+i,'Practicar concepto','primary')}</div><div id="slot${i}"></div>`,i===focus))}
 
  ${m===1?box('Diccionario · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
@@ -327,6 +339,7 @@ document.addEventListener('click',event=>{
  case 'next':if(lab.ok)guide=Math.min(3,guide+1);nextPractice(practiceMode,lab.slot);break
  case 'stats':stats();break
  case 'custom':custom();break
+ case 'formulaTest':custom();$('#formulaOnly').checked=true;update();break
  case 'general':case 'clear':all('.qty').forEach(x=>x.value=a==='general'?2:0);update();break
  case 'go':start(-1,select(filters,all('.qty').map(x=>+x.value),rows(),all('.filter')[4].selectedIndex?'random':'auto'),+$('#limit').value);break
  case 'start':if(n<=unlocked())start(n,select(n===5?reserve:bank,quota(n),rows(),'auto',n),minutes[n]);break

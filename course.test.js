@@ -8,7 +8,7 @@ import {lessons} from './material.js'
 test('Cobertura del banco, reserva y generadores por materia',()=>{
  assert.equal(course.length,lessons.length)
  const all=[...bank,...reserve]
- assert.equal(all.length,571)
+ assert.equal(all.length,715)
  for(const q of [...entries,...classification,...situations])all.push({...q,m:1})
  for(const m of [0,1,2]){
   all.push(integrated(m,20))

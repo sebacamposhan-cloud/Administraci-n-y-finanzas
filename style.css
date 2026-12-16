@@ -57,3 +57,7 @@ figure{margin:0}
 aside{background:#212829;border-radius:12px;padding:18px;margin:16px 0}
 aside p:last-child{margin:0}
 @media(max-width:760px){.grid,.trio{grid-template-columns:1fr}main{padding-top:24px}section,details,.card{padding:16px}header>div{justify-content:center}strong small{font-size:12px}td,th{font-size:13px;padding:8px 4px}.matrix input{width:56px;padding:8px}.matrix th{font-size:11px}.spread{gap:8px}nav{width:100%}nav button{flex:1}.hero h2{font-size:26px}button{padding:10px 12px}}
+.formula{border:1px solid #516948;border-left:4px solid var(--green);background:#1d2a22;border-radius:12px;padding:18px;margin:20px 0;overflow-wrap:anywhere}
+.formula h3{color:var(--green);font-size:clamp(19px,3vw,24px);line-height:1.4}
+.formula p{margin:4px 0 12px}
+#formulaOnly{width:21px;height:21px;accent-color:var(--green)}

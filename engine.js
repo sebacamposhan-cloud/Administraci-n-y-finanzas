@@ -8,6 +8,7 @@ export const quota=n=>cells.map(i=>n===5?[4,5,6][i%3]:n===4?5:n===0?4:i%3===n-1?
 export const percent=rows=>rows.length?100*rows.filter(r=>r.ok).length/rows.length:0
 export const family=q=>cell(q)+'/'+q.f
 export function select(pool,counts,history,mode='auto',level=-1){
+ const pickedFormulas=new Set()
  const result=[],used=new Map(),seen=new Map(history.map(r=>[r.id,r])),last=new Map(history.map(r=>[family(r),r]))
  const reward=q=>{
  let r=last.get(family(q))
@@ -21,10 +22,14 @@ export function select(pool,counts,history,mode='auto',level=-1){
  result.push(integrated(Math.floor(i/3),19+history.filter(r=>r.id.startsWith('X')).length))
  count--
  }
+ // Prioriza una fórmula por cada cuatro preguntas, sin repetir la misma regla si hay alternativas.
+ let goal=mode==='random'||(level<0&&count<2)?0:Math.ceil(count/4)
  while(count--){
- const score=q=>-10*(used.get(family(q))||0)+(mode==='random'?0:reward(q))
+ const score=q=>(q.formula==null?0:(pickedFormulas.has(q.formula)?-80:0)+(goal>0?30:mode==='random'?0:-20))
+ +-10*(used.get(family(q))||0)+(mode==='random'?0:reward(q))
  list.sort((a,b)=>score(b)-score(a))
  const q=list.shift()
+ if(q.formula!=null){pickedFormulas.add(q.formula);goal--}
  result.push({...q,opts:q.opts?shuffle(q.opts):undefined})
  used.set(family(q),(used.get(family(q))||0)+1)
  }

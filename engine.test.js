@@ -77,3 +77,22 @@ test('Hojas de trabajo y traspaso del resultado al patrimonio',async()=>{
  assert.equal(sd+sa,dest.reduce((a,b)=>a+b))
  }
 })
+test('Fórmulas por nivel y test personalizado sin cruces con la reserva',async()=>{
+ const {formulas,examples}=await import('./formulas.js')
+ assert.equal(examples.length,24)
+ for(const x of formulas){
+ const qs=[...bank,...reserve].filter(q=>q.formula===x.id)
+ assert.deepEqual(qs.map(q=>q.t),[0,1,2,0,1,2])
+ assert.ok(examples[x.id])
+ }
+ const only=bank.filter(q=>q.formula!=null)
+ const chosen=select(only,cells.map(()=>2),[])
+ assert.equal(new Set(chosen.map(x=>x.formula)).size,18)
+ for(let n=0;n<=5;n++){
+ const list=select(n===5?reserve:bank,quota(n),[],'auto',n)
+ const fs=list.filter(x=>x.formula!=null)
+ assert.equal(new Set(fs.map(x=>x.formula)).size,fs.length)
+ for(const i of cells.filter(i=>quota(n)[i]))assert.ok(fs.some(x=>cell(x)===i))
+ assert.ok(fs.every(x=>x.reserved===(n===5)))
+ }
+})

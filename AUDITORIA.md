@@ -55,3 +55,7 @@ Se añadieron ejemplos, preguntas de autocontrol, una hoja de ocho columnas y un
 ## Fundamentos y categorías
 
 Se ampliaron las 15 lecturas. La comparación introductoria entre actividad empresarial, sueldo y honorarios remite al DL 824, arts. 2 N.º 1, 20, 42 y 43. La consulta directa a BCN y SII devolvió HTTP 403 y queda pendiente el cotejo del texto consolidado. Los cuatro contrastes de práctica incluyen el principal de un préstamo y no afectan los puntajes ni el banco reservado. En Chromium se probaron errores y aciertos en los cuatro escenarios en ambas ediciones a 390 píxeles de ancho.
+
+## Ampliación de fórmulas
+
+Se agregaron 24 fichas en los 15 apartados. Cada una aporta una pregunta de teoría, una de aplicación y una numérica, más tres variantes de despeje para la reserva. Las cifras de las tablas anteriores describen la edición previa. El banco actual suma 481 principales y 234 reservadas. Las 144 preguntas adicionales son originales y representan 24 relaciones, no 144 competencias independientes. Las fórmulas aplican a los supuestos de la lección. Se probaron la selección por nivel, el filtro exclusivo y los resultados en pantalla móvil.

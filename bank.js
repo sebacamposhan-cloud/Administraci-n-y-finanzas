@@ -1,3 +1,4 @@
+import {formulaItems} from './formulas.js'
 import {transfer} from './transfer.js'
 import {concepts} from './concepts.js'
 import {legacy,refs} from './material.js'
@@ -184,3 +185,4 @@ export function worksheet(mode,s){
  if(mode==='classified')return {p,source,f:'Balance clasificado',fields:['Activo corriente','Activo no corriente neto','Activo total','Pasivo corriente','Pasivo no corriente','Patrimonio final'],v:[29*z,19*z,48*z,5*z+tax,10*z,20*z+profit],e:'Suma banco, clientes y materiales. Resta la depreciación acumulada a maquinaria. Proveedores e impuesto vencen en el corto plazo. Agrega la utilidad neta al capital y comprueba activo = pasivo + patrimonio.'}
  return {p,source,f:'Estado de resultados',fields:['Ventas','Costo de ventas','Utilidad bruta','Resultado operacional','Resultado antes de impuestos','Utilidad neta'],v:[sales,cost,sales-cost,sales-cost-admin,sales-cost-admin-interest,profit],e:'A ventas descuenta primero el costo, después arriendo, intereses y finalmente el gasto de impuesto. No vuelvas a descontar el pasivo por impuesto ni la depreciación acumulada.'}
 }
+for(const q of formulaItems())(q.reserved?reserve:bank).push(q)
