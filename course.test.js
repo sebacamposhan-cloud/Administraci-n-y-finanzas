@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {course,chapter,journal,sheet,checks} from './course.js'
+import {bank,reserve,integrated,worksheet,calc} from './bank.js'
+import {account,entries,classification,situations} from './ledger.js'
+import {lessons} from './material.js'
+
+test('Cobertura del banco, reserva y generadores por materia',()=>{
+ assert.equal(course.length,lessons.length)
+ const all=[...bank,...reserve]
+ assert.equal(all.length,571)
+ for(const q of [...entries,...classification,...situations])all.push({...q,m:1})
+ for(const m of [0,1,2]){
+  all.push(integrated(m,20))
+  for(let i=0;i<18;i++)all.push({...calc(m,i,20),m})
+ }
+ for(const mode of ['columns','classified','income'])all.push({...worksheet(mode,21),m:2})
+ for(const q of all){
+  const i=chapter(q)
+  assert.equal(Math.floor(i/5),q.m,q.id+' '+q.f)
+  assert.ok(course[i][2]&&checks[i][1])
+ }
+ for(const i of course.keys())assert.ok(bank.filter(q=>chapter(q)===i).length>=2)
+ assert.equal(chapter({m:1,f:'Desconocido'}),-1)
+})
+test('Todos los asientos del ejemplo usan el plan de cuentas y la hoja cuadra',()=>{
+ for(const [,d,h] of journal)assert.ok(account(d)&&account(h))
+ for(const [i,total] of sheet.at(-1).entries()){
+  if(i)assert.equal(total,sheet.slice(0,-1).reduce((s,row)=>s+row[i],0))
+ }
+ for(const [,d,h,sd,sa,a,p,l,g] of sheet.slice(0,-2)){
+  assert.equal(d-h,sd-sa)
+  assert.equal(sd-sa,a+l-p-g)
+ }
+})

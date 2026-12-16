@@ -27,3 +27,27 @@ Pruebas Node en engine.test.js. Verifican integridad, distribución del núcleo,
 Las solicitudes a la UC y al SII devolvieron 403. El PDF del libro se leyó localmente. Quedan pendientes el contraste externo de las tasas, la tabla de vida útil y la legislación consolidada. Las tasas, períodos de depreciación y ajustes dados en problemas son supuestos didácticos. No usar para declaraciones reales. No se consultaron clases completas de Canvas.
 
 En el núcleo de 250 se atribuyen 108 adaptaciones al libro (36 por materia), 14 a Ayudantía 6, 17 a I2 y 11 al examen P2. Los cien restantes son originales. Hay preguntas que comparten ejemplo de base. Las hojas de laboratorio se probaron con 100 variantes que concilian patrimonio y resultado.
+
+## Cobertura de las lecturas
+
+Cada pregunta tiene un apartado principal. En casos integrados se presuponen los apartados anteriores de la materia. La práctica de cada lectura selecciona únicamente del banco principal. Los temas del simulacro se enseñan sin presentar sus enunciados reservados durante el estudio.
+
+| Materia | Guía | Principales | Reserva |
+|---|---|---:|---:|
+| Impuesto de primera categoría | Qué hecho genera la obligación | 12 | 6 |
+| Impuesto de primera categoría | Año comercial, régimen y porcentajes | 13 | 7 |
+| Impuesto de primera categoría | Reconstruir la base en ambos sentidos | 37 | 11 |
+| Impuesto de primera categoría | Ajustar solo la diferencia | 31 | 12 |
+| Impuesto de primera categoría | Del impuesto anual al pago | 41 | 18 |
+| Clasificación de cuentas | Reconocer el elemento económico | 17 | 12 |
+| Clasificación de cuentas | Plazos y destino del bien | 23 | 8 |
+| Clasificación de cuentas | Traducir la operación al catálogo | 33 | 5 |
+| Clasificación de cuentas | Construir el asiento y calcular el saldo | 57 | 21 |
+| Clasificación de cuentas | Distinguir compra, consumo y devengo | 12 | 8 |
+| Balance y estado de resultados | Clasificar y comprobar el balance | 41 | 17 |
+| Balance y estado de resultados | Separar desempeño y dinero | 43 | 17 |
+| Balance y estado de resultados | Costo, cuota y valor libro | 17 | 9 |
+| Balance y estado de resultados | Ocho columnas, cierre y patrimonio | 15 | 8 |
+| Balance y estado de resultados | Reconstruir saldos desde las operaciones | 17 | 3 |
+
+Se añadieron ejemplos, preguntas de autocontrol, una hoja de ocho columnas y un cuadro de asientos. La prueba de cobertura comprueba asignación por materia para los bancos, los casos integrados, las hojas, los asientos y las situaciones de clasificación. Se verificaron en Chromium los 15 apartados en ambas ediciones. La correspondencia temática y los ejemplos no demuestran que un alumno pueda resolver todo tras una lectura. Para medirlo hay que practicar con problemas nuevos sin consultar la solución.

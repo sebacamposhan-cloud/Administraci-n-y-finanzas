@@ -1536,7 +1536,7 @@ export const legacy = [
   "subtopic": "Clasificación aplicada",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "Clasifica: Intereses devengados por préstamo del período.",
+  "prompt": "Clasifica: Intereses devengados por un préstamo recibido, llevados a resultados del período.",
   "options": [
    "Activo no corriente",
    "Gasto",

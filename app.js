@@ -1,3 +1,4 @@
+import {course,chapter,journal,sheet,checks} from './course.js'
 import {bank,reserve,topics,types,levels,calc,shuffle,integrated,worksheet} from './bank.js'
 import {account,accounts,entries,situations,classification,classes,fmt,check} from './ledger.js'
 import {lessons} from './material.js'
@@ -177,7 +178,7 @@ function showResult(r){
  ${matrix(i=>pct(a.filter(x=>cell(x)===i)))}
  <p>${topics.map((t,i)=>t+' '+pct(a.filter(x=>x.m===i))).join(' · ')}<br>${types.map((t,i)=>t+' '+pct(a.filter(x=>x.t===i))).join(' · ')}</p>
  ${weak.length?'<p>Refuerza: '+esc(weak.join(' · '))+'</p>':''}${btn('stats','Ver diagnóstico')}</section>
- <h2>Revisión</h2>${list(r.list,(q,i)=>box('<span class="'+(a[i].ok?'good':'bad')+'">'+(a[i].ok?'✓':'×')+' '+(i+1)+'. '+esc(q.f)+'</span>',`<p>${esc(q.p)}</p><p class="copy">Tu respuesta · ${esc(showValue(q,r.answers[i]))}</p>${solution(q)}${btn('lesson:'+q.m,'Estudiar esta materia')}</div>`))}`)
+ <h2>Revisión</h2>${list(r.list,(q,i)=>box('<span class="'+(a[i].ok?'good':'bad')+'">'+(a[i].ok?'✓':'×')+' '+(i+1)+'. '+esc(q.f)+'</span>',`<p>${esc(q.p)}</p><p class="copy">Tu respuesta · ${esc(showValue(q,r.answers[i]))}</p>${solution(q)}${btn('study:'+chapter(q),'Estudiar · '+course[chapter(q)][0])}</div>`))}`)
 }
 function solution(q){return `<aside><b class="good copy">${esc(showValue(q,q.v))}</b><p class="copy">${esc(q.e)}</p><small>${esc(q.source)}</small></aside>`}
 function learn(){
@@ -186,25 +187,29 @@ function learn(){
  <small>${lessons.slice(5*m,5*m+5).filter(l=>state.read.includes(l.id)).length}/5 lecturas · ${pct(rows().filter(r=>r.m===m))} en test</small><div class="item">${btn('lesson:'+m,'Abrir lección →','primary')}</div></section>`)}</div>
  <aside>Los casos tributarios usan tasas indicadas como supuestos. La normativa vigente y las referencias externas del banco previo están pendientes de verificación.</aside>`,true)
 }
-const extras=[
- 'Depreciación tributaria · En el método normal usa la vida fiscal que corresponda. Si se autoriza una vida acelerada menor, aumenta la cuota inicial. Por ejemplo, $9.000.000 sin residual en 9 años dan $1.000.000 por año. En 3 años dan $3.000.000. Si ya descontaste la primera cuota contable, la rebaja adicional sería $2.000.000 en este supuesto. No cambies automáticamente la vida contable.',
- 'Partida doble · Una excavadora de $84.000 pagada con $20.000 por transferencia y $64.000 a 90 días genera un cargo a maquinaria de $84.000, un abono a banco de $20.000 y otro a proveedores de $64.000. El activo neto aumenta en $64.000 y el pasivo también. Comprueba primero el hecho económico, después el cuadre.',
- 'Ocho columnas · Parte de débitos y créditos, calcula saldo deudor o acreedor y distribuye en Activo, Pasivo (incluye patrimonio en esta hoja), Pérdidas y Ganancias. Ventas con Haber 90 y Debe 10 dejan saldo acreedor 80 en Ganancias. Con gasto 50, la utilidad es 30. Para cerrar carga Ventas 80, abona Gastos 50 y abona Resultado 30. Las cuentas permanentes conservan saldo.'
-]
-function openLesson(m){
+function lessonGuide(i){
+ const [heading,,body]=course[i]
+ const example=i===8?table(['Operación','Debe','Haber'],journal):
+ i===13?table(['Cuenta','Débitos','Créditos','Deudor','Acreedor','Activo','Pasivo','Pérdidas','Ganancias'],sheet):''
+ const count=bank.filter(q=>chapter(q)===i).length
+ return `<aside>${cap('Cómo resolver · '+count+' preguntas de práctica')}<h3>${heading}</h3><p class="copy">${esc(body)}</p>${example}</aside>${box('Comprueba tu razonamiento · '+checks[i][0],checks[i][1])}`
+}
+function openLesson(m,focus=0){
  lesson=m
  const section=lessons.slice(5*m,5*m+5)
  view(`<div class="read">${btn('learn','← Lecciones')}<h1>${topics[m]}</h1>
  <p>Gálvez y Clarke (2013) · ${['IX, pp. 604–607','I y II, pp. 87–88 y 139–140','III, pp. 205–206'][m]} · Síntesis y ejercicios de estudio.</p>
  ${m===0?'<aside>Tasas didácticas. Verifica régimen y período con la normativa vigente antes de extrapolar.</aside>':''}
  ${list(section,(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),`<p class="copy">${esc(l.body).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}</p>
- <div class="row">${btn('read:'+i,state.read.includes(l.id)?'✓ Leído':'Marcar leído')}${btn('inline:'+i,'Practicar concepto','primary')}</div><div id="slot${i}"></div>`,!i))}
- <aside class="copy">${extras[m]}</aside>
+ ${lessonGuide(m*5+i)}
+ <div class="row">${btn('read:'+i,state.read.includes(l.id)?'✓ Leído':'Marcar leído')}${btn('inline:'+i,'Practicar concepto','primary')}</div><div id="slot${i}"></div>`,i===focus))}
+
  ${m===1?box('Diccionario · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
  <section><h2>Laboratorio</h2><p>Corrige al momento. La práctica asistida queda fuera de las notas.</p><div class="row">
  ${m===1?btn('lab:basic','Activo, pasivo y patrimonio')+btn('lab:class','Clasificar')+btn('lab:nature','Saldos y presentación')+btn('lab:guided','Asiento guiado')+btn('lab:entry','Debe y Haber'):btn('lab:calc','Nuevo ejercicio')}
  ${m===2?btn('lab:columns','Ocho columnas')+btn('lab:classified','Balance clasificado')+btn('lab:income','Estado de resultados'):''}
  ${btn('lab:case','Caso integrado')}${btn('lab:all','Práctica mixta')}</div><div id="slot5"></div></section></div>`,true)
+ if(focus)all('.read>details')[focus].scrollIntoView({block:'start'})
  if($('#search')){
  const search=()=>{$('#dict').innerHTML=list(accounts.filter(a=>a.name.toLowerCase().includes($('#search').value.toLowerCase())),a=>`<div class="item"><b>${a.name}</b> · ${classes[a.k]} · ${a.sub}<p>${a.desc}. ${a.report} · aumenta al ${a.side}.</p><small>Ejemplo: un aumento de $1.000 se registra al ${a.side}. Al disminuir, usa el lado contrario.</small></div>`)}
  $('#search').oninput=search;search()
@@ -226,8 +231,8 @@ function nextPractice(mode,slot=5){
  else if(mode==='calc')q=calc(lesson,random(18),random(490)+10)
  else if(mode==='case')q=integrated(lesson,random(490)+10)
  else {
- const match=[[ /Fundamentos/,/Tasas|Tasa|Año/,/RLI|Conciliación/,/Gastos|Agregado|Deducción/,/impuesto|PPM/],[/Conceptos/,/corriente|Clasificación/,/Clasificación/,/Movimientos|saldo|Débito/,/Devengo|anticipado/],[/Ecuación|Balance/,/Estado de resultados/,/Depreciación/,/Patrimonio|Cierre/,/Resultado|Balance/]][lesson][slot]
- q=shuffle(bank.filter(x=>x.m===lesson&&(!match||match.test(x.f))&&x.id!==lab?.q.id))[0]
+ const pool=bank.filter(x=>x.m===lesson&&(slot===5||chapter(x)===lesson*5+slot))
+ q=shuffle(pool.filter(x=>x.id!==lab?.q.id))[0]||pool[0]
  if(q.opts)q={...q,opts:shuffle(q.opts)}
  state.seen=[...new Set([...state.seen,q.id])];save()
  }
@@ -238,8 +243,9 @@ function nextPractice(mode,slot=5){
 }
 function renderLab(){
  const {q,slot,x,done}=lab
+ const target=chapter({...q,m:lesson})
  $('#slot'+slot).innerHTML=`<aside>${cap('Práctica · '+esc(q.f))}<p>${esc(q.p)}</p>
- ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q)}${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
+ ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q)}${target===lesson*5+slot?'':btn('study:'+target,'Repasar · '+course[target][0])} ${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
  if(!done)bind('#practice',x=>lab.x=x)
 }
 function restore(e){
@@ -285,6 +291,7 @@ document.addEventListener('click',event=>{
  case 'home':home();break
  case 'learn':learn();break
  case 'lesson':openLesson(n);break
+ case 'study':openLesson(Math.floor(n/5),n%5);break
  case 'read':{const id=lessons[lesson*5+n].id;state.read=[...new Set([...state.read,id])];save();b.textContent='✓ Leído';break}
  case 'lab':guide=0;nextPractice(v);break
  case 'inline':nextPractice('all',n);break
