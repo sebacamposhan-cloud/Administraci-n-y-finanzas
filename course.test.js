@@ -33,3 +33,11 @@ test('Todos los asientos del ejemplo usan el plan de cuentas y la hoja cuadra',(
   assert.equal(sd-sa,a+l-p-g)
  }
 })
+
+test('Introducción al IDPC y contraste entre rentas del trabajo y empresariales',async()=>{
+ const {categoryPractice}=await import('./course.js')
+ const intro=lessons[0].body
+ assert.doesNotMatch(intro+course[0][2],/(grava|recae sobre) rentas de primera categoría/i)
+ for(const idea of ['ganancias','capital','sueldo','honorarios','Impuesto Único','préstamo','base imponible'])assert.ok(intro.includes(idea),idea)
+ assert.deepEqual(categoryPractice.map(row=>row[1]),[0,1,1,2])
+})

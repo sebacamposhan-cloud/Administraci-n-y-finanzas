@@ -3,7 +3,7 @@ export const course=[
 ['Qué hecho genera la obligación','Renta generada|Retiro efectivo|Devengo del impuesto|Fundamentos',
 `Primero identifica a la empresa y por qué entró el dinero. Una obra cumplida genera ingreso. Un préstamo deja una obligación de devolver el principal. El aporte de un socio aumenta capital. Solo la primera operación aumenta la utilidad por ventas.
 
-El IDPC grava rentas de primera categoría, entre ellas rentas empresariales y del capital. Una constructora puede estar afecta dependiendo del régimen. Distingue los dos modelos comparados en el capítulo IX del libro de 2013. En el modelo devengado importa la renta generada aunque los socios reinviertan todo. En el modelo histórico de retiro efectivo importa la distribución a los propietarios. Úsalo solo si el caso lo indica.
+La categoría identifica el origen de la renta. Para determinar si la empresa debe pagar IDPC, revisa su régimen y las posibles exenciones. Distingue los dos modelos comparados en el capítulo IX del libro de 2013. En el modelo devengado importa la renta generada aunque los socios reinviertan todo. En el modelo histórico de retiro efectivo importa la distribución a los propietarios. Úsalo solo si el caso lo indica.
 
 Ejemplo · Se gana una renta afecta de 80 y se reparten 15. Con devengo, la referencia es 80. En la comparación histórica basada exclusivamente en retiros sería 15. Si el impuesto del año se paga en abril siguiente, el gasto y la deuda se reconocen al cierre del año que los originó.`],
 ['Año comercial, régimen y porcentajes','Año comercial|Tasas y regímenes|Tasa de IDPC|Tasa de anticipo|Anticipo mensual',
@@ -147,4 +147,12 @@ export const checks=[
  ['Costo 64, residual 4 y vida de 5 años. ¿Qué valor libro queda tras 18 meses completos?', 'Cuota anual 12, mensual 1. Resta 18 al costo y quedan 46.'],
  ['Ventas tiene cargos de 7 y abonos de 55. ¿Qué cifra pasa a Ganancias y cómo cierras la cuenta?', 'El saldo acreedor de 48 pasa a Ganancias. Carga Ventas y abona Resultado por 48.'],
  ['Stock inicial 9, compras 20 y costo vendido 22. Un cliente paga 6 de una venta anterior. ¿Qué cambia?', 'Queda stock 7. Por el cobro sube Banco y baja Clientes en 6. La venta no se registra dos veces.']
+]
+
+// Práctica local sin puntaje ni exposición de preguntas reservadas.
+export const categoryPractice=[
+ ['Una constructora obtiene una ganancia al entregar un edificio.',0,'La ganancia procede de una actividad empresarial. La obligación efectiva depende del régimen aplicable.'],
+ ['El jefe de terreno recibe su sueldo por trabajar bajo contrato.',1,'Recibe una remuneración por trabajo dependiente. Puede corresponder el Impuesto Único de Segunda Categoría.'],
+ ['Una arquitecta independiente diseña personalmente un plano y emite una boleta de honorarios.',1,'Son honorarios por trabajo personal independiente. Pertenecen a la segunda categoría y siguen reglas distintas del impuesto mensual de los sueldos.'],
+ ['El banco deposita a la constructora el capital de un préstamo.',2,'La constructora adquiere una deuda equivalente. Recibir el principal prestado no genera renta por sí mismo.']
 ]

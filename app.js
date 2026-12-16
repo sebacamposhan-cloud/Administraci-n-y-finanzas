@@ -1,4 +1,4 @@
-import {course,chapter,journal,sheet,checks} from './course.js'
+import {course,chapter,journal,sheet,checks,categoryPractice} from './course.js'
 import {bank,reserve,topics,types,levels,calc,shuffle,integrated,worksheet} from './bank.js'
 import {account,accounts,entries,situations,classification,classes,fmt,check} from './ledger.js'
 import {lessons} from './material.js'
@@ -187,6 +187,19 @@ function learn(){
  <small>${lessons.slice(5*m,5*m+5).filter(l=>state.read.includes(l.id)).length}/5 lecturas · ${pct(rows().filter(r=>r.m===m))} en test</small><div class="item">${btn('lesson:'+m,'Abrir lección →','primary')}</div></section>`)}</div>
  <aside>Los casos tributarios usan tasas indicadas como supuestos. La normativa vigente y las referencias externas del banco previo están pendientes de verificación.</aside>`,true)
 }
+function categoryExercise(){
+ return `<aside><h3>Una obra, cuatro situaciones</h3>
+ <p>Clasifica lo que recibe cada persona o empresa. Puedes volver a intentarlo.</p>
+ ${list(categoryPractice,([prompt],i)=>`<div class="item"><p>${prompt}</p>
+ <div class="row">${list(['Primera categoría','Segunda categoría','No constituye renta'],(label,j)=>btn('category:'+i+'-'+j,label))}</div>
+ <div role="status"></div></div>`)}</aside>`
+}
+function reading(body){
+ return body.split('\n\n').map(block=>{
+  if(/^\*\*[^*]+\*\*$/.test(block))return '<h3>'+esc(block.slice(2,-2))+'</h3>'
+  return '<p class="copy">'+esc(block).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')+'</p>'
+ }).join('')
+}
 function lessonGuide(i){
  const [heading,,body]=course[i]
  const example=i===8?table(['Operación','Debe','Haber'],journal):
@@ -200,7 +213,7 @@ function openLesson(m,focus=0){
  view(`<div class="read">${btn('learn','← Lecciones')}<h1>${topics[m]}</h1>
  <p>Gálvez y Clarke (2013) · ${['IX, pp. 604–607','I y II, pp. 87–88 y 139–140','III, pp. 205–206'][m]} · Síntesis y ejercicios de estudio.</p>
  ${m===0?'<aside>Tasas didácticas. Verifica régimen y período con la normativa vigente antes de extrapolar.</aside>':''}
- ${list(section,(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),`<p class="copy">${esc(l.body).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}</p>
+ ${list(section,(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),`${reading(l.body)}${m===0&&i===0?categoryExercise():""}
  ${lessonGuide(m*5+i)}
  <div class="row">${btn('read:'+i,state.read.includes(l.id)?'✓ Leído':'Marcar leído')}${btn('inline:'+i,'Practicar concepto','primary')}</div><div id="slot${i}"></div>`,i===focus))}
 
@@ -290,6 +303,17 @@ document.addEventListener('click',event=>{
  switch(a){
  case 'home':home();break
  case 'learn':learn();break
+ case 'category':{
+ const [index,choice]=v.split('-').map(Number)
+ const [,correct,why]=categoryPractice[index]
+ const group=b.closest('.item')
+ group.querySelectorAll('button').forEach(el=>el.classList.toggle('chosen',el===b))
+ const feedback=group.querySelector('[role=status]')
+ feedback.className=correct===choice?'good':'bad'
+ feedback.textContent=(correct===choice?'Correcto. ':'Revisa el origen del dinero. ')+why
+ break
+ }
+
  case 'lesson':openLesson(n);break
  case 'study':openLesson(Math.floor(n/5),n%5);break
  case 'read':{const id=lessons[lesson*5+n].id;state.read=[...new Set([...state.read,id])];save();b.textContent='✓ Leído';break}

@@ -51,3 +51,7 @@ Cada pregunta tiene un apartado principal. En casos integrados se presuponen los
 | Balance y estado de resultados | Reconstruir saldos desde las operaciones | 17 | 3 |
 
 Se añadieron ejemplos, preguntas de autocontrol, una hoja de ocho columnas y un cuadro de asientos. La prueba de cobertura comprueba asignación por materia para los bancos, los casos integrados, las hojas, los asientos y las situaciones de clasificación. Se verificaron en Chromium los 15 apartados en ambas ediciones. La correspondencia temática y los ejemplos no demuestran que un alumno pueda resolver todo tras una lectura. Para medirlo hay que practicar con problemas nuevos sin consultar la solución.
+
+## Fundamentos y categorías
+
+Se ampliaron las 15 lecturas. La comparación introductoria entre actividad empresarial, sueldo y honorarios remite al DL 824, arts. 2 N.º 1, 20, 42 y 43. La consulta directa a BCN y SII devolvió HTTP 403 y queda pendiente el cotejo del texto consolidado. Los cuatro contrastes de práctica incluyen el principal de un préstamo y no afectan los puntajes ni el banco reservado. En Chromium se probaron errores y aciertos en los cuatro escenarios en ambas ediciones a 390 píxeles de ancho.
