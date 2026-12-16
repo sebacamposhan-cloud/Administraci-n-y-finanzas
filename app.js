@@ -1,4 +1,4 @@
-import {portalCards,siteView} from './site-ui.js'
+import {portalCards,siteView,symbols} from './site-ui.js'
 import {formulas,examples} from './formulas.js'
 import {course,chapter,journal,sheet,checks,categoryPractice} from './course.js'
 import {bank,reserve,topics,types,levels,calc,shuffle,integrated,worksheet} from './bank.js'
@@ -323,6 +323,11 @@ document.addEventListener('click',event=>{
  }
  save();question();return
  }
+ const routes={portal:'#inicio',home:'#test',learn:'#lecciones',site:'#3d'}
+ if(Object.hasOwn(routes,a)&&location.hash!==routes[a]){
+ location.hash=routes[a]
+ return
+ }
  switch(a){
  case 'portal':view(portalCards(),-1);break
  case 'site':closeSite=siteView(state,save,view);break
@@ -366,4 +371,17 @@ document.addEventListener('click',event=>{
 })
 setInterval(tick,300)
 document.addEventListener('visibilitychange',tick)
-if(state.run)question();else view(portalCards(),-1)
+all('nav button').forEach((b,i)=>{
+ b.insertAdjacentHTML('afterbegin',`<svg width="30" height="30" viewBox="0 0 80 80" aria-hidden="true">${symbols[i]}</svg>`)
+})
+function openRoute(){
+ if(state.run)return question()
+ switch(location.hash){
+ case '#3d':closeSite=siteView(state,save,view);break
+ case '#test':home();break
+ case '#lecciones':learn();break
+ default:view(portalCards(),-1)
+ }
+}
+window.addEventListener('hashchange',openRoute)
+openRoute()

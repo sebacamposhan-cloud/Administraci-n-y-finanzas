@@ -2,7 +2,7 @@ import {stations,project,balances,wear} from './simulation.js'
 import {buildSite} from './model.js'
 import {shuffle} from './bank.js'
 
-const symbols=[
+export const symbols=[
  '<rect x="19" y="13" width="44" height="57" rx="5"/><path d="m27 30 4 4 7-9m-11 21 4 4 7-9m5-11h12m-12 16h12M27 60h28"/>',
  '<path d="M40 24Q27 13 8 18v43q20-5 32 6 12-11 32-6V18q-19-5-32 6v43M17 30l14 3m-14 9 14 3m18-12 14-3m-14 15 14-3"/>',
  '<path d="M40 6 70 23v34L40 74 10 57V23Zm0 34 30-17M40 40 10 23m30 17v34M25 15l30 17v17"/>'

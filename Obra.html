@@ -104,9 +104,28 @@ nav button{padding:9px}
 }
 .sitegrid>*{min-width:0}#model canvas{max-width:100%}#construction .row button{overflow-wrap:anywhere}
 #backCards{width:min(1100px,92%);margin:18px auto -8px}#backCards button{color:var(--muted);background:none;padding:4px;border:0}#backCards:not([hidden])+main{padding-top:24px}
+#backCards:not([hidden]){display:flex;align-items:center;gap:18px;margin:20px auto 0}
+#backCards nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1;padding:0;background:transparent}
+#backCards nav button{--tint:var(--green);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:white;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;font-size:17px}
+#backCards nav button:nth-child(2){--tint:#93c5ff}
+#backCards nav button:nth-child(3){--tint:#ffc372}
+#backCards nav button:hover,#backCards nav button.current{border-color:var(--tint);color:var(--tint);background:color-mix(in srgb,var(--tint) 9%,var(--panel))}
+#backCards nav svg{stroke:var(--tint);fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+@media(max-width:650px){
+ #backCards:not([hidden]){display:block;margin:8px auto 0}
+ #backCards nav{gap:7px;margin-top:6px}
+ #backCards nav button{padding:9px 2px;flex-direction:column;gap:3px;font-size:14px}
+ #backCards nav svg{width:23px;height:23px}
+}
 </style>
-<header><div><button class="brand" aria-label="Inicio" data-act="portal"><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c2f782" d="M1 29V17L9 12V29ZM12 29V10L20 5V29ZM23 29V3L31 8V29Z"/></svg> Obra <small> / &nbsp; Administración y Finanzas</small></strong></button><nav><button data-act="home">Test</button><button data-act="learn">Lecciones</button><button data-act="site">3D</button></nav></div></header>
-<div id="backCards" hidden><button data-act="portal">← Volver a las tarjetas</button></div><main></main>
+<header><div><button class="brand" aria-label="Inicio" data-act="portal"><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c2f782" d="M1 29V17L9 12V29ZM12 29V10L20 5V29ZM23 29V3L31 8V29Z"/></svg> Obra <small> / &nbsp; Administración y Finanzas</small></strong></button></div></header>
+<div id="backCards" hidden>
+<button data-act="portal">← Inicio</button>
+<nav aria-label="Secciones">
+<button data-act="home">Test</button>
+<button data-act="learn">Lecciones</button>
+<button data-act="site">3D</button>
+</nav></div><main></main>
 <footer>Construcción Civil · Preparación personal UC &nbsp; / &nbsp; Material de práctica no oficial</footer>
 <script type="module">/* The MIT License
 
@@ -4722,6 +4741,11 @@ document.addEventListener('click',event=>{
  }
  save();question();return
  }
+ const routes={portal:'#inicio',home:'#test',learn:'#lecciones',site:'#3d'}
+ if(Object.hasOwn(routes,a)&&location.hash!==routes[a]){
+ location.hash=routes[a]
+ return
+ }
  switch(a){
  case 'portal':view(portalCards(),-1);break
  case 'site':closeSite=siteView(state,save,view);break
@@ -4765,6 +4789,19 @@ document.addEventListener('click',event=>{
 })
 setInterval(tick,300)
 document.addEventListener('visibilitychange',tick)
-if(state.run)question();else view(portalCards(),-1)
+all('nav button').forEach((b,i)=>{
+ b.insertAdjacentHTML('afterbegin',`<svg width="30" height="30" viewBox="0 0 80 80" aria-hidden="true">${symbols[i]}</svg>`)
+})
+function openRoute(){
+ if(state.run)return question()
+ switch(location.hash){
+ case '#3d':closeSite=siteView(state,save,view);break
+ case '#test':home();break
+ case '#lecciones':learn();break
+ default:view(portalCards(),-1)
+ }
+}
+window.addEventListener('hashchange',openRoute)
+openRoute()
 </script>
 </html>
