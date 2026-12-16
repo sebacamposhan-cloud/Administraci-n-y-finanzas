@@ -61,3 +61,42 @@ aside p:last-child{margin:0}
 .formula h3{color:var(--green);font-size:clamp(19px,3vw,24px);line-height:1.4}
 .formula p{margin:4px 0 12px}
 #formulaOnly{width:21px;height:21px;accent-color:var(--green)}
+.brand{padding:0;background:none;border:0}
+.welcome{padding:clamp(12px,5vh,68px) 0}
+.portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.portal{--accent:var(--green);display:flex;flex-direction:column;align-items:stretch;gap:14px;border:1px solid var(--line);border-radius:20px;padding:24px;background:var(--panel);text-align:left}
+.portal:nth-child(2){--accent:#93c5ff}
+.portal:nth-child(3){--accent:#ffc372}
+.portal:hover{transform:translateY(-4px);border-color:var(--accent)!important}
+.art{display:grid;place-items:center;min-height:160px;border-radius:12px;color:var(--accent);background:linear-gradient(120deg,#ffffff03,#0002),repeating-linear-gradient(30deg,#ffffff09 0 1px,transparent 1px 25px),repeating-linear-gradient(150deg,#ffffff09 0 1px,transparent 1px 25px),color-mix(in srgb,var(--accent) 11%,#15191a)}
+.art svg{width:86px;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.portalname{font-size:32px;letter-spacing:-1px}
+.desc{color:#c5cdcd;font-weight:400;font-size:16px;line-height:1.6;flex:1}
+.jump{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;color:var(--accent)}
+.sitegrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:20px;margin:22px 0}
+#model{height:clamp(390px,40vw,510px);border:1px solid #435459;position:relative;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 48% 43%,#506469,#222e33 78%)}
+#model canvas{display:block;touch-action:none;cursor:grab}
+#model canvas:active{cursor:grabbing}
+.pin{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;width:29px;height:29px;border:2px solid white;box-shadow:0 3px 8px #0009;color:white;background:#132027}
+.pin.active{background:var(--green);color:#142323;border-color:#192f21;z-index:2}
+.controls,#zones{margin:12px 0;gap:7px}
+#construction .row{gap:6px}
+.controls button,#zones button,#modes button{font-size:14px;padding:9px 12px}
+#construction form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#construction label{grid-template-columns:minmax(0,1fr)}
+#construction input[type=range]{width:100%;accent-color:var(--green)}
+#notice{color:var(--green);margin:14px 0}
+#reports .item{padding:7px 0;font-size:14px}
+#reports .trio{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
+@media(max-width:850px){
+.sitegrid,.portals{grid-template-columns:1fr}
+.portal{display:grid;grid-template-columns:85px 1fr;padding:16px;gap:6px 16px}
+.art{grid-row:1/4;min-height:105px}.art svg{width:58px}
+.portalname{font-size:24px}.desc{font-size:14px}.jump{padding:6px 0 0;font-size:13px}
+.welcome{padding:0}.portals{margin-top:20px;gap:12px}
+#model{height:clamp(290px,76vw,450px)}
+.pin{height:25px;width:25px;font-size:12px}
+nav button{padding:9px}
+}
+.sitegrid>*{min-width:0}#model canvas{max-width:100%}#construction .row button{overflow-wrap:anywhere}
+#backCards{width:min(1100px,92%);margin:18px auto -8px}#backCards button{color:var(--muted);background:none;padding:4px;border:0}#backCards:not([hidden])+main{padding-top:24px}

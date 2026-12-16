@@ -1,3 +1,4 @@
+import {portalCards,siteView} from './site-ui.js'
 import {formulas,examples} from './formulas.js'
 import {course,chapter,journal,sheet,checks,categoryPractice} from './course.js'
 import {bank,reserve,topics,types,levels,calc,shuffle,integrated,worksheet} from './bank.js'
@@ -36,7 +37,12 @@ const rows=()=>state.history
 const byCell=i=>rows().filter(r=>cell(r)===i)
 const unlocked=()=>Math.min(5,1+Math.max(0,...state.results.filter(r=>r.pass).map(r=>r.level)))
 const title=n=>route[n]||'Test personalizado'
+let closeSite
 function view(html,learn=false){
+ closeSite?.()
+ closeSite=null
+ $('#backCards').hidden=learn===-1||!!state.run
+ $('[data-act="portal"]').disabled=!!state.run
  $('main').oninput=null
  $('main').innerHTML=(db?'':'<aside>Almacenamiento deshabilitado. El avance se perderá al cerrar. Exporta un respaldo.</aside>')+html
  all('nav button').forEach((b,i)=>{b.disabled=!!state.run;b.classList.toggle('current',i===+learn)})
@@ -280,6 +286,11 @@ function restore(e){
  const data=JSON.parse(s)
  if(data.version!==1||!['history','results','seen','read'].every(k=>Array.isArray(data[k]))||data.run||!Number.isFinite(data.cut)||data.cut<=0||data.cut>=100||!Number.isInteger(data.practice))throw Error()
  const validated=fresh()
+ if(data.site){
+ const {mode,learned,solved,results=[],factor}=data.site
+ if(![0,1,2].includes(mode)||![learned,solved].every(n=>Number.isInteger(n)&&n>=0&&n<=11)||![1,2,3,4].includes(factor)||!Array.isArray(results)||!results.every(x=>typeof x==='boolean')||!(results.length===solved||solved===11&&results.length===17))throw Error()
+ validated.site={mode,learned,solved,results,factor,responses:Array.isArray(data.site.responses)?data.site.responses.filter(x=>typeof x==="string"):[],points:results.filter(Boolean).length}
+ }
  validated.cut=data.cut;validated.practice=data.practice;validated.read=data.read.filter(id=>lessons.some(l=>l.id===id));validated.seen=data.seen.filter(id=>bank.some(q=>q.id===id))
  for(const r of data.results){
  if(!Number.isInteger(r.level)||r.level< -1||r.level>5||![r.start,r.at,r.cut].every(Number.isFinite)||r.cut<=0||r.cut>=100)throw Error()
@@ -313,6 +324,8 @@ document.addEventListener('click',event=>{
  save();question();return
  }
  switch(a){
+ case 'portal':view(portalCards(),-1);break
+ case 'site':closeSite=siteView(state,save,view);break
  case 'home':home();break
  case 'learn':learn();break
  case 'category':{
@@ -353,4 +366,4 @@ document.addEventListener('click',event=>{
 })
 setInterval(tick,300)
 document.addEventListener('visibilitychange',tick)
-if(state.run)question();else home()
+if(state.run)question();else view(portalCards(),-1)
