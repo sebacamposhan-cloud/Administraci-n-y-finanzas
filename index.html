@@ -4176,10 +4176,14 @@ function siteView(state,save,view){
  index=subset()[0]
  render()
  }
- function answer(item){
+ function answer(item,key){
+ const order=drafts.get(index).get(key).input.map(([name])=>canonical(name))
+ const rows=item.rows.every(([name])=>order.includes(name))
+   ? [...item.rows].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]))
+   : item.rows
  const sum=item.rows.reduce((s,r)=>s+r[1],0)
  return `<div class="scroll"><table class="journal"><thead><tr><th>Cuenta</th><th class="debit">Debe</th><th class="credit">Haber</th></tr></thead><tbody>
- ${item.rows.map(row=>`<tr><td>${row[0]}<small>${explainLine(row)}</small></td><td class="debit">${cash(row[1])}</td><td class="credit">${cash(row[2])}</td></tr>`).join('')}
+ ${rows.map(row=>`<tr><td>${row[0]}<small>${explainLine(row)}</small></td><td class="debit">${cash(row[1])}</td><td class="credit">${cash(row[2])}</td></tr>`).join('')}
  <tr><td>Total</td><td>${cash(sum)}</td><td>${cash(sum)}</td></tr></tbody></table></div>
  <aside><b>¿Por qué se registra así?</b><p>${item.why}</p></aside>`
  }
@@ -4203,7 +4207,7 @@ function siteView(state,save,view){
  function form(item){
  if(!drafts.has(index))drafts.set(index,new Map())
  const steps=stepsOf(item)
- return `<form id="posting"><small>Elige cada cuenta, clasifícala y anota el monto en pesos al Debe o al Haber. Cada asiento debe cuadrar por separado.</small>
+ return `<form id="posting"><small><b>El orden de las filas no se evalúa.</b> Puedes empezar por el Debe o el Haber. Clasifica cada cuenta y anota su monto en pesos en la columna correcta. Cada asiento debe cuadrar por separado.</small>
  ${steps.map(table).join('')}
  <div class="row"><button class="primary">Comprobar ${steps.length===1?'asiento':'los '+steps.length+' asientos'}</button><button type="button" data-post="show">Ver solución</button></div>
  <p role="status" id="notice"></p></form>`
@@ -4263,7 +4267,7 @@ function siteView(state,save,view){
  find('mission').innerHTML=`<div class="eyebrow">Enunciado · ${pos+1} de ${ids.length}</div>
  <h2>${item.steps?item.title+' · '+item.steps.length+' asientos':item.prompt}</h2>
  ${message?'<b class="good">'+message+'</b>':''}
- ${show?stepsOf(item).map((step,i)=>(item.steps?`<h3>Asiento ${i+1}</h3><p>${step.prompt}</p>`:'')+answer(step)).join(''):form(item)}
+ ${show?stepsOf(item).map((step,i)=>(item.steps?`<h3>Asiento ${i+1}</h3><p>${step.prompt}</p>`:'')+answer(step,i)).join(''):form(item)}
  <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
  if(!show)bindForm(item)
  find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} casos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
