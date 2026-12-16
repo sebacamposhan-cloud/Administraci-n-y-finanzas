@@ -7,3 +7,7 @@ Con Node 22 o superior ejecutar `npm test`. La lógica está separada en banco y
 El avance se conserva en IndexedDB en el navegador. Conviene usar una pestaña y exportar el progreso antes de borrar datos o cambiar de dispositivo. El simulacro y los bloqueos son de autoestudio. El código cliente y sus soluciones son inspeccionables. La hora del dispositivo controla el vencimiento y al reabrir se corrige automáticamente un intento vencido.
 
 Ver [auditoría](AUDITORIA.md) para procedencia, supuestos y limitaciones.
+
+## Archivo único
+
+Descarga Obra.html mediante el botón de descarga de GitHub y ábrelo en un navegador moderno. Para regenerarlo a partir de los módulos ejecuta `node portable.mjs`. Los navegadores pueden restringir la persistencia en archivos locales. Exporta el respaldo con frecuencia.

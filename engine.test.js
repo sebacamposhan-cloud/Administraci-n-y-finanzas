@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bank,reserve,integrated,calc} from './bank.js'
-import {entries,accounts,cases,check,classes,account,number} from './ledger.js'
+import {entries,accounts,classification,check,classes,account,number} from './ledger.js'
 import {cells,cell,quota,select,finish,mastery,grade} from './engine.js'
 const input=q=>q.fields?q.v:Array.isArray(q.v)?q.v.map(([n,d,h])=>[n,classes[account(n).k],d,h]).reverse():q.v
 test('Núcleo, procedencia y variedad',()=>{
@@ -19,7 +19,7 @@ test('Núcleo, procedencia y variedad',()=>{
  }
 })
 test('Partida doble, clasificación y equivalencias',()=>{
- assert.ok(accounts.length>=100&&entries.length>=300&&cases.length>=300)
+ assert.ok(accounts.length>=100&&entries.length>=300&&new Set(classification.map(q=>q.p)).size>=300)
  assert.equal(new Set(entries.map(q=>q.p.replace(/[\d.]/g,''))).size,entries.length)
  for(const q of entries){
  assert.equal(q.v.reduce((t,[,d,h])=>t+d-h,0),0)
@@ -63,5 +63,17 @@ test('Balance e impuesto integrados',()=>{
  assert.equal(a,cash+stock);assert.equal(a,p+k);assert.equal(t,r*.25);assert.equal(y,u-t)
  assert.equal(k,20000*s+y)
  for(let j=0;j<18;j++)for(const m of [0,2])assert.ok(Number.isInteger(calc(m,j,s).v))
+ }
+})
+test('Hojas de trabajo y traspaso del resultado al patrimonio',async()=>{
+ const {worksheet}=await import('./bank.js')
+ for(let s=1;s<=100;s++){
+ const [ac,anc,a,pc,pnc,k]=worksheet('classified',s).v
+ assert.equal(ac+anc,a)
+ assert.equal(pc+pnc+k,a)
+ assert.equal(worksheet('income',s).v.at(-1),k-20000*s)
+ const [d,h,sd,sa,...dest]=worksheet('columns',s).v
+ assert.equal(d-h,sd-sa)
+ assert.equal(sd+sa,dest.reduce((a,b)=>a+b))
  }
 })

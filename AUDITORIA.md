@@ -18,10 +18,12 @@ El núcleo editorial corresponde a bank.slice(0,250). La etiqueta Adaptación id
 | Cuentas |33|69|40|56|86|
 | Estados |29|28|66|57|66|
 
-409 principales, más 162 preguntas reservadas y casos integrados parametrizados. Hay 122 cuentas y 317 operaciones para practicar asientos. La clasificación reutiliza las operaciones con una tarea diferente y añade ejercicios de naturaleza y presentación. El conjunto reservado incluye variaciones de familias enseñadas. Los criterios de preparación y tiempos son experimentales. No se dispone del formato oficial del disciplinar.
+409 principales, más 162 preguntas reservadas y casos integrados parametrizados. Hay 122 cuentas y 317 operaciones para practicar asientos. La clasificación tiene 300 situaciones independientes, generadas con 15 patrones aplicados a 40 insumos y equipos. No representan 300 competencias distintas. Se añaden ejercicios de naturaleza y presentación. El conjunto reservado incluye variaciones de familias enseñadas. Los criterios de preparación y tiempos son experimentales. No se dispone del formato oficial del disciplinar.
 
 ## Validación y límites
 
 Pruebas Node en engine.test.js. Verifican integridad, distribución del núcleo, claves disponibles, asientos, selección, umbrales y 500 variantes integradas. Comprobaciones en Chromium de navegación, práctica guiada, persistencia tras recarga, exportación/importación, expiración simulada y ancho de 390 píxeles. Las pruebas estructurales no sustituyen una revisión docente independiente de cada distractor.
 
 Las solicitudes a la UC y al SII devolvieron 403. El PDF del libro se leyó localmente. Quedan pendientes el contraste externo de las tasas, la tabla de vida útil y la legislación consolidada. Las tasas, períodos de depreciación y ajustes dados en problemas son supuestos didácticos. No usar para declaraciones reales. No se consultaron clases completas de Canvas.
+
+En el núcleo de 250 se atribuyen 108 adaptaciones al libro (36 por materia), 14 a Ayudantía 6, 17 a I2 y 11 al examen P2. Los cien restantes son originales. Hay preguntas que comparten ejemplo de base. Las hojas de laboratorio se probaron con 100 variantes que concilian patrimonio y resultado.

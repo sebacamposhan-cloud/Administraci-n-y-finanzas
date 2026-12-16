@@ -1,5 +1,5 @@
-import {bank,reserve,topics,types,levels,calc,shuffle,integrated} from './bank.js'
-import {account,accounts,entries,situations,cases,classes,fmt,check} from './ledger.js'
+import {bank,reserve,topics,types,levels,calc,shuffle,integrated,worksheet} from './bank.js'
+import {account,accounts,entries,situations,classification,classes,fmt,check} from './ledger.js'
 import {lessons} from './material.js'
 import {cells,cell,route,minutes,quota,percent,family,select,finish,grade,mastery,due} from './engine.js'
 
@@ -20,10 +20,11 @@ const db=await new Promise((resolve,reject)=>{
  req.onupgradeneeded=()=>req.result.createObjectStore('progress')
  req.onsuccess=()=>resolve(req.result)
  req.onerror=()=>reject(req.error)
-})
+}).catch(()=>null)
 const fresh=()=>({version:1,history:[],results:[],read:[],practice:0,cut:60,seen:[]})
-let state=await new Promise(resolve=>{let req=db.transaction('progress').objectStore('progress').get('data');req.onsuccess=()=>resolve(req.result||fresh())})
+let state=!db?fresh():await new Promise(resolve=>{let req=db.transaction('progress').objectStore('progress').get('data');req.onsuccess=()=>resolve(req.result||fresh())})
 function save(){
+ if(!db)return
  const tx=db.transaction('progress','readwrite')
  tx.objectStore('progress').put(state,'data')
  tx.onabort=()=>alert('El navegador no pudo guardar los cambios. Exporta tu respaldo.')
@@ -34,7 +35,8 @@ const byCell=i=>rows().filter(r=>cell(r)===i)
 const unlocked=()=>Math.min(5,1+Math.max(0,...state.results.filter(r=>r.pass).map(r=>r.level)))
 const title=n=>route[n]||'Test personalizado'
 function view(html,learn=false){
- $('main').innerHTML=html
+ $('main').oninput=null
+ $('main').innerHTML=(db?'':'<aside>Almacenamiento deshabilitado. El avance se perderá al cerrar. Exporta un respaldo.</aside>')+html
  all('nav button').forEach((b,i)=>{b.disabled=!!state.run;b.classList.toggle('current',i===+learn)})
  scrollTo(0,0)
 }
@@ -143,7 +145,7 @@ function question(){
  <div class="row item">${btn('skip','No sé',answers[i]==='?'?'chosen':'')}${r.level<1?`<label>Seguridad opcional<select id="conf">${options(['Sin indicar','Seguro','Con dudas','Adiviné'],r.conf[i])}</select></label>`:''}</div></section>
  <div class="spread">${btn('move:-1','← Anterior','',!i)}${btn('submit','Finalizar')}${btn('move:1','Siguiente →','primary',i===qs.length-1)}</div>
  <div class="item">${box('Ir a pregunta',`<div class="row">${list(qs,(_,j)=>btn('jump:'+j,j+1,answers[j]!=null&&answers[j]!==''?'chosen':''))}</div>`)}</div></div>`)
- bind('#response',x=>{answers[i]=x;save();let n=answers.filter(x=>x!=null&&x!=='').length;$('progress').value=n;$('.read .spread small').textContent=n+' registradas · '+(qs.length-n)+' pendientes'})
+ bind('#response',x=>{if(r.end&&Date.now()>=r.end)return submit(); answers[i]=x;save();let n=answers.filter(x=>x!=null&&x!=='').length;$('progress').value=n;$('.read .spread small').textContent=n+' registradas · '+(qs.length-n)+' pendientes'})
  if($('#conf'))$('#conf').onchange=e=>{r.conf[i]=e.target.value;save()}
  tick()
 }
@@ -201,6 +203,7 @@ function openLesson(m){
  ${m===1?box('Diccionario · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
  <section><h2>Laboratorio</h2><p>Corrige al momento. La práctica asistida queda fuera de las notas.</p><div class="row">
  ${m===1?btn('lab:basic','Activo, pasivo y patrimonio')+btn('lab:class','Clasificar')+btn('lab:nature','Saldos y presentación')+btn('lab:guided','Asiento guiado')+btn('lab:entry','Debe y Haber'):btn('lab:calc','Nuevo ejercicio')}
+ ${m===2?btn('lab:columns','Ocho columnas')+btn('lab:classified','Balance clasificado')+btn('lab:income','Estado de resultados'):''}
  ${btn('lab:case','Caso integrado')}${btn('lab:all','Práctica mixta')}</div><div id="slot5"></div></section></div>`,true)
  if($('#search')){
  const search=()=>{$('#dict').innerHTML=list(accounts.filter(a=>a.name.toLowerCase().includes($('#search').value.toLowerCase())),a=>`<div class="item"><b>${a.name}</b> · ${classes[a.k]} · ${a.sub}<p>${a.desc}. ${a.report} · aumenta al ${a.side}.</p><small>Ejemplo: un aumento de $1.000 se registra al ${a.side}. Al disminuir, usa el lado contrario.</small></div>`)}
@@ -215,10 +218,11 @@ function nextPractice(mode,slot=5){
  if(mode==='entry'||mode==='guided')q={...entries[random(entries.length)],source:'Laboratorio de partida doble'}
  else if(mode==='nature')q={...shuffle(situations)[0],source:'Diccionario de cuentas'}
  else if(mode==='class'||mode==='basic'){
- const pool=mode==='class'?cases:cases.filter(s=>s.a.k<3)
- q={...pool[random(pool.length)],source:'Diccionario · '+topics[1]}
+ const pool=mode==='class'?classification:classification.filter(s=>s.a.k<3)
+ q={...pool[random(pool.length)],source:'Gálvez y Clarke I p. 87 y II pp. 139–140'}
  if(mode==='basic')q.opts=classes.slice(0,3)
  }
+ else if(['columns','classified','income'].includes(mode))q=worksheet(mode,random(490)+10)
  else if(mode==='calc')q=calc(lesson,random(18),random(490)+10)
  else if(mode==='case')q=integrated(lesson,random(490)+10)
  else {

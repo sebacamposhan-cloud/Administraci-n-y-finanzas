@@ -161,3 +161,26 @@ for(const [i,[a,o]] of [[17,11],[18,10],[15,12],[18,10],[28,0],[4,23],[17,11],[1
  }
 }
 bank.splice(0,bank.length,...core,...bank.filter(q=>!core.includes(q)))
+
+// Hojas de trabajo independientes del banco evaluable.
+export function worksheet(mode,s){
+ const z=s*1000
+ const sales=30*z,cost=12*z,admin=4*z,interest=z,tax=3.25*z
+ const profit=sales-cost-admin-interest-tax
+ const source='Laboratorio original · Gálvez y Clarke III pp. 205–206'
+ if(mode==='columns'){
+ const examples=[
+ ['Banco',30,9,2,4],['Proveedores',4,14,3,5],['Capital',0,20,3,5],
+ ['Ventas',2,32,3,7],['Arriendo de oficina',5,1,2,6],['Costo de ventas',14,2,2,6]
+ ]
+ const [name,d,h,side,dest]=examples[s%examples.length]
+ const fields=['Débitos','Créditos','Saldo deudor','Saldo acreedor','Activo','Pasivo y patrimonio','Pérdidas','Ganancias']
+ const v=[d*z,h*z,0,0,0,0,0,0]
+ v[side]=v[dest]=Math.abs(d-h)*z
+ return {p:'Completa la fila de '+name+'. Cargos por '+fmt(d*z)+' y abonos por '+fmt(h*z)+'. Escribe cero en cada casilla sin movimiento.',fields,v,f:'Balance de ocho columnas',source,e:'Compara las sumas. El exceso corresponde a '+fields[side]+'. Traslada ese importe a '+fields[dest]+'.'}
+ }
+ const balances=[['Ventas',sales],['Costo de ventas',cost],['Arriendo administrativo',admin],['Intereses gasto',interest],['Gasto por impuesto',tax],['Banco',18*z],['Clientes CP',6*z],['Materiales',5*z],['Maquinaria',22*z],['Depreciación acumulada',3*z],['Capital inicial',20*z],['Préstamos LP',10*z],['Proveedores',5*z],['IDPC por pagar',tax]]
+ const p='Saldos en pesos, sin otros movimientos patrimoniales. Selecciona lo pertinente y presenta costos y gastos en valor positivo. '+shuffle(balances).map(([n,x])=>n+' '+fmt(x)).join(' · ')
+ if(mode==='classified')return {p,source,f:'Balance clasificado',fields:['Activo corriente','Activo no corriente neto','Activo total','Pasivo corriente','Pasivo no corriente','Patrimonio final'],v:[29*z,19*z,48*z,5*z+tax,10*z,20*z+profit],e:'Suma banco, clientes y materiales. Resta la depreciación acumulada a maquinaria. Proveedores e impuesto vencen en el corto plazo. Agrega la utilidad neta al capital y comprueba activo = pasivo + patrimonio.'}
+ return {p,source,f:'Estado de resultados',fields:['Ventas','Costo de ventas','Utilidad bruta','Resultado operacional','Resultado antes de impuestos','Utilidad neta'],v:[sales,cost,sales-cost,sales-cost-admin,sales-cost-admin-interest,profit],e:'A ventas descuenta primero el costo, después arriendo, intereses y finalmente el gasto de impuesto. No vuelvas a descontar el pasivo por impuesto ni la depreciación acumulada.'}
+}

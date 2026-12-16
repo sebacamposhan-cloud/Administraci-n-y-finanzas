@@ -68,15 +68,39 @@ export function check(q,x){
  if(Array.isArray(q.v))return q.v.length===x?.length&&q.v.every(([n,d,h])=>x.some(([name,k,a,b])=>canonical(name)===n&&classes[account(n).k]===k&&number(a||'0')===d&&number(b||'0')===h))
  return typeof q.v==='number'?number(x)===q.v:q.v===x
 }
-// Situaciones basadas en el hecho económico, independientes del monto.
-export const cases=entries.map(({p,v,f,e},i)=>{
- const side=i%v.length
- const [name,d]=v[side]
- const a=account(name)
- return {p:p+' Clasifica «'+name+'» en esta operación.',v:classes[a.k],opts:classes,f,e:e+'\nLa cuenta consultada '+(d?'se carga':'se abona')+'.',a}
-})
 export function canonical(name){
  const s=name.trim().toLowerCase()
  const aliases={'bancos':'Banco','cuenta corriente bancaria':'Banco','mercaderías en stock':'Mercaderías','cuentas por cobrar comerciales':'Clientes','cuentas por pagar comerciales':'Proveedores','capital social':'Capital','equipos computacionales':'Equipos informáticos','crédito bancario cp':'Préstamos CP','créditos bancarios cp':'Préstamos CP','remuneraciones por pagar':'Sueldos por pagar','impuesto de primera categoría por pagar':'IDPC por pagar','costo de venta':'Costo de ventas','materiales en bodega':'Materiales','anticipo de clientes':'Anticipos de clientes CP'}
  return accounts.find(a=>a.name.toLowerCase()===s)?.name||aliases[s]||name
 }
+
+// Cada escenario pide identificar el recurso, su financiación o el efecto
+// económico. Ninguna variante depende de cambiar una cifra.
+const scenarios=[]
+function situation(p,k,f,e){
+ scenarios.push({p,v:classes[k],f,e,opts:classes.slice(0,6),source:'Laboratorio conceptual · Gálvez y Clarke I p. 87 y II pp. 139–140',a:{k}})
+}
+for(const n of ['hormigón prefabricado','acero','cemento','madera','vidrio','material aislante','cableado','pintura','áridos','cerámica','ladrillos','tuberías','paneles solares','grifería','perfiles de aluminio','placas de yeso','adoquines','tejas','membrana impermeable','malla de refuerzo']){
+ for(const [p,k,f,e] of [
+ ['Queda en bodega para obras futuras. Clasifica el recurso.',0,'Inventario','Hay existencias controladas y disponibles.'],
+ ['Se incorpora a una vivienda propia destinada a la venta y aún sin vender. Clasifica el valor incorporado.',0,'Obra en curso','Se mantiene como inventario hasta la venta.'],
+ ['Se consume en obra vendida cuyo ingreso se reconoce hoy. Clasifica el consumo como función del resultado.',4,'Costo de venta','El consumo se asocia directamente con lo vendido.'],
+ ['Se factura a 30 días. El comprador recibe el material. Clasifica la deuda del comprador.',1,'Compra a crédito','Se debe transferir dinero al proveedor.'],
+ ['El comprador paga por adelantado y aún espera la entrega. Clasifica su derecho.',0,'Anticipo a proveedor','El comprador tiene derecho a bienes o devolución.'],
+ ['El vendedor cobra por anticipado sin entregar. Clasifica su obligación.',1,'Anticipo de cliente','El vendedor debe entregar los bienes o devolver el anticipo.'],
+ ['El vendedor entrega transfiriendo el control y gana el precio. Clasifica la venta, sin considerar el costo.',3,'Venta','La contraprestación ganada incrementa el resultado.'],
+ ['Los socios entregan el material a cambio de nuevas acciones. Clasifica la contrapartida del inventario.',2,'Aporte','El capital aportado aumenta los fondos propios.'],
+ ['Se pierde por un daño anormal sin recuperación ni seguro. Clasifica la pérdida en resultados.',5,'Pérdida anormal','No se incorpora al costo normal de una obra.']
+ ])situation('Suministro de '+n+'. '+p,k,f,e)
+}
+for(const n of ['excavadora','grúa','camioneta','motoniveladora','retroexcavadora','estación total','planta de áridos','compactadora','hormigonera','perforadora','cargadora','pavimentadora','impresora industrial','bomba de hormigón','soldadora','fresadora','plataforma elevadora','aplanadora','máquina de corte','generadora eléctrica']){
+ for(const [p,k,f,e] of [
+ ['Equipo para uso productivo durante años. Clasifica el equipo.',0,'Equipo propio','Se esperan beneficios durante varios períodos.'],
+ ['El banco financia la adquisición. Clasifica el principal pendiente.',1,'Financiación','El compromiso de devolver capital constituye deuda.'],
+ ['El socio aporta el equipo en la constitución. Clasifica el capital emitido.',2,'Capital','El aporte es una transacción con propietarios.'],
+ ['Se arrienda a terceros y se cumple la prestación del mes. Clasifica la renta ganada.',3,'Arriendo','El alquiler devengado genera ingreso.'],
+ ['Se usa para un servicio vendido hoy. Clasifica la cuota de depreciación directamente atribuible al servicio en resultados.',4,'Costo del servicio','Corresponde a recursos consumidos para prestar el servicio vendido.'],
+ ['Se incurre en una comisión de venta del equipo reconocida inmediatamente en resultados. Clasifica la comisión comercial.',5,'Comercialización','Es un gasto de venta del período.']
+ ])situation('Equipo de obra · '+n+'. '+p,k,f,e)
+}
+export const classification=scenarios
