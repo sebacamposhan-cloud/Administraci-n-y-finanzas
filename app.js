@@ -267,6 +267,12 @@ function lessonGuide(i){
  const count=bank.filter(q=>chapter(q)===i).length
  return `<aside>${cap('Cómo resolver · '+count+' preguntas de práctica')}<h3>${heading}</h3><p class="copy">${esc(body)}</p>${example}</aside>${box('Comprueba tu razonamiento · '+checks[i][0],checks[i][1])}`
 }
+function lessonParagraphs(text){
+ return list(text.split('~'),paragraph=>{
+ const html=esc(paragraph).replace(/^(Ingresos|Costo de ventas|Gastos)\./,'<strong>$1.</strong>')
+ return '<p>'+html.replace(/[^.]+ = [^.]+/g,t=>'<strong>'+t+'</strong>')+'</p>'
+ })
+}
 function openLesson(m,focus){
  lesson=m
  lab=null
@@ -281,9 +287,9 @@ function openLesson(m,focus){
  <select id="unitIndex" aria-label="Índice de lecciones">${list(section,(l,i)=>`<option value="${i}" ${i===activeUnit?'selected':''}>${state.read.includes(l.id)?'✓ ':''}${i+1}. ${esc(l.title)}</option>`)}</select></div>
  <h1>${esc(u.title)}</h1>
  <section class="short-unit">
- <h2>Definición</h2><p>${esc(u.definition).replace(/[^.]+ = [^.]+/g,t=>'<strong>'+t+'</strong>')}</p>
- <h2>Diferencias</h2><p>${esc(u.difference)}</p>
- <h2>Ejemplo resuelto</h2><p>${esc(u.example)}</p>
+ <h2>Definición</h2>${lessonParagraphs(u.definition)}
+ <h2>Diferencias</h2>${lessonParagraphs(u.difference)}
+ <h2>Ejemplo resuelto</h2>${lessonParagraphs(u.example)}
  <h2>Practica tú</h2>
  ${pos===0?categoryExercise():''}<div id="slot0"></div>
  </section>
