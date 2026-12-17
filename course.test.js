@@ -53,3 +53,11 @@ test('Doce lecturas breves por materia con práctica y enlaces de repaso',()=>{
  }
  for(const q of [...bank,...reserve,...paths.flat()])assert.ok(units[q.m][unitFor(q,chapter(q))],q.id)
 })
+
+test('El cálculo del IDPC se presenta después de sus conceptos',()=>{
+ const tax=units[0]
+ assert.doesNotMatch([tax[0].definition,tax[0].difference,tax[0].example].join(' '),/RLI|régimen general|créditos|×/)
+ const before=tax.slice(0,7).map(l=>l.definition+' '+l.difference).join(' ')
+ for(const term of ['base imponible','renta líquida imponible (RLI)','régimen general','tasa'])assert.ok(before.includes(term))
+ assert.match(tax[7].definition,/crédito tributario es .*IDPC antes de créditos =/)
+})

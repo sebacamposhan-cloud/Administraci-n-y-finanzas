@@ -152,8 +152,8 @@ export const checks=[
 
 // Práctica local sin puntaje ni exposición de preguntas reservadas.
 export const categoryPractice=[
- ['Una constructora obtiene una ganancia al entregar un edificio.',0,'La ganancia procede de una actividad empresarial. La obligación efectiva depende del régimen aplicable.'],
+ ['Una constructora obtiene una ganancia al entregar un edificio.',0,'La ganancia procede de una actividad empresarial. Para saber cuánto paga hay que revisar las reglas que se aplican a esa empresa.'],
  ['El jefe de terreno recibe su sueldo por trabajar bajo contrato.',1,'Recibe una remuneración por trabajo dependiente. Puede corresponder el Impuesto Único de Segunda Categoría.'],
  ['Una arquitecta independiente diseña personalmente un plano y emite una boleta de honorarios.',1,'Son honorarios por trabajo personal independiente. Pertenecen a la segunda categoría y siguen reglas distintas del impuesto mensual de los sueldos.'],
- ['El banco deposita a la constructora el capital de un préstamo.',2,'La constructora adquiere una deuda equivalente. Recibir el principal prestado no genera renta por sí mismo.']
+ ['La constructora recibe dinero del banco que deberá devolver.',2,'La constructora adquiere una deuda equivalente. Recibir el principal prestado no genera renta por sí mismo.']
 ]
