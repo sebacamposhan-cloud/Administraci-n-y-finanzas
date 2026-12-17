@@ -146,3 +146,9 @@ nav button{padding:9px}
 #mission .journal td{font-size:13px}
 }
 .operation{min-width:0}.operation+.operation{border-top:1px solid var(--line);padding-top:24px}.operation>b{color:var(--green)}
+.paths{align-items:start}
+.path-card{display:grid;gap:12px;min-width:0}
+.path-card h2,.path-card progress,.path-card details{margin:0}
+.path-card progress{width:100%}
+.path-card summary{font-size:15px}
+@media(min-width:901px){.path-card h2{min-height:2.6em}}

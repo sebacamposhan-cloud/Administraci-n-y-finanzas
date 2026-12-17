@@ -19,3 +19,9 @@ La app intercala 56 ejercicios individuales y 16 casos de 3, 4 o 5 asientos, pri
 ## Publicación sin mezcla de versiones
 
 Edita template.html y los módulos fuente. Ejecuta `node portable.mjs` antes de subir cambios para generar index.html y Obra.html en conjunto. Ambos contienen estilos, JavaScript de la misma revisión. Usa #inicio, #test, #lecciones o #asientos para acceder directamente a cada pantalla. Los intentos en curso tienen prioridad.
+
+## Rutas por materia
+
+Cada materia avanza por separado en tres niveles de teoría, tres de aplicación y tres de ejercicios. Cada nivel tiene diez preguntas sin límite de tiempo. Se aprueba con nueve aciertos. Los 27 niveles abren Dominio integral y Simulacro final. Las prácticas libres y las evaluaciones anteriores conservan sus resultados sin acreditar niveles de las rutas.
+
+Los índices de etapa y los identificadores de las preguntas en paths.js se utilizan para reconstruir el progreso al importar un respaldo.

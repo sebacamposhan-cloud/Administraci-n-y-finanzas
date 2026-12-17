@@ -100,6 +100,7 @@ function formulaFeedback(q,x){
 }
 
 export function explainResponse(q,x){
+ if(q.intro)return {method:q.e}
  if(q.formula!=null)return formulaFeedback(q,x)
  let mistake=answerGap(q,x)
  const section=chapter(q)

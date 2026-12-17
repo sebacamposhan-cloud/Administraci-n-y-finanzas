@@ -12,7 +12,7 @@ export function portalCards(){
  return `<div class="welcome"><div class="eyebrow">Construcción Civil &nbsp; / &nbsp; Administración y Finanzas</div>
  <h1>¿Cómo quieres estudiar?</h1>
  <div class="portals">${[
- ['home','Test','Mide tu nivel, practica fórmulas o avanza en la ruta de dominio.','Configurar evaluación'],
+ ['home','Test','Empieza por las definiciones de cada materia y avanza hasta los exámenes generales.','Ver rutas'],
  ['learn','Lecciones','Estudia las tres materias con ejemplos resueltos y práctica inmediata.','Abrir biblioteca'],
  ['site','Asientos contables','Lee el enunciado y completa el Debe y el Haber. Resuelve casos de 1, 3, 4 o 5 asientos.','Resolver un asiento']
  ].map(([action,name,description,link],i)=>`<button class="portal" data-act="${action}">

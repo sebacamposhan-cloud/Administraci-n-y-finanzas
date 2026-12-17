@@ -1,3 +1,4 @@
+import {paths,pathProgress,stageName,stageQuestions} from './paths.js'
 import {explainResponse} from './feedback.js'
 import {journalCases} from './simulation.js'
 import {portalCards,siteView,symbols} from './site-ui.js'
@@ -37,7 +38,9 @@ function save(){
 let lab,lesson=0,guide=0,filters=[],practiceMode='all'
 const rows=()=>state.history
 const byCell=i=>rows().filter(r=>cell(r)===i)
-const unlocked=()=>Math.min(5,1+Math.max(0,...state.results.filter(r=>r.pass).map(r=>r.level)))
+const progressByTopic=()=>pathProgress(state.results)
+const examReady=()=>progressByTopic().every(count=>count===9)
+const testName=r=>r.stage==null?title(r.level):stageName(r.stage)
 const title=n=>route[n]||'Test personalizado'
 function view(html,learn=false){
  $('#backCards').hidden=learn===-1||!!state.run
@@ -61,26 +64,37 @@ function readiness(){
  if(avg<85||!finals.at(-1)?.pass||Math.min(...v)<75)return 'Adecuada'
  return avg>=93&&finals.length===2&&finals.every(r=>r.pass)&&finals[1].at-finals[0].at>=86400000&&finals[0].score+finals[1].score>=186?'Muy sólida':'Sólida'
 }
+function pathCard(name,m,count){
+ const next=m*9+count
+ const stages=['Definiciones básicas','Relaciones entre conceptos','Análisis y fórmulas','Situaciones simples','Decisiones contables','Casos combinados','Operaciones básicas','Cálculos y registros','Problemas de varios pasos']
+ return `<section class="path-card">
+ ${cap('Materia 0'+(m+1)+' · '+count+' de 9 niveles')}
+ <h2>${name}</h2><progress max="9" value="${count}"></progress>
+ ${count===9?'<b class="good">✓ Materia completada</b>':`<b>${stageName(next)}</b><small>${stages[count]}</small>${btn('stage:'+next,count?'Continuar →':'Comenzar →','primary')}`}
+ ${box('Ver los 9 niveles',list(stages,(label,j)=>`<div class="item"><b>${stageName(m*9+j)}</b><br><small>${label}</small><br>${j>count?'<small>Bloqueado</small>':btn('stage:'+(m*9+j),j<count?'✓ Repetir':'Iniciar →')}</div>`))}
+ </section>`
+}
 function home(){
- const n=unlocked(),first=!state.results.length,todo=pending()
+ const first=!state.results.length,todo=pending(),progress=progressByTopic()
+ const passed=progress.reduce((a,b)=>a+b,0)
  const scores=state.results.slice().reverse()
  view(`${cap('Administración y Finanzas / Entrenamiento')}
- <div class="spread"><h1>Tu entrenamiento</h1>${tag(rows().length+' respuestas · '+state.practice+' prácticas')}</div>
- <div class="grid"><section class="hero">${cap(first?'Punto de partida':'Siguiente desafío')}
- <h2>${first?'Descubre tu nivel':title(n)}</h2>
- <p>${first?'Resuelve 36 preguntas de las tres materias para saber qué reforzar. El diagnóstico es voluntario.':quota(n).reduce((a,b)=>a+b)+' preguntas · '+minutes[n]+' minutos · sin ayudas'}</p>
- ${btn('start:'+(first?0:n),first?'Iniciar diagnóstico &nbsp; →':'Comenzar &nbsp; →','primary')} ${first?'<small>60 min</small>':''}</section>
- <section>${cap('Práctica libre')}<h2>Test personalizado</h2><p>Combina materias, tipos de pregunta y dificultad. Tú eliges el tiempo.</p>
- ${btn('custom','Configurar test &nbsp; →')} ${btn('formulaTest','Solo fórmulas')}</section></div>
- ${todo.length?`<aside class="spread"><div><b>Repaso pendiente · ${todo.length}</b><br><small>${esc(todo.slice(0,3).map(r=>r.f).join(' · '))}</small></div>${btn('review','Practicar ahora')}</aside>`:''}
- <div class="grid"><section><div class="spread"><h2>Ruta de dominio</h2>${tag((n-1)+' / 4 niveles')}</div>
- ${list(route.slice(1),(s,i)=>`<div class="spread item"><div class="row"><span class="num">0${i+1}</span><div><b>${s}</b><br><small>${quota(i+1).reduce((a,b)=>a+b)} preguntas · ${minutes[i+1]} min</small></div></div>${btn('start:'+(i+1),i+1>n?'Bloqueado':i+1<n?'✓ Repetir':'Iniciar →','',i+1>n)}</div>`)}
- <small>Exige 90% global (85% en el simulacro) y 80% por materia. Desde nivel 4, también 80% por tipo.</small></section>
+ <div class="spread"><h1>Rutas por materia</h1>${tag(passed+' / 27 niveles')}</div>
+ <p>Elige por dónde empezar. Cada materia tiene 3 niveles de teoría, 3 de aplicación y 3 de ejercicios. Avanza con 9 de 10 aciertos, sin límite de tiempo.</p>
+ <div class="trio paths">${list(topics,(name,m)=>pathCard(name,m,progress[m]))}</div>
+ <section><h2>Exámenes generales</h2>
+ ${examReady()?'<p>Necesitas 90 % global en Dominio integral o 85 % en el simulacro, y al menos 80 % por materia y tipo de pregunta.</p>':'<p>Completa los 9 niveles de cada materia para desbloquear ambos exámenes.</p>'}
+ ${list([4,5],k=>`<div class="spread item"><b>${title(k)}</b><small>45 preguntas · 120 min</small>${btn('start:'+k,examReady()?'Iniciar →':'Bloqueado','',!examReady())}</div>`)}
+ </section>
+ <div class="grid">
+ <section>${cap('Práctica libre')}<h2>Test personalizado</h2><p>Combina materias, tipos de pregunta y dificultad. Esta práctica no desbloquea niveles.</p>
+ ${btn('custom','Configurar test &nbsp; →')} ${btn('formulaTest','Solo fórmulas')}</section>
  <section><h2>${first?'Cómo revisar tus respuestas':'Último test'}</h2>
  ${first?'<p>Al finalizar verás tus errores explicados pregunta por pregunta.</p>':`
  <h3>${scopeOf(scores[0])}</h3>
  <p>${scores[0].rows.filter(x=>x.ok).length} de ${scores[0].rows.length} correctas · ${new Date(scores[0].at).toLocaleString('es-CL')}</p>
- <div class="row">${btn('result:'+(scores.length-1),'Ver corrección','primary')}${btn('start:0','Repetir diagnóstico')}</div>`}</section></div>
+ <div class="row">${btn('result:'+(scores.length-1),'Ver corrección','primary')}</div>`}</section></div>
+ ${todo.length?`<aside class="spread"><div><b>Repaso pendiente · ${todo.length}</b><br><small>${esc(todo.slice(0,3).map(r=>r.f).join(' · '))}</small></div>${btn('review','Practicar ahora')}</aside>`:''}
  ${scores.length?box('Historial de evaluaciones · '+scores.length,list(scores,(r,i)=>`<div class="spread item"><span>${scopeOf(r)} · ${new Date(r.at).toLocaleString('es-CL')} · ${Math.round(r.score)}%</span>${btn('result:'+(scores.length-i-1),'Revisar')}</div>`)):''}
  ${box('Respaldo y escala de notas',`<p>El avance queda en este navegador. Exporta para cambiar de dispositivo. Importar sustituye el historial local.</p><div class="row">${btn('export','Exportar progreso')}<label>Importar respaldo<input id="file" type="file" accept=".json"></label><label>Exigencia para nota 4,0 (%)<input id="cut" type="number" min="1" max="99" value="${state.cut}"></label></div>`)}`)
  $('#cut').onchange=e=>{state.cut=Math.max(1,Math.min(99,Math.round(+e.target.value||60)));save();home()}
@@ -112,9 +126,9 @@ function update(){
  $('#total').textContent=invalid?'Revisa la disponibilidad':sum+' preguntas'
  $('[data-act="go"]').disabled=invalid||!sum||!$('#limit').validity.valid
 }
-function start(level,list,min){
+function start(level,list,min,stage=null){
  const start=Date.now()
- state.run={list,level,start,end:min?start+min*60000:null,answers:[],conf:[],i:0,cut:state.cut}
+ state.run={list,level,stage,start,end:min?start+min*60000:null,answers:[],conf:[],i:0,cut:state.cut}
  state.seen=[...new Set([...state.seen,...list.map(q=>q.id)])]
  save();question()
 }
@@ -136,7 +150,7 @@ function bind(container,fn){
 function question(){
  const r=state.run,{list:qs,i,answers}=r,q=qs[i]
  const done=answers.filter(x=>x!=null&&x!=='').length
- view(`<div class="read"><div class="spread">${cap(title(r.level))}<span class="clock"></span></div>
+ view(`<div class="read"><div class="spread">${cap(testName(r))}<span class="clock"></span></div>
  <div class="spread"><b>Pregunta ${i+1} de ${qs.length}</b><small>${done} registradas · ${qs.length-done} pendientes</small></div>
  <progress value="${done}" max="${qs.length}"></progress>
  <section>${cap(topics[q.m]+' / '+types[q.t])}<h2 class="copy">${esc(q.p)}</h2><div id="response">${answerUI(q,answers[i])}</div>
@@ -169,6 +183,7 @@ function showValue(q,x){
  return typeof x==='number'?fmt(x):x
 }
 function scopeOf(r){
+ if(r.stage!=null)return topics[r.rows[0].m]+' / '+stageName(r.stage)
  const labels=(key,names)=>names.filter((_,i)=>r.rows.some(row=>row[key]===i)).join(' · ')
  return labels('m',topics)+' / '+labels('t',types)
 }
@@ -181,7 +196,7 @@ function reviewItem(r,i){
  ${row.ok?'':`<p class="copy"><b>Tu respuesta</b><br>${esc(showValue(q,r.answers[i]))}</p>`}
  <p class="good copy"><b>Respuesta correcta</b><br>${esc(showValue(q,q.v))}</p>
  ${explanation(q,r.answers[i],row.ok)}
- ${btn('study:'+chapter(q),'Repasar la lección')}
+ ${q.intro?btn('lesson:'+q.m,'Ver lecciones'):btn('study:'+chapter(q),'Repasar la lección')}
  </section>`
 }
 function showResult(r){
@@ -189,11 +204,13 @@ function showResult(r){
  const errors=indices.filter(i=>!r.rows[i].ok)
  const correct=indices.filter(i=>r.rows[i].ok)
  const blank=r.rows.filter(x=>x.blank).length,skip=r.rows.filter(x=>x.skip).length
- view(`${btn('home','← Test')}<div class="read">${cap(title(r.level))}
- <h1>${r.level>0?r.pass?'Aprobado':'Sigue practicando':'Resultados'}</h1>
+ view(`${btn('home','← Test')}<div class="read">${cap(testName(r))}
+ <h1>${r.level>0||r.stage!=null?r.pass?'Aprobado':'Sigue practicando':'Resultados'}</h1>
  <h2>${scopeOf(r)}</h2>
  <section><div class="spread"><b class="big">${correct.length} / ${indices.length} · ${r.score.toFixed(1)}%</b><b>Nota ${grade(r.score,r.cut)} · ${duration(r.at-r.start)}</b></div>
  <p>${errors.length-blank-skip} incorrectas · ${skip} «No sé» · ${blank} sin responder</p></section>
+ ${r.stage==null?'':`<aside class="spread"><b>${!r.pass?'Necesitas 9 aciertos para avanzar.':r.stage%9!==8?'Siguiente · '+stageName(r.stage+1):examReady()?'¡Exámenes generales disponibles!':'¡Materia completada!'}</b>
+ ${!r.pass?btn('stage:'+r.stage,'Reintentar'):r.stage%9!==8?btn('stage:'+(r.stage+1),'Siguiente nivel →','primary'):btn('home','Ver rutas →','primary')}</aside>`}
  ${errors.length?'<h2>Preguntas para revisar</h2>'+list(errors,i=>reviewItem(r,i)):'<h2 class="good">¡Todas correctas!</h2>'}
  ${correct.length?box('Ver respuestas correctas · '+correct.length,list(correct,i=>reviewItem(r,i))):''}
  <div class="row">${btn('custom','Configurar otro test','primary')}${btn('home','Volver a Test')}</div></div>`)
@@ -324,8 +341,9 @@ function restore(e){
  validated.cut=data.cut;validated.practice=data.practice;validated.read=data.read.filter(id=>lessons.some(l=>l.id===id));validated.seen=data.seen.filter(id=>bank.some(q=>q.id===id))
  for(const r of data.results){
  if(!Number.isInteger(r.level)||r.level< -1||r.level>5||![r.start,r.at,r.cut].every(Number.isFinite)||r.cut<=0||r.cut>=100)throw Error()
+ if(r.stage!=null&&(!Number.isInteger(r.stage)||!paths[r.stage]||r.level!==-1))throw Error()
  const qs=r.list.map(q=>{
- const known=[...bank,...reserve].find(k=>k.id===q.id)
+ const known=[...bank,...reserve,...paths.flat()].find(k=>k.id===q.id)
  if(known)return known
  const match=/^X([012])-(\d+)$/.exec(q.id)
  if(!match)throw Error()
@@ -389,7 +407,11 @@ document.addEventListener('click',event=>{
  case 'formulaTest':custom();$('#formulaOnly').checked=true;update();break
  case 'general':case 'clear':all('.qty').forEach(x=>x.value=a==='general'?2:0);update();break
  case 'go':start(-1,select(filters,all('.qty').map(x=>+x.value),rows(),all('.filter')[4].selectedIndex?'random':'auto'),+$('#limit').value);break
- case 'start':if(n<=unlocked())start(n,select(n===5?reserve:bank,quota(n),rows(),'auto',n),minutes[n]);break
+ case 'stage':{
+ const m=Math.floor(n/9)
+ if(Number.isInteger(n)&&paths[n]&&n%9<=progressByTopic()[m])start(-1,stageQuestions(n),0,n)
+ break}
+ case 'start':if([4,5].includes(n)&&examReady())start(n,select(n===5?reserve:bank,quota(n),rows(),'auto',n),minutes[n]);break
  case 'review':{
  const qs=pending().slice(0,12).map(r=>shuffle(bank.filter(q=>family(q)===family(r))).sort((x,y)=>Number(state.seen.includes(x.id))-Number(state.seen.includes(y.id)))[0])
  start(-1,shuffle(qs),0);break}

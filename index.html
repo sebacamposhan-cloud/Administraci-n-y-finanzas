@@ -150,6 +150,12 @@ nav button{padding:9px}
 #mission .journal td{font-size:13px}
 }
 .operation{min-width:0}.operation+.operation{border-top:1px solid var(--line);padding-top:24px}.operation>b{color:var(--green)}
+.paths{align-items:start}
+.path-card{display:grid;gap:12px;min-width:0}
+.path-card h2,.path-card progress,.path-card details{margin:0}
+.path-card progress{width:100%}
+.path-card summary{font-size:15px}
+@media(min-width:901px){.path-card h2{min-height:2.6em}}
 </style>
 <header><div><button class="brand" aria-label="Inicio" data-act="portal"><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c2f782" d="M1 29V17L9 12V29ZM12 29V10L20 5V29ZM23 29V3L31 8V29Z"/></svg> Obra <small> / &nbsp; Administración y Finanzas</small></strong></button></div></header>
 <div id="backCards" hidden>
@@ -3854,6 +3860,82 @@ for(const q of formulaItems())(q.reserved?reserve:bank).push(q)
 ;
 
 
+// Cada fila introduce un concepto antes de pedir que se aplique en un caso.
+const foundations=[
+`¿Qué es el Impuesto de Primera Categoría (IDPC) en Chile?|Un impuesto sobre rentas del capital y de actividades empresariales|Un impuesto al consumo en cada compra|Un descuento de salud sobre el sueldo|Una constructora puede generar renta al ejecutar obras. El IDPC grava la renta afecta según su régimen.
+¿Qué distingue la primera de la segunda categoría en la Ley sobre Impuesto a la Renta?|El origen de la renta, empresarial o de capital frente al trabajo personal|La primera se cobra en enero y la segunda en febrero|La primera corresponde a empresas grandes y la segunda a pequeñas|La utilidad de una constructora puede ser de primera categoría. El sueldo de su capataz corresponde a segunda categoría.
+¿Qué es la base imponible?|El monto sobre el que se aplica la tasa|El porcentaje que se cobra|El dinero ya pagado al fisco|Si se aplica un 25 % a $100.000, la base son los $100.000.
+¿Qué significa RLI al estudiar el IDPC?|Renta líquida imponible|Recaudación legal inicial|Renta libre de impuestos|En el régimen general es la renta tributaria que resulta tras ajustar el resultado contable.
+¿Qué indica la tasa del IDPC?|La proporción de la base afecta que corresponde al impuesto|La cantidad de meses que dura el negocio|El total de ingresos del año|Una tasa supuesta de 25 % equivale a 25 de cada 100 de base positiva.
+¿Para qué sirven los pagos provisionales mensuales (PPM)?|Para adelantar parte del impuesto anual|Para reducir las ventas registradas|Para repartir utilidades entre los socios|Se abonan durante el año y se descuentan al liquidar el impuesto.
+¿Qué es un agregado tributario?|Un ajuste que aumenta la base respecto del resultado contable|Una cuota de impuesto pagada por adelantado|Una rebaja de la tasa|Si un gasto redujo la utilidad pero la ley impide deducirlo, se reincorpora.
+¿Qué hace una deducción tributaria al calcular la renta imponible?|Reduce la base cuando la ley permite la rebaja|Aumenta la tasa del impuesto|Registra un pago al fisco|La deducción se aplica antes de calcular el impuesto. Los anticipos se descuentan después.
+¿Qué significa devengar el impuesto anual?|Reconocer la obligación en el ejercicio que la genera|Esperar a pagarlo para reconocer el gasto|Dividir la utilidad entre los socios|Una obligación generada en diciembre puede pagarse en abril sin cambiar el año del gasto.
+¿Cuándo queda un saldo de IDPC por pagar si solo se descuentan PPM?|Cuando el impuesto supera los anticipos|Cuando los anticipos superan el impuesto|Cuando ambos montos coinciden|Si debes 100 y adelantaste 60, aún debes 40. Si adelantaste 120, quedan 20 a favor.`,
+`¿Qué es una cuenta contable?|Un registro de movimientos de una misma partida|Un listado exclusivo de ventas|El contrato de una cuenta bancaria|Banco, Capital y Proveedores son cuentas distintas que agrupan movimientos de cada elemento.
+¿Qué es un activo?|Un recurso económico que controla la empresa|Una obligación con terceros|Un retiro de los propietarios|El efectivo, las máquinas y el derecho a cobrar una factura son recursos de la empresa.
+¿Qué es un pasivo?|Una obligación presente de entregar recursos|Un bien disponible para venta|Un aporte de los socios|Una deuda con proveedores exige entregar dinero en el futuro.
+¿Qué representa el patrimonio?|La parte de los activos que queda después de restar las obligaciones|El total de dinero depositado|Todas las deudas de la empresa|Los dueños tienen una participación residual. Si hay activos por 100 y deudas por 40, el patrimonio es 60.
+¿Qué es un ingreso por servicios?|Lo ganado al prestar un servicio|Todo dinero recibido en préstamo|Todo aporte de un socio|El servicio genera ingreso cuando se cumple, incluso si se cobra después.
+¿Qué es un gasto del período?|Un consumo de recursos que reduce el resultado del período|Todo pago de una deuda anterior|Todo retiro de los socios|La luz consumida en la oficina es gasto aunque todavía se deba.
+¿Qué es el costo de ventas?|El costo de los bienes que ya se vendieron|El precio cobrado al cliente|El valor de toda la mercadería aún en bodega|La mercadería sin vender es inventario. Al venderla su costo pasa al resultado.
+¿Qué significa cargar una cuenta?|Anotar un importe en el Debe, a la izquierda|Anotar un importe en el Haber|Aumentar siempre una deuda|Cargar un activo lo aumenta. Cargar un pasivo lo disminuye.
+¿Qué significa abonar una cuenta?|Anotar un importe en el Haber, a la derecha|Escribir un importe en el Debe|Recibir siempre dinero|Un abono aumenta un pasivo y disminuye un activo.
+¿Qué exige la partida doble en cada asiento?|Que el total del Debe sea igual al total del Haber|Que haya exactamente dos filas|Que todas las cuentas sean activos|Puede haber varias cuentas en cada columna. Lo que debe coincidir es la suma de los importes.`,
+`¿Qué muestra el balance general?|Los recursos, deudas y patrimonio en una fecha|Las ventas de todo el año únicamente|Solo los cobros y pagos del mes|El balance permite ver qué tiene y qué debe la empresa en una fecha concreta.
+¿Qué muestra el estado de resultados?|Los ingresos, costos y gastos de un período|El saldo bancario en una fecha|Solo las deudas vigentes|Explica cómo se obtuvo una utilidad o pérdida durante un intervalo de tiempo.
+¿Qué igualdad deben cumplir los totales del balance?|Activo = Pasivo + Patrimonio|Activo = Pasivo − Patrimonio|Patrimonio = Pasivo + Activo|Los recursos se financian con obligaciones frente a terceros y con patrimonio.
+¿Qué significa que un activo sea corriente?|Se espera utilizarlo o convertirlo en dinero en el corto plazo o ciclo normal|Es un bien que siempre dura más de diez años|Es una deuda que vence pronto|La mercadería que se venderá en el ciclo normal y una factura por cobrar en un mes son ejemplos.
+¿Qué caracteriza a una deuda corriente?|Debe liquidarse en el corto plazo o en el ciclo normal|Ya se pagó por completo|Es un aporte permanente de capital|Una factura de proveedor a pagar en treinta días es un pasivo corriente.
+¿Qué es la utilidad bruta?|Lo que queda de las ventas netas al descontar el costo de ventas|El efectivo disponible en Banco|La utilidad después de impuestos|Este margen permite ver cuánto queda para cubrir administración, ventas y otros gastos.
+¿Qué mide el resultado operacional?|El desempeño de la actividad principal tras sus costos y gastos operacionales|La suma de los préstamos recibidos|Solo las ventas cobradas|En el esquema básico, de la utilidad bruta se descuentan administración y ventas.
+¿Qué es la utilidad neta?|La ganancia final después de costos, gastos e impuestos|El valor de las ventas antes de costos|El dinero aportado por los socios|El resultado final puede ser positivo aunque falte cobrar facturas.
+¿Para qué se registra la depreciación de un equipo?|Para distribuir su importe depreciable durante su vida útil|Para registrar una nueva compra cada año|Para pagar las cuotas del préstamo|Se reconoce el consumo del equipo en el tiempo, incluso si se pagó al contado.
+¿Qué son las utilidades retenidas?|Ganancias acumuladas que permanecen en el patrimonio|Impuestos pendientes de pago|Efectivo reservado obligatoriamente en el banco|Las ganancias que se conservan en la empresa pueden estar invertidas en distintos activos.`
+].map((text,m)=>text.split('\n').map((line,i)=>{
+ const [p,v,b,c,e]=line.split('|')
+ return {id:'L'+m+'-'+i,m,t:0,d:0,f:'Fundamentos',p,v,opts:[v,b,c],e,source:'Fundamentos por materia',origin:'Original',intro:true}
+}))
+
+// Selección explícita por contenido. Los identificadores del banco son persistentes.
+const curriculum=[
+ [
+ '0 6 8 10 12 14 16 18 20 22','24 26 28 30 34 228 F2-0 F4-0 F5-0 F7-0',
+ '219 222 223 224 229 230 234 237 238 5','7 9 11 13 15 17 19 21 23 27','25 29 31 33 35 235 236 F2-1 F4-1 F6-1',
+ '36 37 39 40 51 53 243 244 245 246','38 41 42 43 44 45 46 47 48 49','50 52 256 257 258 259 260 381 382 383'
+ ],[
+ '72 74 76 78 80 82 84 86 88 90','92 94 96 98 100 102 104 106 F10-0 F14-0',
+ '274 275 276 277 278 279 280 281 282 283','299 300 301 302 303 304 305 306 307 313','365 368 371 374 377 380 103 105 F14-1 F15-1',
+ '405 406 407 408 108 109 111 112 113 114','116 117 118 119 120 121 122 123 125 126','110 115 124 127 133 138 142 F13-2 F14-2 F15-2'
+ ],[
+ '144 146 148 150 152 154 156 158 160 162','164 166 168 170 172 174 176 178 F20-0 F22-0',
+ '324 325 326 327 328 329 330 331 332 145','147 149 151 153 155 157 159 161 163 165','167 169 171 173 175 177 179 364 F22-1 F23-1',
+ '180 181 182 183 184 185 186 187 188 189','190 191 192 193 194 195 196 197 340 346','350 356 361 395 396 397 398 399 400 401'
+ ]
+]
+const pathBank=new Map(bank.map(q=>[q.id,q]))
+const paths=curriculum.flatMap((units,m)=>[foundations[m],...units.map(ids=>ids.split(' ').map(id=>pathBank.get(id.startsWith('F')?id:'B'+id)))])
+const stageName=k=>types[Math.floor(k%9/3)]+' · Nivel '+(k%3+1)
+function stageQuestions(k){
+ return paths[k].map(q=>({...q,opts:q.opts?shuffle(q.opts):undefined}))
+}
+function stagePass(run,score){
+ const qs=paths[run.stage]
+ return run.level===-1&&score>=90&&qs?.length===run.list.length&&qs.every((q,i)=>q.id===run.list[i].id)
+}
+function pathProgress(results){
+ const passed=new Set(results.filter(r=>r.pass&&Number.isInteger(r.stage)).map(r=>r.stage))
+ return [0,1,2].map(m=>{
+ let i=0
+ while(i<9&&passed.has(m*9+i))i++
+ return i
+ })
+}
+
+;
+
+
+
 const cells=Array.from({length:9},(_,i)=>i)
 const cell=q=>q.m*3+q.t
 const route=['Diagnóstico','Teoría','Aplicación','Ejercicios','Dominio integral','Simulacro final']
@@ -3902,7 +3984,7 @@ function finish(run,history,at=Date.now()){
  return row
  })
  const score=percent(rows),n=run.level
- const pass=n>0&&score>=(n===5?85:90)&&[0,1,2].every(j=>percent(rows.filter(r=>r.m===j))>=80&&(n<4||percent(rows.filter(r=>r.t===j))>=80))
+ const pass=run.stage!=null?stagePass(run,score):n>0&&score>=(n===5?85:90)&&[0,1,2].every(j=>percent(rows.filter(r=>r.m===j))>=80&&(n<4||percent(rows.filter(r=>r.t===j))>=80))
  return {...run,rows,score,pass,at}
 }
 function mastery(rows){
@@ -4176,6 +4258,7 @@ function formulaFeedback(q,x){
 }
 
 function explainResponse(q,x){
+ if(q.intro)return {method:q.e}
  if(q.formula!=null)return formulaFeedback(q,x)
  let mistake=answerGap(q,x)
  const section=chapter(q)
@@ -4369,7 +4452,7 @@ function portalCards(){
  return `<div class="welcome"><div class="eyebrow">Construcción Civil &nbsp; / &nbsp; Administración y Finanzas</div>
  <h1>¿Cómo quieres estudiar?</h1>
  <div class="portals">${[
- ['home','Test','Mide tu nivel, practica fórmulas o avanza en la ruta de dominio.','Configurar evaluación'],
+ ['home','Test','Empieza por las definiciones de cada materia y avanza hasta los exámenes generales.','Ver rutas'],
  ['learn','Lecciones','Estudia las tres materias con ejemplos resueltos y práctica inmediata.','Abrir biblioteca'],
  ['site','Asientos contables','Lee el enunciado y completa el Debe y el Haber. Resuelve casos de 1, 3, 4 o 5 asientos.','Resolver un asiento']
  ].map(([action,name,description,link],i)=>`<button class="portal" data-act="${action}">
@@ -4543,6 +4626,7 @@ function siteView(state,save,view){
 
 
 
+
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(a,s,c='',disabled=false)=>`<button data-act="${esc(a)}" class="${c}" ${disabled?'disabled':''}>${s}</button>`
@@ -4572,7 +4656,9 @@ function save(){
 let lab,lesson=0,guide=0,filters=[],practiceMode='all'
 const rows=()=>state.history
 const byCell=i=>rows().filter(r=>cell(r)===i)
-const unlocked=()=>Math.min(5,1+Math.max(0,...state.results.filter(r=>r.pass).map(r=>r.level)))
+const progressByTopic=()=>pathProgress(state.results)
+const examReady=()=>progressByTopic().every(count=>count===9)
+const testName=r=>r.stage==null?title(r.level):stageName(r.stage)
 const title=n=>route[n]||'Test personalizado'
 function view(html,learn=false){
  $('#backCards').hidden=learn===-1||!!state.run
@@ -4596,26 +4682,37 @@ function readiness(){
  if(avg<85||!finals.at(-1)?.pass||Math.min(...v)<75)return 'Adecuada'
  return avg>=93&&finals.length===2&&finals.every(r=>r.pass)&&finals[1].at-finals[0].at>=86400000&&finals[0].score+finals[1].score>=186?'Muy sólida':'Sólida'
 }
+function pathCard(name,m,count){
+ const next=m*9+count
+ const stages=['Definiciones básicas','Relaciones entre conceptos','Análisis y fórmulas','Situaciones simples','Decisiones contables','Casos combinados','Operaciones básicas','Cálculos y registros','Problemas de varios pasos']
+ return `<section class="path-card">
+ ${cap('Materia 0'+(m+1)+' · '+count+' de 9 niveles')}
+ <h2>${name}</h2><progress max="9" value="${count}"></progress>
+ ${count===9?'<b class="good">✓ Materia completada</b>':`<b>${stageName(next)}</b><small>${stages[count]}</small>${btn('stage:'+next,count?'Continuar →':'Comenzar →','primary')}`}
+ ${box('Ver los 9 niveles',list(stages,(label,j)=>`<div class="item"><b>${stageName(m*9+j)}</b><br><small>${label}</small><br>${j>count?'<small>Bloqueado</small>':btn('stage:'+(m*9+j),j<count?'✓ Repetir':'Iniciar →')}</div>`))}
+ </section>`
+}
 function home(){
- const n=unlocked(),first=!state.results.length,todo=pending()
+ const first=!state.results.length,todo=pending(),progress=progressByTopic()
+ const passed=progress.reduce((a,b)=>a+b,0)
  const scores=state.results.slice().reverse()
  view(`${cap('Administración y Finanzas / Entrenamiento')}
- <div class="spread"><h1>Tu entrenamiento</h1>${tag(rows().length+' respuestas · '+state.practice+' prácticas')}</div>
- <div class="grid"><section class="hero">${cap(first?'Punto de partida':'Siguiente desafío')}
- <h2>${first?'Descubre tu nivel':title(n)}</h2>
- <p>${first?'Resuelve 36 preguntas de las tres materias para saber qué reforzar. El diagnóstico es voluntario.':quota(n).reduce((a,b)=>a+b)+' preguntas · '+minutes[n]+' minutos · sin ayudas'}</p>
- ${btn('start:'+(first?0:n),first?'Iniciar diagnóstico &nbsp; →':'Comenzar &nbsp; →','primary')} ${first?'<small>60 min</small>':''}</section>
- <section>${cap('Práctica libre')}<h2>Test personalizado</h2><p>Combina materias, tipos de pregunta y dificultad. Tú eliges el tiempo.</p>
- ${btn('custom','Configurar test &nbsp; →')} ${btn('formulaTest','Solo fórmulas')}</section></div>
- ${todo.length?`<aside class="spread"><div><b>Repaso pendiente · ${todo.length}</b><br><small>${esc(todo.slice(0,3).map(r=>r.f).join(' · '))}</small></div>${btn('review','Practicar ahora')}</aside>`:''}
- <div class="grid"><section><div class="spread"><h2>Ruta de dominio</h2>${tag((n-1)+' / 4 niveles')}</div>
- ${list(route.slice(1),(s,i)=>`<div class="spread item"><div class="row"><span class="num">0${i+1}</span><div><b>${s}</b><br><small>${quota(i+1).reduce((a,b)=>a+b)} preguntas · ${minutes[i+1]} min</small></div></div>${btn('start:'+(i+1),i+1>n?'Bloqueado':i+1<n?'✓ Repetir':'Iniciar →','',i+1>n)}</div>`)}
- <small>Exige 90% global (85% en el simulacro) y 80% por materia. Desde nivel 4, también 80% por tipo.</small></section>
+ <div class="spread"><h1>Rutas por materia</h1>${tag(passed+' / 27 niveles')}</div>
+ <p>Elige por dónde empezar. Cada materia tiene 3 niveles de teoría, 3 de aplicación y 3 de ejercicios. Avanza con 9 de 10 aciertos, sin límite de tiempo.</p>
+ <div class="trio paths">${list(topics,(name,m)=>pathCard(name,m,progress[m]))}</div>
+ <section><h2>Exámenes generales</h2>
+ ${examReady()?'<p>Necesitas 90 % global en Dominio integral o 85 % en el simulacro, y al menos 80 % por materia y tipo de pregunta.</p>':'<p>Completa los 9 niveles de cada materia para desbloquear ambos exámenes.</p>'}
+ ${list([4,5],k=>`<div class="spread item"><b>${title(k)}</b><small>45 preguntas · 120 min</small>${btn('start:'+k,examReady()?'Iniciar →':'Bloqueado','',!examReady())}</div>`)}
+ </section>
+ <div class="grid">
+ <section>${cap('Práctica libre')}<h2>Test personalizado</h2><p>Combina materias, tipos de pregunta y dificultad. Esta práctica no desbloquea niveles.</p>
+ ${btn('custom','Configurar test &nbsp; →')} ${btn('formulaTest','Solo fórmulas')}</section>
  <section><h2>${first?'Cómo revisar tus respuestas':'Último test'}</h2>
  ${first?'<p>Al finalizar verás tus errores explicados pregunta por pregunta.</p>':`
  <h3>${scopeOf(scores[0])}</h3>
  <p>${scores[0].rows.filter(x=>x.ok).length} de ${scores[0].rows.length} correctas · ${new Date(scores[0].at).toLocaleString('es-CL')}</p>
- <div class="row">${btn('result:'+(scores.length-1),'Ver corrección','primary')}${btn('start:0','Repetir diagnóstico')}</div>`}</section></div>
+ <div class="row">${btn('result:'+(scores.length-1),'Ver corrección','primary')}</div>`}</section></div>
+ ${todo.length?`<aside class="spread"><div><b>Repaso pendiente · ${todo.length}</b><br><small>${esc(todo.slice(0,3).map(r=>r.f).join(' · '))}</small></div>${btn('review','Practicar ahora')}</aside>`:''}
  ${scores.length?box('Historial de evaluaciones · '+scores.length,list(scores,(r,i)=>`<div class="spread item"><span>${scopeOf(r)} · ${new Date(r.at).toLocaleString('es-CL')} · ${Math.round(r.score)}%</span>${btn('result:'+(scores.length-i-1),'Revisar')}</div>`)):''}
  ${box('Respaldo y escala de notas',`<p>El avance queda en este navegador. Exporta para cambiar de dispositivo. Importar sustituye el historial local.</p><div class="row">${btn('export','Exportar progreso')}<label>Importar respaldo<input id="file" type="file" accept=".json"></label><label>Exigencia para nota 4,0 (%)<input id="cut" type="number" min="1" max="99" value="${state.cut}"></label></div>`)}`)
  $('#cut').onchange=e=>{state.cut=Math.max(1,Math.min(99,Math.round(+e.target.value||60)));save();home()}
@@ -4647,9 +4744,9 @@ function update(){
  $('#total').textContent=invalid?'Revisa la disponibilidad':sum+' preguntas'
  $('[data-act="go"]').disabled=invalid||!sum||!$('#limit').validity.valid
 }
-function start(level,list,min){
+function start(level,list,min,stage=null){
  const start=Date.now()
- state.run={list,level,start,end:min?start+min*60000:null,answers:[],conf:[],i:0,cut:state.cut}
+ state.run={list,level,stage,start,end:min?start+min*60000:null,answers:[],conf:[],i:0,cut:state.cut}
  state.seen=[...new Set([...state.seen,...list.map(q=>q.id)])]
  save();question()
 }
@@ -4671,7 +4768,7 @@ function bind(container,fn){
 function question(){
  const r=state.run,{list:qs,i,answers}=r,q=qs[i]
  const done=answers.filter(x=>x!=null&&x!=='').length
- view(`<div class="read"><div class="spread">${cap(title(r.level))}<span class="clock"></span></div>
+ view(`<div class="read"><div class="spread">${cap(testName(r))}<span class="clock"></span></div>
  <div class="spread"><b>Pregunta ${i+1} de ${qs.length}</b><small>${done} registradas · ${qs.length-done} pendientes</small></div>
  <progress value="${done}" max="${qs.length}"></progress>
  <section>${cap(topics[q.m]+' / '+types[q.t])}<h2 class="copy">${esc(q.p)}</h2><div id="response">${answerUI(q,answers[i])}</div>
@@ -4704,6 +4801,7 @@ function showValue(q,x){
  return typeof x==='number'?fmt(x):x
 }
 function scopeOf(r){
+ if(r.stage!=null)return topics[r.rows[0].m]+' / '+stageName(r.stage)
  const labels=(key,names)=>names.filter((_,i)=>r.rows.some(row=>row[key]===i)).join(' · ')
  return labels('m',topics)+' / '+labels('t',types)
 }
@@ -4716,7 +4814,7 @@ function reviewItem(r,i){
  ${row.ok?'':`<p class="copy"><b>Tu respuesta</b><br>${esc(showValue(q,r.answers[i]))}</p>`}
  <p class="good copy"><b>Respuesta correcta</b><br>${esc(showValue(q,q.v))}</p>
  ${explanation(q,r.answers[i],row.ok)}
- ${btn('study:'+chapter(q),'Repasar la lección')}
+ ${q.intro?btn('lesson:'+q.m,'Ver lecciones'):btn('study:'+chapter(q),'Repasar la lección')}
  </section>`
 }
 function showResult(r){
@@ -4724,11 +4822,13 @@ function showResult(r){
  const errors=indices.filter(i=>!r.rows[i].ok)
  const correct=indices.filter(i=>r.rows[i].ok)
  const blank=r.rows.filter(x=>x.blank).length,skip=r.rows.filter(x=>x.skip).length
- view(`${btn('home','← Test')}<div class="read">${cap(title(r.level))}
- <h1>${r.level>0?r.pass?'Aprobado':'Sigue practicando':'Resultados'}</h1>
+ view(`${btn('home','← Test')}<div class="read">${cap(testName(r))}
+ <h1>${r.level>0||r.stage!=null?r.pass?'Aprobado':'Sigue practicando':'Resultados'}</h1>
  <h2>${scopeOf(r)}</h2>
  <section><div class="spread"><b class="big">${correct.length} / ${indices.length} · ${r.score.toFixed(1)}%</b><b>Nota ${grade(r.score,r.cut)} · ${duration(r.at-r.start)}</b></div>
  <p>${errors.length-blank-skip} incorrectas · ${skip} «No sé» · ${blank} sin responder</p></section>
+ ${r.stage==null?'':`<aside class="spread"><b>${!r.pass?'Necesitas 9 aciertos para avanzar.':r.stage%9!==8?'Siguiente · '+stageName(r.stage+1):examReady()?'¡Exámenes generales disponibles!':'¡Materia completada!'}</b>
+ ${!r.pass?btn('stage:'+r.stage,'Reintentar'):r.stage%9!==8?btn('stage:'+(r.stage+1),'Siguiente nivel →','primary'):btn('home','Ver rutas →','primary')}</aside>`}
  ${errors.length?'<h2>Preguntas para revisar</h2>'+list(errors,i=>reviewItem(r,i)):'<h2 class="good">¡Todas correctas!</h2>'}
  ${correct.length?box('Ver respuestas correctas · '+correct.length,list(correct,i=>reviewItem(r,i))):''}
  <div class="row">${btn('custom','Configurar otro test','primary')}${btn('home','Volver a Test')}</div></div>`)
@@ -4859,8 +4959,9 @@ function restore(e){
  validated.cut=data.cut;validated.practice=data.practice;validated.read=data.read.filter(id=>lessons.some(l=>l.id===id));validated.seen=data.seen.filter(id=>bank.some(q=>q.id===id))
  for(const r of data.results){
  if(!Number.isInteger(r.level)||r.level< -1||r.level>5||![r.start,r.at,r.cut].every(Number.isFinite)||r.cut<=0||r.cut>=100)throw Error()
+ if(r.stage!=null&&(!Number.isInteger(r.stage)||!paths[r.stage]||r.level!==-1))throw Error()
  const qs=r.list.map(q=>{
- const known=[...bank,...reserve].find(k=>k.id===q.id)
+ const known=[...bank,...reserve,...paths.flat()].find(k=>k.id===q.id)
  if(known)return known
  const match=/^X([012])-(\d+)$/.exec(q.id)
  if(!match)throw Error()
@@ -4924,7 +5025,11 @@ document.addEventListener('click',event=>{
  case 'formulaTest':custom();$('#formulaOnly').checked=true;update();break
  case 'general':case 'clear':all('.qty').forEach(x=>x.value=a==='general'?2:0);update();break
  case 'go':start(-1,select(filters,all('.qty').map(x=>+x.value),rows(),all('.filter')[4].selectedIndex?'random':'auto'),+$('#limit').value);break
- case 'start':if(n<=unlocked())start(n,select(n===5?reserve:bank,quota(n),rows(),'auto',n),minutes[n]);break
+ case 'stage':{
+ const m=Math.floor(n/9)
+ if(Number.isInteger(n)&&paths[n]&&n%9<=progressByTopic()[m])start(-1,stageQuestions(n),0,n)
+ break}
+ case 'start':if([4,5].includes(n)&&examReady())start(n,select(n===5?reserve:bank,quota(n),rows(),'auto',n),minutes[n]);break
  case 'review':{
  const qs=pending().slice(0,12).map(r=>shuffle(bank.filter(q=>family(q)===family(r))).sort((x,y)=>Number(state.seen.includes(x.id))-Number(state.seen.includes(y.id)))[0])
  start(-1,shuffle(qs),0);break}

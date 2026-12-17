@@ -1,3 +1,4 @@
+import {stagePass} from './paths.js'
 import {bank,reserve,shuffle,integrated} from './bank.js'
 import {check} from './ledger.js'
 export const cells=Array.from({length:9},(_,i)=>i)
@@ -48,7 +49,7 @@ export function finish(run,history,at=Date.now()){
  return row
  })
  const score=percent(rows),n=run.level
- const pass=n>0&&score>=(n===5?85:90)&&[0,1,2].every(j=>percent(rows.filter(r=>r.m===j))>=80&&(n<4||percent(rows.filter(r=>r.t===j))>=80))
+ const pass=run.stage!=null?stagePass(run,score):n>0&&score>=(n===5?85:90)&&[0,1,2].every(j=>percent(rows.filter(r=>r.m===j))>=80&&(n<4||percent(rows.filter(r=>r.t===j))>=80))
  return {...run,rows,score,pass,at}
 }
 export function mastery(rows){
