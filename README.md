@@ -29,3 +29,9 @@ Los índices de etapa y los identificadores de las preguntas en paths.js se util
 ## Lecciones breves
 
 Cada materia incluye 12 lecturas con definición, diferencias, ejemplo resuelto y práctica. Las fórmulas se explican dentro de la definición. El índice permite cambiar de tema y «Marcar leído» guarda el avance. Las 15 lecturas anteriores y sus marcas se mantienen como consulta ampliada. Los enlaces de repaso usan short-lessons.js.
+
+## Diccionario y decisiones
+
+El diccionario de lecciones, correcciones y asientos sugiere términos del contenido actual. Escribir una consulta permite buscar en todas las definiciones, incluso por sigla o sin tildes. En móvil y en asientos se abre a pedido.
+
+Cada lección presenta un criterio en Diferencias y un caso en Practica tú. Los casos de decisions.js también están disponibles en Aplicación. Cada opción incorrecta tiene una explicación propia. Conserva el orden de los casos al ampliar el banco para mantener los identificadores del historial.

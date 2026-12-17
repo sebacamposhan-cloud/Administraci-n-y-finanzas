@@ -72,7 +72,7 @@ entry(6,'Reparto de utilidades','Se declaran dividendos exigibles por $3.000.000
 
 export function explainLine([name,d,h]){
  const a=account(name)
- return classes[a.k]+' · '+(a.debit===!!d?'aumenta':'disminuye')+' al '+(d?'Debe':'Haber')
+ return classes[a.k]+' · '+a.desc+' · '+(a.debit===!!d?'aumenta':'disminuye')+' al '+(d?'Debe':'Haber')
 }
 export function postingError(item,input){
  if(input.length!==item.rows.length)return 'Revisa el número de filas.'
@@ -83,10 +83,10 @@ export function postingError(item,input){
  const prefix='Fila '+(i+1)+' · '
  if(!expected||used.has(key))return prefix+'Revisa la cuenta seleccionada y evita repetir cuentas.'
  used.add(key)
- if(kind!==classes[account(key).k])return prefix+'Revisa la clasificación de '+key+'.'
+ if(kind!==classes[account(key).k])return prefix+'Revisa la clasificación de '+key+'. '+account(key).desc+'.'
  const debit=number(d||'0'),credit=number(h||'0')
  if(!Number.isFinite(debit)||!Number.isFinite(credit)||debit<0||credit<0)return prefix+'Usa pesos enteros positivos.'
- if(!!debit!==!!expected[1]||!!credit!==!!expected[2])return prefix+'Revisa el lado del movimiento. Usa solo una columna para esta cuenta.'
+ if(!!debit!==!!expected[1]||!!credit!==!!expected[2])return prefix+'Revisa el lado del movimiento. '+key+' '+(account(key).debit===!!expected[1]?'aumenta':'disminuye')+' en esta operación. Las cuentas de este tipo aumentan al '+account(key).side+'. Usa una sola columna.'
  if(debit!==expected[1]||credit!==expected[2])return prefix+'El lado es correcto. Revisa el monto.'
  }
  return ''

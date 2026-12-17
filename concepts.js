@@ -1,7 +1,7 @@
 // Referencia, concepto, rasgo distintivo y caso de transferencia.
 export const concepts=[
 `604|Renta generada|Resultado afecto del período, aunque se reinvierta|Una empresa reinvierte el total. En el modelo devengado, ¿qué sigue siendo la referencia para gravarla?
-604|Retiro efectivo|Distribución a propietarios que sirve de base en el segundo modelo histórico del capítulo IX|En el modelo histórico alternativo del texto, ¿qué hecho activa el impuesto si antes todo se reinvertía?
+604|Retiro efectivo|Entrega de utilidades a los propietarios|Un socio recibe parte de las utilidades acumuladas de su empresa. ¿Cómo se denomina esa salida de fondos?
 605|PPM|Anticipo mensual imputable al impuesto anual|La constructora efectúa abonos a Tesorería durante el ejercicio. ¿Qué partida acumula?
 605|Saldo a favor|Exceso de anticipos imputables sobre el impuesto anual sin otras partidas|Los abonos al fisco superan al impuesto y no hay otras deudas. ¿Qué queda?
 605|Impuesto por pagar|Obligación corriente frente al fisco después de imputar anticipos insuficientes|Al cierre los anticipos cubren solo la mitad del tributo. ¿Qué se reconoce por el resto?
@@ -10,8 +10,8 @@ export const concepts=[
 605|Tasa de anticipo|Porcentaje didáctico aplicado a ventas para obtener un pago provisional|El caso usa 2% de ventas mensuales y 20% de renta anual. ¿Qué representa el 2%?
 605|Tasa de IDPC|Factor que convierte la base afecta positiva en impuesto antes de créditos|La guía aplica 25% a la base ajustada al cierre. ¿Cuál es el papel de ese factor?
 605|Impuesto determinado|Tributo calculado sobre la base antes de imputar anticipos|Se obtuvo el tributo anual y todavía falta descontar PPM. ¿Qué monto se conoce?
-607|Agregado|Ajuste que revierte un gasto contable que la consigna ordena reincorporar|Una multa ya redujo la utilidad y el caso ordena revertir su efecto fiscal. ¿Qué ajuste corresponde?
-607|Deducción|Ajuste que retira de la base un ingreso contable expresamente excluido|El resultado incluye una partida positiva que la pauta excluye de tributación. ¿Qué ajuste procede?
+607|Agregado|Aumento de la base para revertir una rebaja contable no permitida|Una multa fiscal redujo la utilidad y la ley impide descontarla para el IDPC. ¿Qué ajuste corresponde?
+607|Deducción|Ajuste que retira de la base un ingreso contable expresamente excluido|La utilidad incluye un ingreso que la ley excluye de la base del IDPC. ¿Qué ajuste procede?
 607|Resultado contable antes de impuesto|Punto de partida financiero previo a la conciliación fiscal|El contador terminó el EERR hasta antes del IDPC. ¿Qué cifra lleva al inicio de la conciliación?
 607|RLI|Resultado tributario después de los ajustes del régimen general|Ya se hicieron las adiciones y rebajas procedentes. ¿Cómo se denomina la cifra fiscal obtenida?
 607|Diferencia tributaria|Discrepancia de tratamiento entre registros financieros y fiscales|La depreciación admitida supera a la contable. ¿Qué explica que ambas bases difieran?

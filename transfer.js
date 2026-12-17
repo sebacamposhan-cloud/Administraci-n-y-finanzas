@@ -11,7 +11,7 @@ export const transfer=[
 'La empresa multiplica los ingresos del mes por un coeficiente para adelantar parte de la obligación. ¿Qué factor utilizó?',
 'Se cambia el factor que multiplica la renta afecta, sin cambiar pagos mensuales. Identifica el factor modificado.',
 'Antes de comparar con lo ya pagado, el contador multiplica la renta positiva por la tasa anual. ¿Qué obtiene?',
-'Un desembolso privado redujo la utilidad y la consigna fiscal exige neutralizarlo. Identifica la corrección.',
+'La empresa descontó una compra privada del socio que no cumple los requisitos tributarios. ¿Qué ajuste requiere la base?',
 'Una ganancia reconocida financieramente se excluye por norma expresa del caso. ¿Cómo se concilia?',
 'La empresa obtuvo una pérdida financiera antes de considerar las diferencias legales. ¿Qué representa para la conciliación?',
 'Tras depurar gastos y rentas excluidas, la empresa obtiene una cifra distinta de la utilidad del EERR. Identifica la nueva magnitud.',

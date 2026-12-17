@@ -8,7 +8,7 @@ import {lessons} from './material.js'
 test('Cobertura del banco, reserva y generadores por materia',()=>{
  assert.equal(course.length,lessons.length)
  const all=[...bank,...reserve]
- assert.equal(all.length,715)
+ assert.equal(all.length,755)
  for(const q of [...entries,...classification,...situations])all.push({...q,m:1})
  for(const m of [0,1,2]){
   all.push(integrated(m,20))
@@ -67,5 +67,5 @@ test('La lección de RLI explica el motivo del ajuste antes de calcularlo',()=>{
  assert.match(unit.definition,/¿Por qué se usa la RLI\? Porque/)
  assert.ok(unit.example.includes('Utilidad contable = $100.000 − $60.000 − $10.000 = $30.000'))
  assert.ok(unit.example.includes('RLI = $30.000 + $10.000 = $40.000'))
- assert.equal(unit.questions[0],'B220')
+ assert.ok(unit.questions.includes('B220'))
 })

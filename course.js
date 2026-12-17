@@ -85,7 +85,7 @@ En casos con ajuste fiscal, agrega a la utilidad antes de impuesto el gasto que 
 const indexed=course.map(([,names])=>names.split('|'))
 // Las etiquetas antiguas agrupan operaciones distintas. Se usa su identificador estable.
 export function chapter(q){
- if(q.formula!=null)return q.section
+ if(q.formula!=null||q.unit!=null)return q.section
  const n=Number(q.source?.match(/Banco previo · \w+-(\d+)/)?.[1])
  if(n){
   if(q.m===0){

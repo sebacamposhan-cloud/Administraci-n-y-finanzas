@@ -100,6 +100,7 @@ function formulaFeedback(q,x){
 }
 
 export function explainResponse(q,x){
+ if(q.criterion)return {mistake:q.errors[x],method:q.e,rule:q.criterion}
  if(q.intro)return {method:q.e}
  if(q.formula!=null)return formulaFeedback(q,x)
  let mistake=answerGap(q,x)

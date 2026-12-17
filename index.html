@@ -161,6 +161,34 @@ nav button{padding:9px}
 .short-unit h2:first-child{margin-top:0}
 .short-unit p{margin:6px 0 14px}
 .short-unit strong{color:#e3ffbd}
+.criterion{border-left:3px solid var(--green);padding:6px 14px}
+.study-layout{display:grid;grid-template-columns:minmax(0,1fr) 246px;gap:22px;align-items:start}
+.study-layout>.read,.study-layout>#construction{grid-area:1/1;margin:0 auto;min-width:0;width:100%}
+.glossary{grid-area:1/2;position:sticky;top:12px;margin:0;background:var(--panel);padding:14px;z-index:3;min-width:0}
+.glossary>summary{color:var(--green);font-size:16px}
+.glossary[open]>summary,.glossary details[open]>summary{margin-bottom:8px}
+.glossary input{font-size:16px;width:100%;min-width:0;padding:8px}
+.glossary small{display:block;margin:9px 0;font-size:12px}
+.term-list{max-height:min(315px,44vh);overflow:auto;overscroll-behavior:contain}
+.term-list details{padding:8px 2px;border:0;border-top:1px solid var(--line);margin:0;border-radius:0;background:none}
+.term-list summary,.term-list p{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.term-list p{margin:0;color:#d8e1dd}
+@media(max-width:980px){
+.study-layout{display:block}
+.glossary{top:5px;max-width:340px;margin:0 0 10px auto;padding:9px 12px}
+.glossary:not([open]){width:max-content}
+.study-layout :is(h2,section,input,select,button){scroll-margin-top:60px}
+}
+@media(min-width:981px){
+.study-layout:has(>.glossary:not([open])){grid-template-columns:minmax(0,1fr) max-content}
+.study-layout:has(>#construction):has(>.glossary:not([open])){grid-template-columns:minmax(0,1fr);gap:4px}
+.study-layout:has(>#construction)>.glossary:not([open]){grid-area:1/1;justify-self:end}
+.study-layout>.glossary:not([open])+#construction{grid-area:2/1}
+}
+@media(min-width:981px) and (max-width:1200px){
+.study-layout:has(>#construction){display:block}
+.study-layout:has(>#construction)>.glossary{width:246px;margin-left:auto}
+}
 </style>
 <header><div><button class="brand" aria-label="Inicio" data-act="portal"><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c2f782" d="M1 29V17L9 12V29ZM12 29V10L20 5V29ZM23 29V3L31 8V29Z"/></svg> Obra <small> / &nbsp; Administración y Finanzas</small></strong></button></div></header>
 <div id="backCards" hidden>
@@ -279,10 +307,163 @@ for(const n of ['excavadora','grúa','camioneta','motoniveladora','retroexcavado
 const classification=scenarios
 
 ;
+
+
+// Los alias sirven para reconocer siglas, plurales y términos equivalentes.
+const definitions=`Multa no deducible|multas no deducibles|Sanción que la empresa debe pagar y que la ley no permite restar para calcular la renta imponible. Si ya redujo la utilidad contable, se suma de vuelta solo al calcular la base.
+Multa|multas|Sanción en dinero por incumplir una obligación. Para saber si afecta la base tributaria, hay que revisar el tipo de multa y la norma aplicable.
+Deducible|deducibles,deducir,deducirse|Que la ley permite restar al calcular la base de un impuesto, si se cumplen sus requisitos.
+Agregado|agregados,agregar,reincorporar|Ajuste que aumenta la renta tributaria. Si restaste $100 de un gasto no permitido, sumar $100 anula esa rebaja.
+Deducción|deducciones,deducir|Rebaja autorizada al calcular la base. Por ejemplo, se retira un ingreso ya contabilizado que la ley excluye. No se descuenta dos veces el mismo gasto.
+Renta líquida imponible|RLI|Resultado tras ajustar la utilidad contable según la ley. En el régimen general, sobre la RLI positiva se calcula el IDPC.
+Base imponible|base tributaria,base afecta|Monto al que se aplica la tasa de un impuesto. Si la tasa es 25 % y la base es $100, el impuesto es $25.
+Utilidad contable|resultado contable,utilidad antes de impuestos|Resultado que muestran los registros de la empresa antes de los ajustes tributarios. Puede ser distinto de la renta sobre la que se paga impuesto.
+Impuesto de Primera Categoría|IDPC,primera categoría|Impuesto chileno que grava principalmente rentas empresariales y del capital, según las reglas aplicables.
+Segunda categoría|impuesto único de segunda categoría|Clasificación chilena de rentas del trabajo personal. Incluye sueldos y honorarios, con reglas tributarias diferentes.
+Impuesto|impuestos,tributo,tributos|Pago obligatorio que establece la ley para financiar al Estado.
+Renta|rentas|Ganancia, beneficio o aumento de riqueza. Un préstamo por sí mismo no genera renta porque debe devolverse.
+Gravar|grava,gravado,gravada,afecto,afecta|Someter un monto a un impuesto. La ley determina qué se grava y las exenciones aplicables.
+Honorarios|boleta de honorarios|Remuneración por un servicio independiente, como el diseño de un plano por una arquitecta.
+Conciliación tributaria|conciliación,conciliar,conciliando|Comparación entre contabilidad y reglas fiscales para ajustar la utilidad hasta obtener la base tributaria.
+Gasto aceptado|gastos aceptados|Gasto que cumple los requisitos legales para rebajarse en el ejercicio. Si ya se restó correctamente, no se vuelve a descontar.
+Gasto rechazado|gastos rechazados,gasto no aceptado,gasto no deducible|Desembolso cuya rebaja tributaria no se admite total o parcialmente. Su tratamiento depende del motivo y de quién se beneficia.
+Respaldo|respaldado,acreditar,acreditado|Pruebas del monto, el motivo y el destino de una operación. Pueden incluir factura, contrato y registro de entrega.
+Régimen general|régimen tributario,régimen,regímenes|Conjunto de reglas tributarias de la empresa. En el régimen general la base se determina ajustando el resultado contable.
+Pro Pyme General|pro pyme|Régimen para empresas que cumplen los requisitos legales, con reglas simplificadas de determinación de renta e IDPC empresarial.
+Pro Pyme Transparente||Régimen en que la empresa queda liberada del IDPC y los propietarios tributan por la renta que se les asigna.
+Año comercial||Período en que se genera la renta. La renta de 2025 suele declararse en 2026.
+Año tributario||Año en que corresponde declarar las rentas del año comercial anterior.
+Tasa|tasas,porcentaje|Proporción que se aplica a una cantidad. Para usar 27 % en una multiplicación, divide 27 por 100 y usa 0,27.
+Crédito tributario|créditos tributarios,antes de créditos|Monto que la ley permite descontar del impuesto una vez calculado, sujeto a condiciones y límites.
+Pago provisional mensual|PPM,pagos provisionales mensuales,anticipos mensuales|Dinero adelantado al fisco durante el año. Al liquidar el impuesto anual se descuenta lo adelantado.
+Fisco|fiscal,fiscales|El Estado en su función de recaudar y administrar recursos públicos. Fiscal también significa relativo a impuestos.
+Imputar|imputar,imputan,imputables,imputación|Aplicar un importe a una obligación. Imputar $30 de anticipos a un impuesto de $80 deja $50 pendientes.
+Saldo a favor|excedente|En estos ejercicios, lo que se anticipó de más una vez cubierto el impuesto.
+Saldo por pagar|saldo pendiente,saldo a pagar|Importe que falta pagar después de descontar lo ya cubierto.
+Devengo|devengar,devengado,devenga|Reconocer un hecho cuando nace el derecho o la obligación, aunque el cobro o pago ocurra después.
+Impuesto corriente|impuesto del período|Impuesto que corresponde a la renta tributaria del ejercicio. Puede diferir del dinero pendiente de pago.
+Liquidación|liquidar|Cálculo que compara la obligación con pagos y créditos para saber cuánto queda pendiente o a favor.
+Máx|máximo|Elige el mayor valor. Máx(0, −5) vale 0 y Máx(0, 8) vale 8.
+Ejercicio contable|ejercicio anterior,ejercicio que,ejercicio comercial|Período por el que se preparan las cuentas de la empresa, habitualmente un año.
+Cuenta contable|cuenta,cuentas|Registro que agrupa movimientos de un elemento concreto, como Banco o Proveedores.
+Asiento contable|asiento,asientos|Registro de una operación indicando las cuentas que cambian y los importes al Debe y al Haber.
+Partida doble||Cada operación registra el mismo importe total al Debe y al Haber, incluso si intervienen varias cuentas.
+Activo|activos|Recurso controlado por la empresa que puede generar beneficios, como dinero, equipos o derechos de cobro.
+Pasivo|pasivos|Obligación de entregar recursos o cumplir una prestación por algo que ya ocurrió.
+Patrimonio|patrimonial|Participación de los dueños después de restar todas las deudas a los activos.
+Capital|capital aportado,capital social|En patrimonio, son aportes de los dueños. En un préstamo, capital es el monto prestado sin intereses. En inversiones, son los recursos que generan rendimientos.
+Aporte|aportes,aportado|Recurso que entrega un propietario a la empresa como capital. No es una venta.
+Ingreso|ingresos|Valor ganado al vender, prestar servicios u obtener rendimientos. Puede reconocerse antes de cobrar.
+Costo|costos|Valor de los recursos usados para adquirir o producir un bien o servicio. Puede permanecer como activo hasta su venta.
+Costo de ventas|costo vendido,costo de lo vendido|Costo de los bienes o servicios ya vendidos. Si vendes por $100 algo que costó $60, el costo de ventas es $60.
+Gasto|gastos|Consumo de recursos del período que reduce el resultado, como el arriendo administrativo o los intereses devengados.
+Gasto financiero|gastos financieros,intereses financieros|Costo de financiarse, como el interés de una deuda. Devolver el principal del préstamo solo reduce la deuda.
+Utilidad|utilidades,ganancia,ganancias|Resultado positivo que queda al restar los costos y gastos correspondientes de los ingresos.
+Pérdida|pérdidas|Resultado negativo cuando los costos y gastos superan los ingresos del período.
+Dividendo|dividendos|Parte de las ganancias que se acuerda distribuir a los dueños. Reduce patrimonio.
+Préstamo|préstamos|Dinero u otro recurso que se recibe con obligación de devolverlo. El principal es el importe prestado.
+Interés|intereses|Precio por usar dinero durante un tiempo. Quien pide prestado paga intereses y quien presta puede ganarlos.
+Anticipo|anticipos,adelanto,adelantos|Pago previo al cumplimiento. Quien paga obtiene un derecho y quien cobra asume una obligación.
+Inventario|inventarios,existencias,stock,bodega|Bienes que se mantienen para vender o para consumir en producción. Incluye viviendas en construcción destinadas a venta.
+Activo fijo|propiedades planta y equipo|Bien que la empresa utiliza durante varios períodos en lugar de adquirirlo para revenderlo.
+Valor residual|residual|Importe que se espera recuperar por el bien al terminar su vida útil, descontando costos de disposición.
+Vida útil|años de uso|Tiempo o capacidad de uso que se espera obtener del activo.
+Depreciación|deprecia,depreciar,depreciable|Distribución del importe que se espera consumir de un bien durante su vida útil.
+Depreciación acumulada||Suma de todas las cuotas reconocidas hasta la fecha. Reduce el valor del activo en el balance.
+Valor libro|valor en libros|Monto registrado del activo después de descontar la depreciación acumulada y otras rebajas aplicables.
+Deterioro||Pérdida de valor que se reconoce cuando el importe registrado supera lo que se espera recuperar del activo.
+Debe|débitos,débito,cargar,cargos,carga|Columna izquierda de la cuenta. Allí aumentan activos, costos y gastos, y disminuyen pasivos, patrimonio e ingresos.
+Haber|abonos,abonar,crédito contable,abono|Columna derecha de la cuenta. Allí aumentan pasivos, patrimonio e ingresos, y disminuyen activos, costos y gastos.
+Saldo deudor|deudor|Diferencia positiva cuando la suma del Debe supera la del Haber.
+Saldo acreedor|acreedor|Diferencia positiva cuando la suma del Haber supera la del Debe.
+Balance general|balance,estado de situación financiera|Informe de activos, pasivos y patrimonio a una fecha concreta.
+Estado de resultados|EERR|Informe que explica la ganancia o pérdida de un período a partir de ingresos, costos y gastos.
+Ciclo normal|ciclo operativo|Tiempo que transcurre desde que la empresa adquiere recursos para producir hasta que cobra las ventas.
+Activo corriente|activos corrientes|Recursos que se realizan o consumen en el ciclo normal o el corto plazo, incluido el efectivo disponible.
+Activo no corriente|activos no corrientes|Recursos de uso o recuperación prolongada, como una oficina propia de uso permanente.
+Pasivo corriente|pasivos corrientes,corto plazo,CP|Obligaciones del ciclo normal o exigibles a corto plazo, como una factura que vence en 30 días.
+Pasivo no corriente|largo plazo,LP|Deuda que la empresa tiene derecho a diferir más de doce meses y no corresponde liquidar en el ciclo normal.
+Ventas netas||Ventas después de devoluciones y descuentos comerciales.
+Utilidad bruta|margen bruto|Ventas netas menos costo de ventas. Aún faltan los gastos de administración y venta.
+Resultado operacional|utilidad operacional|Margen bruto menos gastos de operación en el esquema básico. Mide el desempeño de la actividad principal.
+Utilidad neta|resultado neto|Resultado final después de todos los costos, gastos e impuestos del período.
+Utilidades retenidas|ganancias acumuladas|Resultados que permanecen en el patrimonio después de las distribuciones a propietarios.
+Cierre|cerrar|Proceso que determina el resultado del período y lo incorpora al patrimonio para iniciar el siguiente ejercicio.
+Balance de ocho columnas|ocho columnas|Hoja que organiza sumas, saldos y la distribución de cada cuenta entre balance y resultados.
+Amortización|amortizar|En una deuda, amortizar es devolver el principal. Para un activo intangible de vida limitada, es distribuir su costo durante los períodos en que se consume.
+Principal|monto prestado|Importe del préstamo sin intereses. Devolverlo cancela deuda sin crear un gasto nuevo.
+A crédito|compra a crédito,venta a crédito|La entrega se realiza ahora y el pago queda para después. El vendedor tiene un derecho de cobro y el comprador una obligación.
+Al contado|compra al contado,venta al contado|El pago se realiza al efectuar la operación, en efectivo o por otro medio inmediato como una transferencia.
+Ingreso excluido|ingreso que la ley excluye,ingreso excluido|Ingreso que aparece en las cuentas pero que una norma deja fuera de la base que estás calculando.
+Desembolso|desembolsos|Salida de dinero. Puede servir para pagar un gasto, adquirir un activo o cancelar una deuda anterior.
+Base de caja||Criterio que reconoce los flujos en la fecha del cobro o pago.
+Correctora de activo|cuenta correctora|Cuenta que rebaja el importe de un activo. La depreciación acumulada es un ejemplo.`
+
+const plainTerm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+const glossaryMap=new Map()
+function defineTerm(label,aliases,description){
+ const key=plainTerm(label)
+ if(!glossaryMap.has(key))glossaryMap.set(key,{label,description,keys:[...new Set([label,...aliases.split(',')].filter(Boolean).map(plainTerm))]})
+}
+for(const row of definitions.split('\n'))defineTerm(...row.split('|'))
+for(const a of accounts)defineTerm(a.name,'',classes[a.k]+' · '+a.desc+'. Aumenta al '+a.side+'.')
+const glossary=[...glossaryMap.values()]
+
+function pageTerms(text){
+ // El verbo «debe» en una frase no designa la columna del asiento.
+ const body=' '+plainTerm(text.replace(/\bdebe\b/g,''))+' '
+ return glossary.filter(term=>term.keys.some(k=>body.includes(' '+k+' ')))
+}
+function findTerms(local,input){
+ const key=plainTerm(input)
+ if(!key)return local
+ const rank=t=>Math.min(...t.keys.map(k=>k===key?0:k.startsWith(key)?1:k.includes(key)?2:3))
+ return glossary.filter(t=>rank(t)<3).sort((a,b)=>rank(a)-rank(b)||Number(local.includes(b))-Number(local.includes(a)))
+}
+
+function mountGlossary(article,context){
+ const layout=document.createElement('div')
+ layout.className='study-layout'
+ article.before(layout)
+ const panel=document.createElement('details')
+ panel.className='glossary'
+ panel.open=article.id!=='construction'&&matchMedia('(min-width: 981px)').matches
+ panel.innerHTML=`<summary>Diccionario</summary>
+ <input type="search" aria-label="Buscar término" placeholder="Buscar término…" autocomplete="off">
+ <small role="status"></small><div class="term-list"></div>`
+ layout.append(panel,article)
+ const search=panel.querySelector('input'),status=panel.querySelector('small'),list=panel.querySelector('.term-list')
+ function display(){
+ const local=pageTerms(context())
+ const terms=findTerms(local,search.value)
+ const query=plainTerm(search.value)
+ status.textContent=!query?'En esta página · '+terms.length:terms.length?'Resultados del diccionario · '+terms.length:'Sin coincidencias. Prueba otra palabra.'
+ list.replaceChildren()
+ for(const [i,term] of terms.entries()){
+ const item=document.createElement('details')
+ const title=document.createElement('summary'),description=document.createElement('p')
+ title.textContent=term.label
+ description.textContent=term.description
+ item.append(title,description)
+ item.open=!!query&&i===0
+ item.addEventListener('toggle',()=>{
+ if(item.open)for(const other of list.querySelectorAll('details[open]'))if(other!==item)other.open=false
+ })
+ list.append(item)
+ }
+ list.scrollTop=0
+ }
+ search.oninput=display
+ panel.addEventListener('toggle',()=>{if(panel.open)display()})
+ display()
+ return display
+}
+
+;
 // Referencia, concepto, rasgo distintivo y caso de transferencia.
 const concepts=[
 `604|Renta generada|Resultado afecto del período, aunque se reinvierta|Una empresa reinvierte el total. En el modelo devengado, ¿qué sigue siendo la referencia para gravarla?
-604|Retiro efectivo|Distribución a propietarios que sirve de base en el segundo modelo histórico del capítulo IX|En el modelo histórico alternativo del texto, ¿qué hecho activa el impuesto si antes todo se reinvertía?
+604|Retiro efectivo|Entrega de utilidades a los propietarios|Un socio recibe parte de las utilidades acumuladas de su empresa. ¿Cómo se denomina esa salida de fondos?
 605|PPM|Anticipo mensual imputable al impuesto anual|La constructora efectúa abonos a Tesorería durante el ejercicio. ¿Qué partida acumula?
 605|Saldo a favor|Exceso de anticipos imputables sobre el impuesto anual sin otras partidas|Los abonos al fisco superan al impuesto y no hay otras deudas. ¿Qué queda?
 605|Impuesto por pagar|Obligación corriente frente al fisco después de imputar anticipos insuficientes|Al cierre los anticipos cubren solo la mitad del tributo. ¿Qué se reconoce por el resto?
@@ -291,8 +472,8 @@ const concepts=[
 605|Tasa de anticipo|Porcentaje didáctico aplicado a ventas para obtener un pago provisional|El caso usa 2% de ventas mensuales y 20% de renta anual. ¿Qué representa el 2%?
 605|Tasa de IDPC|Factor que convierte la base afecta positiva en impuesto antes de créditos|La guía aplica 25% a la base ajustada al cierre. ¿Cuál es el papel de ese factor?
 605|Impuesto determinado|Tributo calculado sobre la base antes de imputar anticipos|Se obtuvo el tributo anual y todavía falta descontar PPM. ¿Qué monto se conoce?
-607|Agregado|Ajuste que revierte un gasto contable que la consigna ordena reincorporar|Una multa ya redujo la utilidad y el caso ordena revertir su efecto fiscal. ¿Qué ajuste corresponde?
-607|Deducción|Ajuste que retira de la base un ingreso contable expresamente excluido|El resultado incluye una partida positiva que la pauta excluye de tributación. ¿Qué ajuste procede?
+607|Agregado|Aumento de la base para revertir una rebaja contable no permitida|Una multa fiscal redujo la utilidad y la ley impide descontarla para el IDPC. ¿Qué ajuste corresponde?
+607|Deducción|Ajuste que retira de la base un ingreso contable expresamente excluido|La utilidad incluye un ingreso que la ley excluye de la base del IDPC. ¿Qué ajuste procede?
 607|Resultado contable antes de impuesto|Punto de partida financiero previo a la conciliación fiscal|El contador terminó el EERR hasta antes del IDPC. ¿Qué cifra lleva al inicio de la conciliación?
 607|RLI|Resultado tributario después de los ajustes del régimen general|Ya se hicieron las adiciones y rebajas procedentes. ¿Cómo se denomina la cifra fiscal obtenida?
 607|Diferencia tributaria|Discrepancia de tratamiento entre registros financieros y fiscales|La depreciación admitida supera a la contable. ¿Qué explica que ambas bases difieran?
@@ -351,7 +532,7 @@ const transfer=[
 'La empresa multiplica los ingresos del mes por un coeficiente para adelantar parte de la obligación. ¿Qué factor utilizó?',
 'Se cambia el factor que multiplica la renta afecta, sin cambiar pagos mensuales. Identifica el factor modificado.',
 'Antes de comparar con lo ya pagado, el contador multiplica la renta positiva por la tasa anual. ¿Qué obtiene?',
-'Un desembolso privado redujo la utilidad y la consigna fiscal exige neutralizarlo. Identifica la corrección.',
+'La empresa descontó una compra privada del socio que no cumple los requisitos tributarios. ¿Qué ajuste requiere la base?',
 'Una ganancia reconocida financieramente se excluye por norma expresa del caso. ¿Cómo se concilia?',
 'La empresa obtuvo una pérdida financiera antes de considerar las diferencias legales. ¿Qué representa para la conciliación?',
 'Tras depurar gastos y rentas excluidas, la empresa obtiene una cifra distinta de la utilidad del EERR. Identifica la nueva magnitud.',
@@ -668,7 +849,7 @@ const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "Un gasto contable no aceptado redujo el resultado y el enunciado exige agregarlo. ¿Qué haces?",
+  "prompt": "El gasto familiar de un socio redujo la utilidad de la empresa. La ley no permite esa rebaja. ¿Cómo corriges la base del IDPC?",
   "options": [
    "Sumarlo al impuesto directamente",
    "Restarlo de nuevo",
@@ -689,7 +870,7 @@ const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "Una deducción tributaria autorizada todavía no se ha reflejado en el resultado contable. ¿Qué haces?",
+  "prompt": "La empresa incluyó en su utilidad una renta que por ley debe excluir de la base del IDPC. ¿Cómo tratas esa renta?",
   "options": [
    "Sumarla a ventas",
    "Sumarla a la base",
@@ -697,7 +878,7 @@ const legacy = [
    "Restarla al calcular la base"
   ],
   "correctIndex": 3,
-  "explanation": "La deducción disminuye la base cuando procede.",
+  "explanation": "Ese ingreso elevó la utilidad contable. Restarlo evita que la tasa se aplique a un monto excluido por ley.",
   "sourceIds": [
    "T2",
    "T4",
@@ -773,7 +954,7 @@ const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "Si un gasto aceptado ya está descontado del resultado contable, ¿qué haces en un caso sin diferencias tributarias?",
+  "prompt": "El sueldo del administrador cumple los requisitos para deducirse y ya redujo la utilidad por el mismo monto. ¿Qué haces al calcular la RLI?",
   "options": [
    "Lo descuentas dos veces",
    "Lo tratas como capital",
@@ -3672,6 +3853,122 @@ function theoryQuestion(m,i,reserved=false){
 }
 
 ;
+// Materia y lectura (desde cero), criterio, situación, respuesta, explicación
+// y dos alternativas con la razón específica de su error.
+const decisionRows=`0 0|Identifica quién recibe el dinero, qué hizo para ganarlo y si debe devolverlo.|Una ingeniera recibe un sueldo y además su banco le presta dinero. ¿Qué parte es renta del trabajo?|Solo el sueldo|El sueldo remunera trabajo personal. El préstamo crea una deuda por el mismo monto recibido.|Ambos depósitos|Que entre dinero al banco no significa que se haya ganado.|Solo el préstamo|El banco puede exigir la devolución de ese dinero.
+0 1|Sigue el destino del recurso. ¿Se usó en lo vendido, se conserva para más adelante o se consumió al administrar la empresa?|De 100 sacos comprados se usaron 70 en viviendas vendidas. Los otros 30 siguen en bodega. ¿Cuántos forman parte del costo de ventas?|70 sacos|Solo los 70 incorporados en las viviendas vendidas pasan al costo de ventas.|100 sacos|La compra incluye 30 sacos que la empresa conserva.|30 sacos|Esos son los que quedan como inventario.
+0 2|Antes de usar la utilidad contable, compara qué se registró con lo que permite la ley para ese período.|Una empresa ganó $80.000 antes de impuestos. Todos los ingresos y gastos reciben el mismo tratamiento contable y tributario. ¿Cuál es la RLI?|$80.000|Sin diferencias, la utilidad contable ya coincide con la base tributaria.|$0|Que el ajuste sea cero no significa que la utilidad sea cero.|Depende de la tasa|La tasa se usa después de determinar la base.
+0 3|Pregunta qué efecto tuvo la partida en la utilidad y qué efecto permite la ley. Corrige solo la diferencia.|El dueño compra una Coca-Cola para su casa con su dinero. La empresa no participa ni la registra. ¿Qué ajuste corresponde a la empresa?|Ninguno|La compra personal nunca redujo la utilidad de la empresa. No hay nada que revertir.|Agregar el precio|Agregar un gasto que nunca se restó inflaría la base.|Deducir el precio|Una compra privada no da derecho a rebajar la renta de la empresa.
+0 3|Comprueba si el consumo personal llegó a reducir el resultado de la empresa.|La empresa descontó como gasto $2.000 de bebidas para la casa del socio. Supón que la ley no permite esa rebaja y que sigue en el resultado que estás conciliando. ¿Cómo ajustas la base?|Agregar $2.000|La utilidad bajó $2.000 por un gasto privado. Sumarlo elimina esa rebaja solo para el cálculo tributario.|Deducir $2.000|La compra ya disminuyó el resultado. Restarla otra vez duplicaría la rebaja.|No ajustar|La rebaja no permitida seguiría reduciendo la base.
+0 3|Si el gasto ya fue reconocido y tributariamente corresponde el mismo monto, déjalo una sola vez.|La empresa entregó bebidas a la cuadrilla en terreno. El gasto de $12.000 está registrado, respaldado y cumple todos los requisitos para rebajarse este año. ¿Qué ajuste corresponde?|Ninguno|Los $12.000 ya redujeron el resultado por el importe aceptado. La bebida por sí sola no decide el tratamiento.|Agregar $12.000|Eso anularía una rebaja que el ejercicio declara aceptada.|Deducir $12.000|El gasto ya está descontado. Lo estarías contando dos veces.
+0 3|Si el resultado incluye un ingreso que la ley excluye de esta base, retira únicamente la parte excluida.|La utilidad incluye $40.000 de un ingreso. Una norma aplicable excluye $15.000 de ese importe de la base del IDPC. ¿Qué haces?|Deducir $15.000|Los $40.000 ya aumentaron el resultado. Se restan $15.000 y quedan $25.000 de ingreso en la base.|Deducir $40.000|La exclusión es parcial. Los otros $25.000 sí deben quedar.|Agregar $15.000|Sumarlos aumentaría una cifra que ya estaba incluida.
+0 3|Revisa el año de la rebaja y si el gasto ya se descontó en la base de algún período.|Un gasto de $90.000 se registró contablemente el año pasado y se agregó entonces porque aún no se permitía deducirlo. La ley permite la rebaja este año y el gasto no aparece en la utilidad actual. ¿Qué procede?|Deducir $90.000 este año|El agregado anterior impidió la rebaja fiscal. La deducción permite reconocerla una sola vez, en el año autorizado.|Agregar $90.000 este año|Este año no se restó ese gasto en contabilidad. No existe una rebaja que revertir.|No hacer nada|La empresa perdería la rebaja que recién ahora le corresponde.
+0 4|Busca el propósito empresarial, el respaldo, el período y los límites legales. Una factura por sí sola no demuestra el uso.|Una factura a nombre de la empresa dice «bebidas». ¿Qué necesitas saber antes de decidir si el gasto se acepta?|Para qué se compraron, quién las usó y cómo se acredita|El mismo producto puede tener uso privado o empresarial. Después hay que revisar los demás requisitos legales y el registro contable.|Solo si se pagó con tarjeta de la empresa|La forma de pago no acredita la finalidad del consumo.|Solo si existe una factura|El documento identifica una compra, pero por sí solo no acredita su relación con el negocio.
+0 5|Compara las dos cuotas del mismo bien y período. Revierte la contable antes de aplicar la fiscal.|Una máquina redujo la utilidad en $600.000 por depreciación. Este año se admiten $900.000 para impuestos. ¿Cuál es el ajuste neto?|Deducir $300.000|Sumar $600.000 y restar $900.000 reduce la base en $300.000 adicionales.|Deducir $900.000 adicionales|Ya descontaste $600.000. Terminarías restando $1.500.000.|Agregar $300.000|La cuota fiscal permite una rebaja mayor, por lo que la base debe bajar.
+0 6|Comprueba el régimen inscrito y el año de la renta antes de elegir la tasa.|Dos constructoras pequeñas obtienen la misma utilidad. ¿Basta el tamaño para asignarles la misma tasa de IDPC?|No, hay que revisar régimen y año|Pueden estar sujetas a reglas diferentes aunque tengan ventas parecidas.|Sí, porque ambas construyen|La actividad no fija por sí sola el régimen tributario.|Sí, si tienen igual utilidad|La utilidad es un monto, no la regla que determina la tasa.
+0 7|Identifica si la rebaja cambia la renta antes de multiplicar o el impuesto ya calculado.|Sobre una RLI de $100.000 se aplica un 25 % supuesto. Hay un crédito de $5.000 que puede utilizarse completo. ¿Qué impuesto queda tras el crédito?|$20.000|Primero calcula $100.000 × 0,25 = $25.000. Después resta $5.000.|$23.750|Restaste el crédito de la base antes de aplicar la tasa.|$25.000|Ese es el impuesto antes de usar el crédito.
+0 8|Distingue el mes que genera el anticipo del año cuyo impuesto se está adelantando.|La empresa transfiere un PPM al fisco. ¿Qué disminuye al imputar ese anticipo en la declaración anual?|El saldo de impuesto pendiente|El PPM es dinero que el fisco ya recibió a cuenta del impuesto.|La renta líquida imponible|El pago no cambia la ganancia sobre la que se determina el impuesto.|La tasa de IDPC|Pagar anticipadamente no cambia el porcentaje legal.
+0 9|Compara lo pagado con lo que correspondía pagar antes de elegir el orden de la resta.|El impuesto es $70.000 y los únicos anticipos suman $85.000. ¿Quién tiene saldo a favor?|La empresa, por $15.000|Se adelantaron $85.000 para una obligación de $70.000. El exceso es $15.000.|El fisco, por $15.000|Ya se cubrió el impuesto completo.|La empresa, por $85.000|Parte del anticipo se utiliza para cubrir el impuesto.
+0 10|Separa el momento en que nace la obligación del momento en que se cancela.|El IDPC de diciembre ya está registrado. En abril se paga por banco. ¿Qué disminuye en abril?|Banco y la deuda de impuesto|El pago cancela una obligación registrada en diciembre.|Banco y un nuevo gasto de impuesto|Registrar otro gasto duplicaría el impuesto del ejercicio anterior.|La utilidad de diciembre y la de abril|El mismo impuesto afecta el resultado una sola vez.
+0 11|Ordena los datos en tres grupos. Ajustes a la utilidad, cálculo del impuesto y pagos ya hechos.|La utilidad es 100 y ya incluye un gasto de 20 que debe reincorporarse. La tasa supuesta es 25 % y se anticiparon 10. ¿Cuánto falta pagar?|20|La base es 100 + 20 = 120. El impuesto es 120 × 0,25 = 30. Quedan 30 − 10 = 20.|15|Aplicaste la tasa a 100 sin revertir la rebaja no permitida.|30|Calculaste el impuesto, pero queda descontar el anticipo.
+1 0|Para elegir la cuenta, identifica qué elemento cambia y desde qué empresa miras la operación.|Una empresa cobra una factura por transferencia. ¿En qué cuenta puedes seguir todo el dinero depositado en su cuenta corriente?|Banco|Banco reúne los depósitos y retiros de la empresa.|Clientes|Clientes muestra el derecho a cobrar que se cancela.|Ventas|El ingreso se ganó al realizar la venta.
+1 1|Busca un recurso que la empresa controle, aunque aún no haya recibido dinero.|Una obra ya se entregó y el cliente pagará en 30 días. ¿Qué activo nace al facturar?|Clientes|La empresa adquirió el derecho de cobrar.|Banco|El dinero aún no se deposita.|Proveedores|Esa cuenta representa una deuda de la empresa.
+1 2|Pregunta si la empresa está obligada a devolver dinero o cumplir una prestación.|El banco deposita un préstamo en la cuenta de la constructora. ¿Qué explica el aumento de Banco?|Una deuda con el banco|El contrato obliga a devolver lo recibido.|Un ingreso por ventas|No se entregó ningún bien ni servicio.|Capital de los socios|El banco presta como acreedor, no aporta como propietario.
+1 3|Distingue lo que debe devolverse de lo que los dueños aportan como capital.|Un socio presta $500.000 a la empresa con devolución pactada. ¿Qué aumenta además de Banco?|Pasivo|La empresa tiene una obligación aunque el prestamista sea socio.|Capital social|El dinero se debe devolver según contrato.|Ingresos por servicios|La empresa no prestó un servicio.
+1 4|Averigua si la empresa ya cumplió lo que prometió al cliente.|El cliente paga antes de que comience el trabajo. ¿Qué se reconoce junto con el dinero recibido?|Anticipo de clientes|La empresa debe ejecutar el trabajo o devolver el anticipo. Es un pasivo.|Ingreso ganado|La empresa aún no ha prestado el servicio.|Capital|El pago proviene de un cliente, no de un aporte de los dueños.
+1 5|Sigue la tarea y el estado de la obra antes de clasificar un sueldo.|Una cuadrilla construye una vivienda propia para vender que sigue sin terminar. ¿Dónde se acumula su mano de obra directa?|Obras en curso, como activo|El trabajo forma parte del costo de la vivienda que aún mantiene la empresa.|Costo de ventas inmediato|La vivienda aún no se vendió.|Gasto administrativo|El personal trabaja directamente en la construcción.
+1 6|Clasifica el bien por su destino dentro del negocio.|Una inmobiliaria usa un departamento como sede permanente. ¿Cómo lo clasifica?|Activo fijo de uso propio|Su función es servir a la empresa por varios años.|Inventario para venta|El departamento se mantiene para uso propio.|Gasto del mes|La sede presta servicios durante varios períodos.
+1 7|Identifica la clase de cuenta y después pregunta si aumenta o disminuye.|Al pagar una deuda con proveedores, ¿en qué lado va Proveedores?|Debe|El pasivo disminuye. Banco disminuye al Haber.|Haber|Abonar Proveedores aumentaría la deuda.|En ambos lados|El pago reduce la deuda una sola vez.
+1 8|Para hallar el saldo, compara los totales de ambos lados de la misma cuenta.|Banco acumula cargos por 80 y abonos por 65. ¿Qué saldo queda?|15 deudor|El Debe supera al Haber por 15.|15 acreedor|El Haber es el lado menor.|145 deudor|Sumaste movimientos que se compensan.
+1 9|Pregunta qué parte del servicio ya se consumió y cuál queda para el futuro.|Una prima cubre doce meses iguales. Al terminar tres meses, ¿qué parte sigue en el activo?|Nueve meses|Queda el derecho a recibir nueve meses de cobertura.|Tres meses|Esa parte ya se consumió y pasa a gasto.|Doce meses|Ya transcurrió parte del plazo.
+1 10|Busca las dos cuentas que cambian aunque solo veas un movimiento de dinero.|Se retira dinero de Banco para Caja. ¿Qué asiento corresponde?|Debe Caja y Haber Banco|Aumenta el efectivo en caja y disminuye el saldo bancario.|Debe Banco y Haber Caja|Ese asiento representa un depósito desde caja.|Debe Gasto y Haber Banco|El efectivo sigue en la empresa.
+1 11|Separa el valor completo del bien de las fuentes que lo financian.|Una máquina cuesta 100. Se transfieren 30 y se deja el resto a crédito con el proveedor. ¿Qué se registra en el Haber?|Banco 30 y Proveedores 70|Salen 30 y nace una deuda de 70. El activo entra al Debe por 100.|Banco 100|Solo se transfirieron 30.|Proveedores 100|El precio ya se pagó en parte.
+2 0|Distingue una cifra a una fecha de la actividad acumulada durante un período.|El gerente necesita conocer la deuda pendiente al 31 de marzo. ¿Dónde la busca?|Balance general|El balance presenta obligaciones pendientes en una fecha.|Estado de resultados|Allí se presentan ingresos y gastos de un período.|Registro de ventas|Vender y mantener una deuda son hechos distintos.
+2 1|Revisa el uso previsto y el plazo de cobro o consumo del recurso.|Una empresa construye viviendas para vender en su ciclo normal de 18 meses. ¿Dónde se presenta una vivienda en construcción para venta?|Activo corriente|Forma parte del inventario del ciclo normal, aunque este supere doce meses.|Activo fijo|La empresa la construye para venderla, no para usarla.|Costo de ventas|Todavía no se ha vendido.
+2 2|Separa las cuotas por su vencimiento al cierre, aunque pertenezcan al mismo crédito.|Una empresa debe 90. Vencen 20 en seis meses y puede diferir el resto durante tres años. ¿Cuánto es corriente?|20|Solo esa parte vence dentro de doce meses.|90|Incluiste la parte que se puede diferir.|70|Ese es el componente no corriente.
+2 3|Para medir el resultado, identifica cuándo se prestó el servicio o se consumió el recurso.|Se consume electricidad en marzo y la factura se paga en abril. ¿En qué mes se reconoce el gasto según devengo?|Marzo|El servicio se consumió en marzo y quedó pendiente de pago.|Abril|Abril es el mes del desembolso.|En ambos meses|El consumo ocurrió una sola vez.
+2 4|Al descargar inventario, usa lo que costó el bien y separa el precio cobrado al cliente.|Un lote que costó 40 se vende por 65. ¿Cuánto sale del inventario?|40|El inventario estaba registrado por su costo de 40.|65|Ese es el ingreso por la venta.|25|Esa es la utilidad bruta.
+2 5|Para calcular el margen bruto, detente después de restar el costo vendido.|Ventas netas 100, costo vendido 60 y administración 15. ¿Cuál es la utilidad bruta?|40|El margen bruto es 100 − 60. Administración se resta después.|25|Esa cifra ya incluye administración.|85|Restaste administración y omitiste el costo vendido.
+2 6|Antes de calcular el resultado operacional separa el financiamiento de la actividad principal.|Una constructora tiene margen bruto 80, administración 15 e intereses financieros 5. ¿Qué resultado operacional obtiene si los intereses van después?|65|Se descuentan los 15 de administración y los intereses quedan para la etapa siguiente.|60|Ya descontaste los intereses financieros.|80|Falta restar administración.
+2 7|Separa el impuesto generado del dinero todavía pendiente de pago.|El resultado antes de impuestos es 100. El impuesto del período es 25 y quedan 8 por pagar. Sin otros ajustes, ¿cuál es la utilidad neta?|75|El gasto anual completo es 25. Que una parte ya se pagara no cambia el resultado.|92|Restaste solo el saldo pendiente.|67|Descontaste el saldo pendiente dos veces.
+2 8|Para calcular el valor libro revisa si la cuota actual ya se incluyó en la depreciación acumulada.|Equipo de costo 90 y depreciación acumulada 30 que ya incluye la cuota anual de 10. Sin deterioro, ¿cuánto queda en libros?|60|Se descuenta una sola vez el acumulado de 30.|50|Volviste a descontar la cuota del año.|80|Descontaste solo la última cuota.
+2 9|Después de hallar el saldo, identifica la clase de cuenta antes de enviarlo al balance o a resultados.|Banco y Gasto de arriendo tienen saldo deudor. ¿Van ambos a Activo en el balance de ocho columnas?|Solo Banco va a Activo|El arriendo consumido va a Pérdidas porque es gasto. El lado del saldo no determina por sí solo la clase.|Ambos van a Activo|Un gasto también puede tener saldo deudor.|Ambos van a Pérdidas|Banco representa dinero disponible, no consumo.
+2 10|Distingue los cambios de patrimonio que provienen de los dueños de los que provienen del resultado.|Los socios aportan 20 y la empresa obtiene utilidad de 8. Sin retiros, ¿cuánto aumenta el patrimonio?|28|El aporte y la utilidad aumentan el patrimonio por motivos distintos.|8|Omitiste el capital aportado.|12|La utilidad se suma al aporte.
+2 11|Comprueba dónde queda cada parte de una venta y luego verifica la igualdad del balance.|Se vende a crédito por 90 mercadería cuyo costo era 60. Sin otros efectos, ¿cuánto aumenta el activo total?|30|Clientes aumenta 90 y el inventario baja 60. El aumento neto de 30 coincide con la utilidad.|90|Consideraste solo el derecho a cobrar.|Cero|Aunque no entre efectivo, cambia el saldo de Clientes.`
+
+const decisions=decisionRows.split('\n').map((line,i)=>{
+ const [position,criterion,p,v,e,b,whyB,c,whyC]=line.split('|')
+ const [m,unit]=position.split(' ').map(Number)
+ const section=[[0,2,2,3,3,3,1,4,4,4,0,4],[5,5,5,5,5,5,6,8,8,9,8,8],[10,10,10,11,14,11,11,11,12,13,13,14]][m][unit]
+ return {id:'D'+i,m,unit,section,t:1,d:unit>8?1:0,criterion,p,v,e,opts:[v,b,c],errors:{[b]:whyB,[c]:whyC},source:'Caso de decisión · práctica propia',origin:'Original'}
+})
+
+;
+// Título | definición y relación matemática | contraste | ejemplo | práctica del banco
+
+const units=[
+`Impuesto de Primera Categoría|El Impuesto de Primera Categoría (IDPC) es un impuesto chileno que se aplica principalmente a las ganancias de actividades empresariales y a ciertas rentas del capital, como los intereses de una inversión. Una renta es una ganancia o beneficio económico.|La categoría depende de cómo se obtiene la renta. La ganancia de una empresa por construir pertenece a primera categoría. El sueldo de un trabajador y los honorarios que cobra una profesional por su trabajo personal pertenecen a segunda categoría.|En la misma obra, la constructora gana $10 millones y el capataz recibe $1 millón de sueldo. La primera obtiene una ganancia empresarial y el segundo recibe un pago por su trabajo. Si la empresa pide un préstamo, debe devolverlo y por eso recibirlo no genera una ganancia.|B216 B219
+Utilidad contable antes de impuestos|El resultado contable muestra cuánto ganó o perdió la empresa durante un período antes de descontar el impuesto a la renta.~Ingresos. Lo que la empresa gana por vender bienes, prestar servicios u otras actividades, como ganar intereses. Al entregar una vivienda vendida, reconoce el precio de venta aunque el cliente pague después.~Costo de ventas. El valor de los recursos utilizados para producir lo que ya se vendió, como el cemento y la mano de obra de esa vivienda. El cemento que sigue en bodega aún es un recurso de la empresa (inventario).~Gastos. Son consumos del período para administrar, vender o financiar la empresa. Incluyen el arriendo de la oficina, la publicidad y los intereses de un préstamo.~Resultado antes de impuestos = ingresos − costos − gastos. Si es positivo, hay utilidad. Si es negativo, hay pérdida. Si es cero, no se ganó ni se perdió.|Para clasificar un sueldo, fíjate en la tarea. El del albañil que construyó la vivienda vendida es costo de ventas. El del contador de la oficina central es gasto administrativo.~Recibir un préstamo aumenta el dinero y la deuda por igual. No genera ingreso. Los intereses son el gasto por usar ese dinero. Devolver el monto prestado reduce la deuda.|Una constructora entrega una vivienda vendida por $100 millones. El cliente paga $80 millones y queda debiendo $20 millones. El ingreso es de $100 millones.~En millones de pesos, materiales 35 + mano de obra 25 = 60 de costo de ventas. Administración 7 + publicidad 2 + intereses 1 = 10 de gastos.~Utilidad antes de impuestos = 100 − 60 − 10 = $30 millones.|F0-2 B223
+Renta líquida imponible|La renta líquida imponible (RLI) es el resultado de ajustar la utilidad contable según las reglas tributarias. En el régimen general, si la RLI es positiva, es la base imponible, es decir, el monto sobre el que se calcula el Impuesto de Primera Categoría (IDPC).~¿Por qué se usa la RLI? Porque un gasto puede reducir lo que ganó la empresa aunque la ley no permita descontarlo al calcular el impuesto. Usar directamente la utilidad contable en ese caso haría que la empresa pagara menos impuesto del que corresponde.|La utilidad contable responde a «¿cuánto ganó la empresa antes de impuestos?». La RLI responde a «¿sobre qué monto se aplica la tasa del impuesto?». Si no hay ajustes, ambas cifras coinciden.|Una constructora registra $100.000 de ingresos, $60.000 de costos y gastos aceptados y una multa no deducible de $10.000. Es una sanción que debe pagar, pero que la ley no permite descontar de la renta imponible.~Utilidad contable = $100.000 − $60.000 − $10.000 = $30.000.~Como ya se restó la multa, hay que volver a sumarla solo para calcular la base del impuesto. A este ajuste se le llama agregado.~RLI = $30.000 + $10.000 = $40.000. La empresa sigue teniendo una utilidad de $30.000, pero la tasa se aplica sobre $40.000.|B220 B218 F2-2
+Agregados y deducciones|Para pasar de la utilidad contable a la renta líquida imponible (RLI), compara lo que la empresa registró con lo que la ley permite reconocer este año. Esa comparación se llama conciliación tributaria.~Agregado. Sumas para corregir una utilidad que quedó demasiado baja para fines tributarios. Por ejemplo, si se descontó un gasto privado que la ley no acepta y sigue incluido en el resultado.~Deducción. Restas para corregir una utilidad que quedó demasiado alta. Puede ocurrir si se incluyó un ingreso que la ley excluye o si este año se permite una rebaja aún no registrada.~RLI = utilidad antes de impuestos + agregados − deducciones.|¿Compraste una Coca-Cola? Si la pagaste tú para tu casa, la empresa no registra nada. Si la empresa descontó ese consumo privado como gasto no aceptado, hay que revertir la rebaja al calcular la base. Si eran bebidas para la cuadrilla y el gasto cumple los requisitos y ya se registró, no hay ajuste.~Si la contabilidad ya corrigió el error, evita sumarlo de nuevo. El producto por sí solo no determina el tratamiento.|La utilidad de $100.000 ya incluye una multa no deducible de $10.000 y un ingreso de $4.000 que la ley excluye de la base. Recupera el gasto rechazado y retira el ingreso excluido.~RLI = $100.000 + $10.000 − $4.000 = $106.000.|B36 B41 B42 F3-2
+Gastos aceptados y rechazados|Un gasto aceptado es aquel que la ley permite descontar al calcular la renta. En el régimen general, revisa si sirve al negocio, si se puede acreditar su naturaleza y monto, si corresponde al período y si cumple las condiciones y límites legales. No debe haberse descontado ya como costo.~Un gasto rechazado incumple algún requisito. Si redujo la utilidad y debe reincorporarse, agregado = importe descontado − parte aceptada.|Una factura ayuda a probar la compra. Para justificar el uso empresarial importa además quién recibió el producto y para qué. Un sueldo por trabajo real en la obra y una compra privada del socio tienen finalidades distintas.~Estos ejercicios se centran en la base del IDPC. Otras consecuencias de un gasto rechazado dependen de la partida y de quién se benefició.|De $900.000 registrados, solo $700.000 cumplen los requisitos. Si corresponde reincorporar el exceso, se agregan $200.000. Los $700.000 aceptados ya redujeron la utilidad una vez.|B47 B234 B231
+Depreciación contable y tributaria|La depreciación reparte el costo de un bien durante los años que se espera usarlo. El valor residual es lo que se espera recuperar al final. Si se reparte por igual cada año, cuota lineal anual = (costo − valor residual) ÷ años de uso.|La cuota contable refleja el consumo estimado. La cuota fiscal es la rebaja autorizada para impuestos. Como ya restaste la primera, ajuste a la utilidad = cuota contable − cuota fiscal. Para meses completos, multiplica la cuota anual por los meses y divide por 12.|Un equipo de $12 millones sin residual se deprecia en 6 años contables y 3 fiscales autorizados. Las cuotas son $2 y $4 millones. El ajuste de −$2 millones reduce la base.|F4-2 B52
+Regímenes tributarios y tasas|Un régimen tributario es el conjunto de reglas que determina cómo tributa una empresa. En el régimen general, se ajusta el resultado contable para obtener la RLI. La tasa es el porcentaje de la base que corresponde al impuesto. Un 25 % equivale a 25 de cada 100, o 0,25.|En Pro Pyme General también puede corresponder IDPC. En Pro Pyme Transparente la empresa queda liberada de ese impuesto y los dueños tributan por la renta que les corresponde. Ser pequeña no basta para saber qué reglas se aplican.|El año comercial es aquel en que se genera la renta. Si se gana en 2025 y se declara en 2026, el año tributario de la declaración es 2026. Para elegir la tasa, verifica el régimen y el ejercicio 2025.|B226 B228 B12
+Determinación del IDPC|Un crédito tributario es un monto que la ley permite descontar del impuesto calculado. Antes de restar esos créditos, toma la renta líquida imponible (RLI) si es positiva y usa cero si hay pérdida. En el régimen general, IDPC antes de créditos = Máx(0, RLI) × tasa. Máx elige el mayor de los dos valores.|Una deducción reduce la base antes de multiplicar. Un crédito reduce el impuesto después de multiplicar. Para recuperar una base positiva, divide el impuesto antes de créditos por la tasa positiva.|Con RLI de $10.000.000 y tasa supuesta de 27 %, el IDPC es $10.000.000 × 0,27 = $2.700.000. Si se permite descontar un crédito de $200.000, quedan $2.500.000 antes de otros pagos.|F5-2 B43 B44
+Pagos provisionales mensuales|Los pagos provisionales mensuales (PPM) son adelantos al Estado a cuenta del impuesto anual. La base mensual es el monto del mes sobre el que se calcula el adelanto. PPM = base mensual × tasa de anticipo. Esta tasa puede diferir de la tasa anual del IDPC.|Un PPM reduce el saldo pendiente al liquidar el impuesto. Una deducción reduce la base antes de calcularlo.|Si la base del mes es $8.000.000 y la tasa supuesta es 1,5 %, se anticipan $8.000.000 × 0,015 = $120.000.|F1-2 B51 B26
+Saldo a favor y saldo por pagar|Si solo hay PPM, saldo por pagar = Máx(0, IDPC − PPM). Saldo a favor = Máx(0, PPM − IDPC). Compara el impuesto anual con la suma de los adelantos.|Si falta dinero, queda deuda. Si se adelantó de más, queda un derecho a favor. Si coinciden, ambos saldos son cero.|Con IDPC de $800.000 y PPM de $1.000.000 sobran $200.000. El saldo por pagar es cero.|F7-2 F6-2 B39 B40
+Devengo y pago del impuesto|Devengar significa reconocer el impuesto en el ejercicio que genera la obligación. La utilidad neta es la ganancia final. Si solo corresponde el impuesto del año, utilidad neta = resultado contable antes de impuestos − gasto por impuesto corriente.|Al devengar se registra el gasto y la deuda. Al pagar se reduce la deuda y sale dinero del banco. El gasto se reconoce una sola vez.|En diciembre se generan $250.000 de impuesto sin anticipos. En abril se paga ese monto. El gasto pertenece a diciembre y el movimiento bancario a abril.|B10 B32 B34
+Ejercicio integral de impuesto|La liquidación conecta tres cálculos. RLI = utilidad + agregados − deducciones. IDPC = base positiva × tasa. Diferencia = IDPC − PPM.|Una diferencia positiva es deuda y una negativa indica un excedente. Para la utilidad neta se resta el gasto por impuesto completo, aunque parte ya esté pagada.|En millones, utilidad 30 + agregado 3 − deducción 1 = RLI 32. Al 25 % supuesto, IDPC = 8. Con PPM de 6, faltan 2. La utilidad neta sin diferidos es 30 − 8 = 22.|B50 B260 B38`,
+`La cuenta contable|Una cuenta agrupa los cambios de un elemento de la empresa, como un activo (recurso que controla) o un pasivo (obligación que debe cumplir). Tiene dos columnas, Debe a la izquierda y Haber a la derecha. La diferencia entre los totales se llama saldo.|Un asiento es el registro de una operación en las cuentas que cambian. Una cuenta reúne los cambios de un solo elemento a lo largo de muchas operaciones.|En Banco entran $500.000 y salen $120.000. Si partió de cero, su saldo es $380.000.|B264 B265
+Activo|Un activo es un recurso económico que la empresa controla como resultado de un hecho pasado. Puede ser dinero, un bien o un derecho a cobrar.|Caja representa efectivo disponible. Clientes representa una suma pendiente de cobro. Ambas son activos.|Al cobrar una factura de $300.000 por transferencia, Banco aumenta y Clientes disminuye en $300.000. El activo total se mantiene.|B72 B274
+Pasivo|Un pasivo es una obligación actual de entregar recursos. Si el proveedor financia el saldo de una compra, deuda inicial = precio − pago inicial.|Clientes representa lo que nos deben. Proveedores representa lo que debemos por compras a crédito.|Una máquina cuesta $5.000.000. Si pagas $2.000.000 al comprarla, la deuda con el proveedor es $3.000.000.|F10-2 B74
+Patrimonio|El activo reúne los recursos de la empresa y el pasivo sus deudas y otras obligaciones. La parte que queda para los propietarios es el patrimonio. Patrimonio = activo − pasivo.|El capital aportado es lo que entregan los socios como dueños. El patrimonio incluye además las ganancias conservadas en la empresa y disminuye con las pérdidas.|Con activos de $80 millones y deudas de $30 millones, el patrimonio es $50 millones.|F8-2 B76
+Ingresos y aportes|Un ingreso aumenta el patrimonio por la actividad económica, por ejemplo al completar un servicio. Puede reconocerse antes de cobrar.|Un aporte también aumenta el patrimonio, pero proviene de los socios. Un préstamo recibido aumenta la deuda.|La empresa presta servicios por $700.000 a crédito y recibe $300.000 de un socio como capital. El ingreso por servicios es $700.000.|B78 B267
+Costos, gastos y dividendos|El costo de ventas corresponde a lo vendido. Un gasto reconoce recursos consumidos en el período, como el arriendo de oficina. Ambos reducen el resultado.|El material aún almacenado es un activo. Los dividendos distribuyen utilidades entre los socios y reducen patrimonio sin crear un gasto.|Una tienda vende por $900.000 mercadería que costó $500.000. Gasta $100.000 en administración. Quedan $300.000 antes de otros cargos.|B272 B268 B80
+Inventario y activo fijo|El inventario reúne bienes para vender o consumir en producción. Un activo fijo se usa para operar durante varios períodos. Costo inicial = precio + costos necesarios para dejarlo listo para usar.|Una excavadora para revender es inventario. La misma máquina usada en obras propias es equipo. El mantenimiento habitual se reconoce como gasto.|La excavadora cuesta $20 millones y el traslado inicial indispensable $1 millón. Se registra por $21 millones.|B96 B98 B97
+Debe y Haber|El Debe es la columna izquierda y el Haber la derecha. Cargar es registrar al Debe. Abonar es registrar al Haber.|Activos, costos y gastos aumentan al Debe. Pasivos, patrimonio e ingresos aumentan al Haber. Para disminuirlos se usa el lado opuesto.|Al recibir $600.000 de préstamo, Banco aumenta al Debe y Préstamos aumenta al Haber por el mismo monto.|B84 B86 B308 B309
+Saldo deudor y acreedor|Compara las sumas de una cuenta. Si domina el Debe, saldo deudor = Debe − Haber. Si domina el Haber, saldo acreedor = Haber − Debe.|Una cuenta saldada tiene totales iguales. Un saldo acreedor puede representar deuda, capital o ingreso según la cuenta.|Proveedores registra $900.000 al Haber y pagos por $350.000 al Debe. Su saldo acreedor es $550.000.|F11-2 F12-2
+Devengo y anticipos|El devengo reconoce un ingreso al ganarlo y un gasto al consumir el recurso. Anticipo pendiente = importe inicial − parte aplicada.|Pagar por cobertura futura crea un activo. Cobrar antes de cumplir un servicio crea un pasivo. Ambos disminuyen al cumplirse la prestación.|Un seguro de $120.000 cubre 12 meses uniformes. Tras dos meses se consumen $20.000 y quedan $100.000 de activo.|F15-2 F14-2 B103
+Partida doble|Cada operación se registra en dos o más cuentas. Total Debe = total Haber. Si falta un abono, se obtiene restando los demás abonos al total del Debe.|El orden de las filas es libre. Una suma equilibrada también puede ocultar una cuenta equivocada.|Los socios aportan $2 millones por banco. Se carga Banco y se abona Capital por $2 millones cada uno.|B405 F13-2 B406
+Asiento compuesto|Un asiento compuesto usa más de dos cuentas. En una compra mixta, pago inmediato = precio × porcentaje pagado y deuda = precio − pago inmediato.|La compra incorpora el bien por su costo completo. Pagar después al proveedor reduce la deuda sin volver a registrar el bien.|Por materiales de $500.000 se transfiere el 40 %. Debe en Materiales $500.000. Haber en Banco $200.000 y en Proveedores $300.000.|B110 B115 B127`,
+`Balance general|El balance muestra lo que la empresa controla (activo), lo que debe (pasivo) y lo que corresponde a sus dueños (patrimonio) en una fecha. Activo = pasivo + patrimonio.|El estado de resultados explica cuánto ganó o perdió la empresa durante un período. Las notas son aclaraciones sobre cómo se calcularon y presentaron las cifras.|Al cierre hay activos por $120 millones y patrimonio por $70 millones. El pasivo es $120 − $70 = $50 millones.|F16-2 B314 B149
+Activo corriente y no corriente|El ciclo normal es el tiempo que tarda la empresa en comprar, producir, vender y cobrar. El activo corriente incluye el efectivo disponible y bienes o derechos que se consumirán o convertirán en dinero en ese ciclo o dentro de doce meses.|Un equipo que se usará durante varios años es un activo no corriente. Activo total = activo corriente + activo no corriente.|Caja 5, clientes de corto plazo 8 y equipo 20, en millones. Activo corriente = 5 + 8 = 13. Activo total = 33.|B150 B340
+Vencimiento de las deudas|El pasivo corriente incluye obligaciones del ciclo normal o exigibles en los próximos 12 meses. Parte no corriente = deuda total − parte corriente.|Una deuda a cinco años puede tener cuotas corrientes. Revisa cuánto vence pronto y cuánto puede diferirse más de un año.|De $40 millones pendientes, vencen $9 millones en doce meses. Se presentan $9 millones corrientes y $31 millones no corrientes.|B152 B333
+Estado de resultados|El estado de resultados explica la ganancia o pérdida de un período. Los ingresos son lo ganado por ventas o servicios. El costo corresponde a lo vendido y los gastos incluyen administración y ventas. Resultado = ingresos − costos − gastos.|El devengo registra el ingreso cuando se gana y el gasto cuando se consume el recurso. La base de caja considera cuándo se cobra o paga.|Se presta un servicio a crédito por $500.000 con gastos de $200.000. Antes de impuestos se ganan $300.000 aunque el cliente pague después.|B315 B323 B166
+Inventario y costo de ventas|El inventario reúne los bienes disponibles para vender. Al venderlos, su costo pasa al resultado como costo de ventas. Sin otras salidas, costo vendido = inventario inicial + compras − inventario final.|El inventario final queda como activo. Para calcularlo, resta el costo vendido de los bienes disponibles, sin usar el precio de venta.|En millones, había 10 y se compraron 8. Si quedan 6, el costo de ventas es 10 + 8 − 6 = 12.|F23-2 B193
+Utilidad bruta|Mide el margen que dejan las ventas tras cubrir el costo de lo vendido. Utilidad bruta = ventas netas − costo de ventas. Las ventas netas ya descuentan devoluciones y rebajas.|El margen bruto todavía debe cubrir administración y ventas. La utilidad operacional incorpora esos gastos.|Ventas netas de $90 millones menos costo de ventas de $55 millones dejan $35 millones de utilidad bruta.|F17-2 B186
+Resultado operacional|Mide el desempeño de la actividad principal. En el esquema simple, resultado operacional = utilidad bruta − gastos de administración y ventas.|Los intereses de financiamiento se descuentan después. El pago del principal de un préstamo reduce una deuda, sin afectar el resultado.|La utilidad bruta es 35 millones. Administración consume 8 y ventas 2. El resultado operacional es 35 − 8 − 2 = 25 millones.|F18-2 B187
+Utilidad antes y después del impuesto|Resultado antes del impuesto = resultado operacional + otros ingresos − otros gastos, incluidos intereses. Utilidad neta = resultado antes del impuesto − gasto por impuesto.|El gasto tributario corresponde al período. El pago pendiente puede ser menor si hubo anticipos.|En millones, operación 25 + otros ingresos 2 − intereses 3 = 24 antes del impuesto. Si el gasto por impuesto es 6, la utilidad neta es 18.|F19-2 B356
+Depreciación y valor libro|Depreciar es distribuir el costo de un bien durante su vida útil. El residual es el valor que se espera recuperar al final. Cuota lineal anual = (costo − residual) ÷ años de uso.|La depreciación acumulada suma las cuotas ya reconocidas. El valor libro es el monto registrado que queda. Sin otras rebajas, valor libro = costo − depreciación acumulada.|Un equipo de $12 millones con residual de $2 millones y vida de 5 años consume $2 millones por año. Tras dos años vale en libros $8 millones.|F20-2 F21-2 B184
+Balance de ocho columnas|El balance de ocho columnas resume cada cuenta. Primero suma los dos lados, Debe y Haber. La diferencia es saldo deudor si gana el Debe y acreedor si gana el Haber. Estas sumas y saldos ocupan cuatro columnas.|Las cuatro columnas finales indican dónde va el saldo. Los recursos van a Activo y las deudas y el patrimonio a Pasivo y patrimonio. Los gastos y costos vendidos van a Pérdidas y los ingresos a Ganancias.|Ventas suma $20.000 al Debe y $90.000 al Haber. El saldo acreedor de $70.000 se presenta en Ganancias.|B192 B331
+Cierre y patrimonio final|Al cerrar el año, la ganancia aumenta el patrimonio y la pérdida lo reduce. Los aportes son recursos entregados por los dueños y los dividendos son ganancias repartidas entre ellos. Patrimonio final = inicial + aportes + resultado neto − dividendos.|Las cuentas de ingresos y gastos parten en cero el nuevo año. Los activos y las obligaciones pendientes conservan sus saldos.|En millones, patrimonio inicial 80 + aportes 10 − pérdida 4 − dividendos 6 = patrimonio final 80.|F22-2 B190 B158
+Ejercicio integral de estados financieros|Reconstruye cada saldo con las entradas y salidas. Calcula el resultado, incorpóralo al patrimonio y comprueba que activo = pasivo + patrimonio.|En una venta a crédito aumenta Clientes. El costo vendido reduce inventario. Solo el importe cobrado entra en Banco.|En millones, inventario inicial 10 financiado con capital 10. Se vende a crédito por 9 mercadería de costo 6. Sin otros gastos ni impuestos, utilidad 3. Activos = Clientes 9 + inventario 4 = 13. Patrimonio = 10 + 3 = 13.|B395 B396 B397 B398 B399 B400 B401`
+].map((block,m)=>block.split('\n').map((line,i)=>{
+ const [title,definition,difference,example,ids]=line.split('|')
+ const cases=decisions.filter(q=>q.m===m&&q.unit===i)
+ return {id:'unit-'+m+'-'+i,title,definition,difference,example,criterion:cases[0].criterion,questions:[...cases.map(q=>q.id),...ids.split(' ')]}
+}))
+
+function unitFor(q,oldSection){
+ const m=q.m
+ if(q.unit!=null)return q.unit
+ const exact=units[m].findIndex(l=>l.questions.includes(q.id))
+ if(exact>=0)return exact
+ if(q.formula!=null)return [1,8,2,3,5,7,9,9,3,2,2,8,8,10,9,9,0,5,6,7,8,8,10,4][q.formula]
+ if(q.intro)return [[0,0,0,2,6,8,3,3,10,9],[0,1,2,3,4,5,5,7,7,10],[0,3,0,1,2,5,6,7,8,10]][m][+q.id.split('-')[1]]
+ const focus=[
+  {'Resultado contable antes de impuesto':1,'Depreciación fiscal':5,'Depreciación acelerada':5,'Diferencia fiscal':5,'Exceso contable':4,'Gastos aceptados':4,'Anticipo mensual':8,'Base inversa':7,'Cálculo de impuesto':7,'Resultado neto':11,'Caso integrado':11,'Impuesto y saldo':11,'Conciliación de pauta':11},
+  {'Compra mixta':11,'Gasto mixto':11,'Débito':7,'Crédito contable':7,'Naturaleza del saldo':8,'Diario':10},
+  {'Inventario':4,'Resultado operacional':6,'Utilidad bruta':5,'Resultado antes de impuestos':7,'Resultado neto':7,'Intereses':7,'Ocho columnas':9,'Caso integrado':11}
+ ][m][q.f?.split(' · ')[0]]
+ if(focus!=null)return focus
+ const specific={'Devengo del impuesto':10,'Año comercial':6,'Tasa de anticipo':8,'PPM':8,'Impuesto determinado':7,'Pago definitivo':10,'Gasto por impuesto corriente':10,'Activo':1,'Pasivo':2,'Patrimonio':3,'Ingreso':4,'Gasto':5,'Dividendo':5,'Saldo deudor':8,'Saldo acreedor':8,'Activo corriente':1,'Pasivo corriente':2,'Balance de ocho columnas':9}
+ return specific[q.f]??[0,6,2,3,9,0,6,7,10,9,0,3,8,10,11][oldSection]??0
+}
+
+;
+
+
 
 
 
@@ -3806,7 +4103,7 @@ const recon=[
  ['Margen bruto',250,'400 de ventas − 150 de costo'],
  ['Resultado antes de amortización e IDPC',182,'405 − 150 − 70 − 3'],
  ['Resultado financiero antes de IDPC',172,'182 − 10 de amortización'],
- ['Agregado por el gasto que la pauta marca como no deducible',3,'El gasto ya redujo la utilidad contable'],
+ ['Monto a reincorporar por el gasto no deducible',3,'El gasto redujo la utilidad en 3. Como la ley impide esa rebaja, hay que devolver a la base los 3'],
  ['Base fiscal corregida',175,'172 + 3, sin otras diferencias'],
  ['Impuesto según la fórmula original, antes de corregir',43,'172 × 25%'],
  ['IDPC tras el agregado',43.75,'175 × 25%'],
@@ -3817,7 +4114,7 @@ const recon=[
  ['Base si la amortización admitida fuera solo 6',179,'172 + 3 + 4'],
  ['Saldo por pagar si ya se anticiparon 20',23.75,'43,75 − 20']
 ]
-for(const [label,v,e] of recon)add(0,2,'Conciliación de pauta',2,ay,{p:'Datos en millones: ventas 400, rendimientos afectos 5, costo 150, administración 70, gasto adicional 3 no deducible sujeto a agregado, amortización contable y fiscal 10. Tasa supuesta 25%. La fórmula original omite el agregado. Responde en pesos. '+label+'.',v:v*1e6,e:e+' millones. En pesos: '+fmt(v*1e6)})
+for(const [label,v,e] of recon)add(0,2,'Conciliación de pauta',2,ay,{p:'Datos en millones: ventas 400, rendimientos afectos 5, costo 150, administración 70, gasto adicional de 3 registrado en contabilidad que la ley no permite rebajar, amortización contable y fiscal 10. Tasa supuesta 25%. El cálculo inicial aplicó la tasa a la utilidad contable sin ajustes. Responde en pesos. '+label+'.',v:v*1e6,e:e+' millones. En pesos: '+fmt(v*1e6)})
 for(const [f,v,e] of [
  ['Ventas totales',45,'15 + 30'],['Costo de ventas',27,'9 + 18'],['Margen bruto',18,'45 − 27'],['Clientes pendientes',10,'30 − 20'],['Existencias finales',3,'20 + 10 − 27'],['Saldo del banco',105,'100 − 20 + 15 + 20 − 10'],['Total de activos',138,'105 + 20 + 3 + 10'],['Patrimonio final',138,'100 + 20 + 18'],['Activo corriente',118,'105 + 3 + 10'],['Stock inicial mínimo para evitar saldo final negativo',17,'27 − 10']
 ])add(2,2,'Reconstruir balance',2,'Pauta Examen AyF · P2 filas 2–40 · stock inicial añadido y cifras adaptadas',{p:'Aportes: banco 100 y mercaderías 20. Compra mobiliario de uso por 20 vía banco. Vende por 15 al contado depositado y 30 a crédito, con costos 9 y 18. Cobra 20 por banco y compra stock por 10 vía banco. Sin otros movimientos. Cifras en miles, responde en pesos. '+f+'.',v:1000*v,e:e+' miles = '+fmt(1000*v)})
@@ -3862,6 +4159,8 @@ function worksheet(mode,s){
 }
 for(const q of formulaItems())(q.reserved?reserve:bank).push(q)
 
+for(const q of decisions)bank.push({...q,f:'Decisión · '+units[q.m][q.unit].title})
+
 ;
 
 
@@ -3873,8 +4172,8 @@ const foundations=[
 ¿Qué significa RLI al estudiar el IDPC?|Renta líquida imponible|Recaudación legal inicial|Renta libre de impuestos|En el régimen general es la renta tributaria que resulta tras ajustar el resultado contable.
 ¿Qué indica la tasa del IDPC?|La proporción de la base afecta que corresponde al impuesto|La cantidad de meses que dura el negocio|El total de ingresos del año|Una tasa supuesta de 25 % equivale a 25 de cada 100 de base positiva.
 ¿Para qué sirven los pagos provisionales mensuales (PPM)?|Para adelantar parte del impuesto anual|Para reducir las ventas registradas|Para repartir utilidades entre los socios|Se abonan durante el año y se descuentan al liquidar el impuesto.
-¿Qué es un agregado tributario?|Un ajuste que aumenta la base respecto del resultado contable|Una cuota de impuesto pagada por adelantado|Una rebaja de la tasa|Si un gasto redujo la utilidad pero la ley impide deducirlo, se reincorpora.
-¿Qué hace una deducción tributaria al calcular la renta imponible?|Reduce la base cuando la ley permite la rebaja|Aumenta la tasa del impuesto|Registra un pago al fisco|La deducción se aplica antes de calcular el impuesto. Los anticipos se descuentan después.
+¿Qué es un agregado tributario?|Un ajuste que aumenta la base respecto del resultado contable|Una cuota de impuesto pagada por adelantado|Una rebaja de la tasa|Si la empresa restó una multa de $10.000 que la ley no acepta, suma esos $10.000 al calcular la base. Si nunca la restó, no hay rebaja que corregir.
+¿Qué hace una deducción tributaria al calcular la renta imponible?|Reduce la base cuando la ley permite la rebaja|Aumenta la tasa del impuesto|Registra un pago al fisco|Si un ingreso de $5.000 aumentó la utilidad y la ley lo excluye de la base, réstalo antes de aplicar la tasa. Los anticipos se descuentan después.
 ¿Qué significa devengar el impuesto anual?|Reconocer la obligación en el ejercicio que la genera|Esperar a pagarlo para reconocer el gasto|Dividir la utilidad entre los socios|Una obligación generada en diciembre puede pagarse en abril sin cambiar el año del gasto.
 ¿Cuándo queda un saldo de IDPC por pagar si solo se descuentan PPM?|Cuando el impuesto supera los anticipos|Cuando los anticipos superan el impuesto|Cuando ambos montos coinciden|Si debes 100 y adelantaste 60, aún debes 40. Si adelantaste 120, quedan 20 a favor.`,
 `¿Qué es una cuenta contable?|Un registro de movimientos de una misma partida|Un listado exclusivo de ventas|El contrato de una cuenta bancaria|Banco, Capital y Proveedores son cuentas distintas que agrupan movimientos de cada elemento.
@@ -4087,7 +4386,7 @@ En casos con ajuste fiscal, agrega a la utilidad antes de impuesto el gasto que 
 const indexed=course.map(([,names])=>names.split('|'))
 // Las etiquetas antiguas agrupan operaciones distintas. Se usa su identificador estable.
 function chapter(q){
- if(q.formula!=null)return q.section
+ if(q.formula!=null||q.unit!=null)return q.section
  const n=Number(q.source?.match(/Banco previo · \w+-(\d+)/)?.[1])
  if(n){
   if(q.m===0){
@@ -4159,66 +4458,6 @@ const categoryPractice=[
  ['Una arquitecta independiente diseña personalmente un plano y emite una boleta de honorarios.',1,'Son honorarios por trabajo personal independiente. Pertenecen a la segunda categoría y siguen reglas distintas del impuesto mensual de los sueldos.'],
  ['La constructora recibe dinero del banco que deberá devolver.',2,'La constructora adquiere una deuda equivalente. Recibir el principal prestado no genera renta por sí mismo.']
 ]
-
-;
-// Título | definición y relación matemática | contraste | ejemplo | práctica del banco
-const units=[
-`Impuesto de Primera Categoría|El Impuesto de Primera Categoría (IDPC) es un impuesto chileno que se aplica principalmente a las ganancias de actividades empresariales y a ciertas rentas del capital, como los intereses de una inversión. Una renta es una ganancia o beneficio económico.|La categoría depende de cómo se obtiene la renta. La ganancia de una empresa por construir pertenece a primera categoría. El sueldo de un trabajador y los honorarios que cobra una profesional por su trabajo personal pertenecen a segunda categoría.|En la misma obra, la constructora gana $10 millones y el capataz recibe $1 millón de sueldo. La primera obtiene una ganancia empresarial y el segundo recibe un pago por su trabajo. Si la empresa pide un préstamo, debe devolverlo y por eso recibirlo no genera una ganancia.|B216 B219
-Utilidad contable antes de impuestos|El resultado contable muestra cuánto ganó o perdió la empresa durante un período antes de descontar el impuesto a la renta.~Ingresos. Lo que la empresa gana por vender bienes, prestar servicios u otras actividades, como ganar intereses. Al entregar una vivienda vendida, reconoce el precio de venta aunque el cliente pague después.~Costo de ventas. El valor de los recursos utilizados para producir lo que ya se vendió, como el cemento y la mano de obra de esa vivienda. El cemento que sigue en bodega aún es un recurso de la empresa (inventario).~Gastos. Son consumos del período para administrar, vender o financiar la empresa. Incluyen el arriendo de la oficina, la publicidad y los intereses de un préstamo.~Resultado antes de impuestos = ingresos − costos − gastos. Si es positivo, hay utilidad. Si es negativo, hay pérdida. Si es cero, no se ganó ni se perdió.|Para clasificar un sueldo, fíjate en la tarea. El del albañil que construyó la vivienda vendida es costo de ventas. El del contador de la oficina central es gasto administrativo.~Recibir un préstamo aumenta el dinero y la deuda por igual. No genera ingreso. Los intereses son el gasto por usar ese dinero. Devolver el monto prestado reduce la deuda.|Una constructora entrega una vivienda vendida por $100 millones. El cliente paga $80 millones y queda debiendo $20 millones. El ingreso es de $100 millones.~En millones de pesos, materiales 35 + mano de obra 25 = 60 de costo de ventas. Administración 7 + publicidad 2 + intereses 1 = 10 de gastos.~Utilidad antes de impuestos = 100 − 60 − 10 = $30 millones.|F0-2 B223
-Renta líquida imponible|La renta líquida imponible (RLI) es el resultado de ajustar la utilidad contable según las reglas tributarias. En el régimen general, si la RLI es positiva, es la base imponible, es decir, el monto sobre el que se calcula el Impuesto de Primera Categoría (IDPC).~¿Por qué se usa la RLI? Porque un gasto puede reducir lo que ganó la empresa aunque la ley no permita descontarlo al calcular el impuesto. Usar directamente la utilidad contable en ese caso haría que la empresa pagara menos impuesto del que corresponde.|La utilidad contable responde a «¿cuánto ganó la empresa antes de impuestos?». La RLI responde a «¿sobre qué monto se aplica la tasa del impuesto?». Si no hay ajustes, ambas cifras coinciden.|Una constructora registra $100.000 de ingresos, $60.000 de costos y gastos aceptados y una multa de $10.000. En este ejemplo, la ley impide descontar la multa para calcular el impuesto.~Utilidad contable = $100.000 − $60.000 − $10.000 = $30.000.~Como ya se restó la multa, hay que volver a sumarla solo para calcular la base del impuesto. A este ajuste se le llama agregado.~RLI = $30.000 + $10.000 = $40.000. La empresa sigue teniendo una utilidad de $30.000, pero la tasa se aplica sobre $40.000.|B220 B218 F2-2
-Agregados y deducciones|Un agregado es una suma que se añade al resultado, por ejemplo para revertir un gasto que la ley impide descontar. Una deducción es una rebaja autorizada. Este cálculo se llama conciliación tributaria. RLI = resultado antes de impuestos + agregados − deducciones.|Si buscas el dato faltante, agregados = RLI − resultado + deducciones. En cambio, deducciones = resultado + agregados − RLI.|Una multa no deducible de $500.000 ya redujo la utilidad. Un ingreso de $200.000 ya incluido debe excluirse. Se ajusta en +$500.000 − $200.000 = +$300.000.|B36 B41 B42 F3-2
-Gastos aceptados y rechazados|Un gasto aceptado cumple los requisitos tributarios para rebajarlo, como vinculación con el negocio y respaldo suficiente. Exceso a agregar = gasto contabilizado − parte aceptada, si la ley exige reincorporarlo.|Si el gasto aceptado ya redujo el resultado, no se vuelve a restar. El tratamiento adicional de un gasto rechazado depende de la partida.|Se registraron $900.000 y se aceptan $700.000. Si corresponde agregar la diferencia, se suman $200.000 a la utilidad.|B47 B234 B231
-Depreciación contable y tributaria|La depreciación reparte el costo de un bien durante los años que se espera usarlo. El valor residual es lo que se espera recuperar al final. Si se reparte por igual cada año, cuota lineal anual = (costo − valor residual) ÷ años de uso.|La cuota contable refleja el consumo estimado. La cuota fiscal es la rebaja autorizada para impuestos. Como ya restaste la primera, ajuste a la utilidad = cuota contable − cuota fiscal. Para meses completos, multiplica la cuota anual por los meses y divide por 12.|Un equipo de $12 millones sin residual se deprecia en 6 años contables y 3 fiscales autorizados. Las cuotas son $2 y $4 millones. El ajuste de −$2 millones reduce la base.|F4-2 B52
-Regímenes tributarios y tasas|Un régimen tributario es el conjunto de reglas que determina cómo tributa una empresa. En el régimen general, se ajusta el resultado contable para obtener la RLI. La tasa es el porcentaje de la base que corresponde al impuesto. Un 25 % equivale a 25 de cada 100, o 0,25.|En Pro Pyme General también puede corresponder IDPC. En Pro Pyme Transparente la empresa queda liberada de ese impuesto y los dueños tributan por la renta que les corresponde. Ser pequeña no basta para saber qué reglas se aplican.|El año comercial es aquel en que se genera la renta. Si se gana en 2025 y se declara en 2026, el año tributario de la declaración es 2026. Para elegir la tasa, verifica el régimen y el ejercicio 2025.|B226 B228 B12
-Determinación del IDPC|Un crédito tributario es un monto que la ley permite descontar del impuesto calculado. Antes de restar esos créditos, toma la renta líquida imponible (RLI) si es positiva y usa cero si hay pérdida. En el régimen general, IDPC antes de créditos = Máx(0, RLI) × tasa. Máx elige el mayor de los dos valores.|Una deducción reduce la base antes de multiplicar. Un crédito reduce el impuesto después de multiplicar. Para recuperar una base positiva, divide el impuesto antes de créditos por la tasa positiva.|Con RLI de $10.000.000 y tasa supuesta de 27 %, el IDPC es $10.000.000 × 0,27 = $2.700.000. Si se permite descontar un crédito de $200.000, quedan $2.500.000 antes de otros pagos.|F5-2 B43 B44
-Pagos provisionales mensuales|Los pagos provisionales mensuales (PPM) son adelantos al Estado a cuenta del impuesto anual. La base mensual es el monto del mes sobre el que se calcula el adelanto. PPM = base mensual × tasa de anticipo. Esta tasa puede diferir de la tasa anual del IDPC.|Un PPM reduce el saldo pendiente al liquidar el impuesto. Una deducción reduce la base antes de calcularlo.|Si la base del mes es $8.000.000 y la tasa supuesta es 1,5 %, se anticipan $8.000.000 × 0,015 = $120.000.|F1-2 B51 B26
-Saldo a favor y saldo por pagar|Si solo hay PPM, saldo por pagar = Máx(0, IDPC − PPM). Saldo a favor = Máx(0, PPM − IDPC). Compara el impuesto anual con la suma de los adelantos.|Si falta dinero, queda deuda. Si se adelantó de más, queda un derecho a favor. Si coinciden, ambos saldos son cero.|Con IDPC de $800.000 y PPM de $1.000.000 sobran $200.000. El saldo por pagar es cero.|F7-2 F6-2 B39 B40
-Devengo y pago del impuesto|Devengar significa reconocer el impuesto en el ejercicio que genera la obligación. La utilidad neta es la ganancia final. Si solo corresponde el impuesto del año, utilidad neta = resultado contable antes de impuestos − gasto por impuesto corriente.|Al devengar se registra el gasto y la deuda. Al pagar se reduce la deuda y sale dinero del banco. El gasto se reconoce una sola vez.|En diciembre se generan $250.000 de impuesto sin anticipos. En abril se paga ese monto. El gasto pertenece a diciembre y el movimiento bancario a abril.|B10 B32 B34
-Ejercicio integral de impuesto|La liquidación conecta tres cálculos. RLI = utilidad + agregados − deducciones. IDPC = base positiva × tasa. Diferencia = IDPC − PPM.|Una diferencia positiva es deuda y una negativa indica un excedente. Para la utilidad neta se resta el gasto por impuesto completo, aunque parte ya esté pagada.|En millones, utilidad 30 + agregado 3 − deducción 1 = RLI 32. Al 25 % supuesto, IDPC = 8. Con PPM de 6, faltan 2. La utilidad neta sin diferidos es 30 − 8 = 22.|B50 B260 B38`,
-`La cuenta contable|Una cuenta agrupa los cambios de un elemento de la empresa, como un activo (recurso que controla) o un pasivo (obligación que debe cumplir). Tiene dos columnas, Debe a la izquierda y Haber a la derecha. La diferencia entre los totales se llama saldo.|Un asiento es el registro de una operación en las cuentas que cambian. Una cuenta reúne los cambios de un solo elemento a lo largo de muchas operaciones.|En Banco entran $500.000 y salen $120.000. Si partió de cero, su saldo es $380.000.|B264 B265
-Activo|Un activo es un recurso económico que la empresa controla como resultado de un hecho pasado. Puede ser dinero, un bien o un derecho a cobrar.|Caja representa efectivo disponible. Clientes representa una suma pendiente de cobro. Ambas son activos.|Al cobrar una factura de $300.000 por transferencia, Banco aumenta y Clientes disminuye en $300.000. El activo total se mantiene.|B72 B274
-Pasivo|Un pasivo es una obligación actual de entregar recursos. Si el proveedor financia el saldo de una compra, deuda inicial = precio − pago inicial.|Clientes representa lo que nos deben. Proveedores representa lo que debemos por compras a crédito.|Una máquina cuesta $5.000.000. Si pagas $2.000.000 al comprarla, la deuda con el proveedor es $3.000.000.|F10-2 B74
-Patrimonio|El activo reúne los recursos de la empresa y el pasivo sus deudas y otras obligaciones. La parte que queda para los propietarios es el patrimonio. Patrimonio = activo − pasivo.|El capital aportado es lo que entregan los socios como dueños. El patrimonio incluye además las ganancias conservadas en la empresa y disminuye con las pérdidas.|Con activos de $80 millones y deudas de $30 millones, el patrimonio es $50 millones.|F8-2 B76
-Ingresos y aportes|Un ingreso aumenta el patrimonio por la actividad económica, por ejemplo al completar un servicio. Puede reconocerse antes de cobrar.|Un aporte también aumenta el patrimonio, pero proviene de los socios. Un préstamo recibido aumenta la deuda.|La empresa presta servicios por $700.000 a crédito y recibe $300.000 de un socio como capital. El ingreso por servicios es $700.000.|B78 B267
-Costos, gastos y dividendos|El costo de ventas corresponde a lo vendido. Un gasto reconoce recursos consumidos en el período, como el arriendo de oficina. Ambos reducen el resultado.|El material aún almacenado es un activo. Los dividendos distribuyen utilidades entre los socios y reducen patrimonio sin crear un gasto.|Una tienda vende por $900.000 mercadería que costó $500.000. Gasta $100.000 en administración. Quedan $300.000 antes de otros cargos.|B272 B268 B80
-Inventario y activo fijo|El inventario reúne bienes para vender o consumir en producción. Un activo fijo se usa para operar durante varios períodos. Costo inicial = precio + costos necesarios para dejarlo listo para usar.|Una excavadora para revender es inventario. La misma máquina usada en obras propias es equipo. El mantenimiento habitual se reconoce como gasto.|La excavadora cuesta $20 millones y el traslado inicial indispensable $1 millón. Se registra por $21 millones.|B96 B98 B97
-Debe y Haber|El Debe es la columna izquierda y el Haber la derecha. Cargar es registrar al Debe. Abonar es registrar al Haber.|Activos, costos y gastos aumentan al Debe. Pasivos, patrimonio e ingresos aumentan al Haber. Para disminuirlos se usa el lado opuesto.|Al recibir $600.000 de préstamo, Banco aumenta al Debe y Préstamos aumenta al Haber por el mismo monto.|B84 B86 B308 B309
-Saldo deudor y acreedor|Compara las sumas de una cuenta. Si domina el Debe, saldo deudor = Debe − Haber. Si domina el Haber, saldo acreedor = Haber − Debe.|Una cuenta saldada tiene totales iguales. Un saldo acreedor puede representar deuda, capital o ingreso según la cuenta.|Proveedores registra $900.000 al Haber y pagos por $350.000 al Debe. Su saldo acreedor es $550.000.|F11-2 F12-2
-Devengo y anticipos|El devengo reconoce un ingreso al ganarlo y un gasto al consumir el recurso. Anticipo pendiente = importe inicial − parte aplicada.|Pagar por cobertura futura crea un activo. Cobrar antes de cumplir un servicio crea un pasivo. Ambos disminuyen al cumplirse la prestación.|Un seguro de $120.000 cubre 12 meses uniformes. Tras dos meses se consumen $20.000 y quedan $100.000 de activo.|F15-2 F14-2 B103
-Partida doble|Cada operación se registra en dos o más cuentas. Total Debe = total Haber. Si falta un abono, se obtiene restando los demás abonos al total del Debe.|El orden de las filas es libre. Una suma equilibrada también puede ocultar una cuenta equivocada.|Los socios aportan $2 millones por banco. Se carga Banco y se abona Capital por $2 millones cada uno.|B405 F13-2 B406
-Asiento compuesto|Un asiento compuesto usa más de dos cuentas. En una compra mixta, pago inmediato = precio × porcentaje pagado y deuda = precio − pago inmediato.|La compra incorpora el bien por su costo completo. Pagar después al proveedor reduce la deuda sin volver a registrar el bien.|Por materiales de $500.000 se transfiere el 40 %. Debe en Materiales $500.000. Haber en Banco $200.000 y en Proveedores $300.000.|B110 B115 B127`,
-`Balance general|El balance muestra lo que la empresa controla (activo), lo que debe (pasivo) y lo que corresponde a sus dueños (patrimonio) en una fecha. Activo = pasivo + patrimonio.|El estado de resultados explica cuánto ganó o perdió la empresa durante un período. Las notas son aclaraciones sobre cómo se calcularon y presentaron las cifras.|Al cierre hay activos por $120 millones y patrimonio por $70 millones. El pasivo es $120 − $70 = $50 millones.|F16-2 B314 B149
-Activo corriente y no corriente|El ciclo normal es el tiempo que tarda la empresa en comprar, producir, vender y cobrar. El activo corriente incluye el efectivo disponible y bienes o derechos que se consumirán o convertirán en dinero en ese ciclo o dentro de doce meses.|Un equipo que se usará durante varios años es un activo no corriente. Activo total = activo corriente + activo no corriente.|Caja 5, clientes de corto plazo 8 y equipo 20, en millones. Activo corriente = 5 + 8 = 13. Activo total = 33.|B150 B340
-Vencimiento de las deudas|El pasivo corriente incluye obligaciones del ciclo normal o exigibles en los próximos 12 meses. Parte no corriente = deuda total − parte corriente.|Una deuda a cinco años puede tener cuotas corrientes. Revisa cuánto vence pronto y cuánto puede diferirse más de un año.|De $40 millones pendientes, vencen $9 millones en doce meses. Se presentan $9 millones corrientes y $31 millones no corrientes.|B152 B333
-Estado de resultados|El estado de resultados explica la ganancia o pérdida de un período. Los ingresos son lo ganado por ventas o servicios. El costo corresponde a lo vendido y los gastos incluyen administración y ventas. Resultado = ingresos − costos − gastos.|El devengo registra el ingreso cuando se gana y el gasto cuando se consume el recurso. La base de caja considera cuándo se cobra o paga.|Se presta un servicio a crédito por $500.000 con gastos de $200.000. Antes de impuestos se ganan $300.000 aunque el cliente pague después.|B315 B323 B166
-Inventario y costo de ventas|El inventario reúne los bienes disponibles para vender. Al venderlos, su costo pasa al resultado como costo de ventas. Sin otras salidas, costo vendido = inventario inicial + compras − inventario final.|El inventario final queda como activo. Para calcularlo, resta el costo vendido de los bienes disponibles, sin usar el precio de venta.|En millones, había 10 y se compraron 8. Si quedan 6, el costo de ventas es 10 + 8 − 6 = 12.|F23-2 B193
-Utilidad bruta|Mide el margen que dejan las ventas tras cubrir el costo de lo vendido. Utilidad bruta = ventas netas − costo de ventas. Las ventas netas ya descuentan devoluciones y rebajas.|El margen bruto todavía debe cubrir administración y ventas. La utilidad operacional incorpora esos gastos.|Ventas netas de $90 millones menos costo de ventas de $55 millones dejan $35 millones de utilidad bruta.|F17-2 B186
-Resultado operacional|Mide el desempeño de la actividad principal. En el esquema simple, resultado operacional = utilidad bruta − gastos de administración y ventas.|Los intereses de financiamiento se descuentan después. El pago del principal de un préstamo reduce una deuda, sin afectar el resultado.|La utilidad bruta es 35 millones. Administración consume 8 y ventas 2. El resultado operacional es 35 − 8 − 2 = 25 millones.|F18-2 B187
-Utilidad antes y después del impuesto|Resultado antes del impuesto = resultado operacional + otros ingresos − otros gastos, incluidos intereses. Utilidad neta = resultado antes del impuesto − gasto por impuesto.|El gasto tributario corresponde al período. El pago pendiente puede ser menor si hubo anticipos.|En millones, operación 25 + otros ingresos 2 − intereses 3 = 24 antes del impuesto. Si el gasto por impuesto es 6, la utilidad neta es 18.|F19-2 B356
-Depreciación y valor libro|Depreciar es distribuir el costo de un bien durante su vida útil. El residual es el valor que se espera recuperar al final. Cuota lineal anual = (costo − residual) ÷ años de uso.|La depreciación acumulada suma las cuotas ya reconocidas. El valor libro es el monto registrado que queda. Sin otras rebajas, valor libro = costo − depreciación acumulada.|Un equipo de $12 millones con residual de $2 millones y vida de 5 años consume $2 millones por año. Tras dos años vale en libros $8 millones.|F20-2 F21-2 B184
-Balance de ocho columnas|El balance de ocho columnas resume cada cuenta. Primero suma los dos lados, Debe y Haber. La diferencia es saldo deudor si gana el Debe y acreedor si gana el Haber. Estas sumas y saldos ocupan cuatro columnas.|Las cuatro columnas finales indican dónde va el saldo. Los recursos van a Activo y las deudas y el patrimonio a Pasivo y patrimonio. Los gastos y costos vendidos van a Pérdidas y los ingresos a Ganancias.|Ventas suma $20.000 al Debe y $90.000 al Haber. El saldo acreedor de $70.000 se presenta en Ganancias.|B192 B331
-Cierre y patrimonio final|Al cerrar el año, la ganancia aumenta el patrimonio y la pérdida lo reduce. Los aportes son recursos entregados por los dueños y los dividendos son ganancias repartidas entre ellos. Patrimonio final = inicial + aportes + resultado neto − dividendos.|Las cuentas de ingresos y gastos parten en cero el nuevo año. Los activos y las obligaciones pendientes conservan sus saldos.|En millones, patrimonio inicial 80 + aportes 10 − pérdida 4 − dividendos 6 = patrimonio final 80.|F22-2 B190 B158
-Ejercicio integral de estados financieros|Reconstruye cada saldo con las entradas y salidas. Calcula el resultado, incorpóralo al patrimonio y comprueba que activo = pasivo + patrimonio.|En una venta a crédito aumenta Clientes. El costo vendido reduce inventario. Solo el importe cobrado entra en Banco.|En millones, inventario inicial 10 financiado con capital 10. Se vende a crédito por 9 mercadería de costo 6. Sin otros gastos ni impuestos, utilidad 3. Activos = Clientes 9 + inventario 4 = 13. Patrimonio = 10 + 3 = 13.|B395 B396 B397 B398 B399 B400 B401`
-].map((block,m)=>block.split('\n').map((line,i)=>{
- const [title,definition,difference,example,ids]=line.split('|')
- return {id:'unit-'+m+'-'+i,title,definition,difference,example,questions:ids.split(' ')}
-}))
-
-function unitFor(q,oldSection){
- const m=q.m
- const exact=units[m].findIndex(l=>l.questions.includes(q.id))
- if(exact>=0)return exact
- if(q.formula!=null)return [1,8,2,3,5,7,9,9,3,2,2,8,8,10,9,9,0,5,6,7,8,8,10,4][q.formula]
- if(q.intro)return [[0,0,0,2,6,8,3,3,10,9],[0,1,2,3,4,5,5,7,7,10],[0,3,0,1,2,5,6,7,8,10]][m][+q.id.split('-')[1]]
- const focus=[
-  {'Resultado contable antes de impuesto':1,'Depreciación fiscal':5,'Depreciación acelerada':5,'Diferencia fiscal':5,'Exceso contable':4,'Gastos aceptados':4,'Anticipo mensual':8,'Base inversa':7,'Cálculo de impuesto':7,'Resultado neto':11,'Caso integrado':11,'Impuesto y saldo':11,'Conciliación de pauta':11},
-  {'Compra mixta':11,'Gasto mixto':11,'Débito':7,'Crédito contable':7,'Naturaleza del saldo':8,'Diario':10},
-  {'Inventario':4,'Resultado operacional':6,'Utilidad bruta':5,'Resultado antes de impuestos':7,'Resultado neto':7,'Intereses':7,'Ocho columnas':9,'Caso integrado':11}
- ][m][q.f?.split(' · ')[0]]
- if(focus!=null)return focus
- const specific={'Devengo del impuesto':10,'Año comercial':6,'Tasa de anticipo':8,'PPM':8,'Impuesto determinado':7,'Pago definitivo':10,'Gasto por impuesto corriente':10,'Activo':1,'Pasivo':2,'Patrimonio':3,'Ingreso':4,'Gasto':5,'Dividendo':5,'Saldo deudor':8,'Saldo acreedor':8,'Activo corriente':1,'Pasivo corriente':2,'Balance de ocho columnas':9}
- return specific[q.f]??[0,6,2,3,9,0,6,7,10,9,0,3,8,10,11][oldSection]??0
-}
 
 ;
 
@@ -4323,6 +4562,7 @@ function formulaFeedback(q,x){
 }
 
 function explainResponse(q,x){
+ if(q.criterion)return {mistake:q.errors[x],method:q.e,rule:q.criterion}
  if(q.intro)return {method:q.e}
  if(q.formula!=null)return formulaFeedback(q,x)
  let mistake=answerGap(q,x)
@@ -4445,7 +4685,7 @@ entry(6,'Reparto de utilidades','Se declaran dividendos exigibles por $3.000.000
 
 function explainLine([name,d,h]){
  const a=account(name)
- return classes[a.k]+' · '+(a.debit===!!d?'aumenta':'disminuye')+' al '+(d?'Debe':'Haber')
+ return classes[a.k]+' · '+a.desc+' · '+(a.debit===!!d?'aumenta':'disminuye')+' al '+(d?'Debe':'Haber')
 }
 function postingError(item,input){
  if(input.length!==item.rows.length)return 'Revisa el número de filas.'
@@ -4456,10 +4696,10 @@ function postingError(item,input){
  const prefix='Fila '+(i+1)+' · '
  if(!expected||used.has(key))return prefix+'Revisa la cuenta seleccionada y evita repetir cuentas.'
  used.add(key)
- if(kind!==classes[account(key).k])return prefix+'Revisa la clasificación de '+key+'.'
+ if(kind!==classes[account(key).k])return prefix+'Revisa la clasificación de '+key+'. '+account(key).desc+'.'
  const debit=number(d||'0'),credit=number(h||'0')
  if(!Number.isFinite(debit)||!Number.isFinite(credit)||debit<0||credit<0)return prefix+'Usa pesos enteros positivos.'
- if(!!debit!==!!expected[1]||!!credit!==!!expected[2])return prefix+'Revisa el lado del movimiento. Usa solo una columna para esta cuenta.'
+ if(!!debit!==!!expected[1]||!!credit!==!!expected[2])return prefix+'Revisa el lado del movimiento. '+key+' '+(account(key).debit===!!expected[1]?'aumenta':'disminuye')+' en esta operación. Las cuentas de este tipo aumentan al '+account(key).side+'. Usa una sola columna.'
  if(debit!==expected[1]||credit!==expected[2])return prefix+'El lado es correcto. Revisa el monto.'
  }
  return ''
@@ -4503,6 +4743,7 @@ sequence('Equipo listo para producir',contribution,equipment,11,installment,14)
 sequence('Empresa con utilidades retenidas previas suficientes',0,55,dividend,38,payroll)
 
 ;
+
 
 
 
@@ -4557,6 +4798,7 @@ function siteView(state,save,view){
  <p>Comprueba que la suma del Debe coincida con la del Haber. Revisa también el sentido de cada movimiento. CP significa corto plazo y LP, largo plazo.</p></details>
  <small>Casos independientes en pesos chilenos. Se omiten impuestos y descuentos de remuneraciones para aislar cada asiento.</small></div>`,2)
  const root=find('construction')
+ const updateTerms=mountGlossary(root,()=>find('mission').innerText)
 
  function chooseArea(i){
  filter=i
@@ -4657,6 +4899,7 @@ function siteView(state,save,view){
  ${show?stepsOf(item).map((step,i)=>(item.steps?`<h3>Asiento ${i+1}</h3><p>${step.prompt}</p>`:'')+answer(step,i)).join(''):form(item)}
  <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
  if(!show)bindForm(item)
+ updateTerms()
  find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} casos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
  }
  find('area').onchange=e=>chooseArea(+e.target.value)
@@ -4681,6 +4924,7 @@ function siteView(state,save,view){
 }
 
 ;
+
 
 
 
@@ -4726,7 +4970,9 @@ const progressByTopic=()=>pathProgress(state.results)
 const examReady=()=>progressByTopic().every(count=>count===9)
 const testName=r=>r.stage==null?title(r.level):stageName(r.stage)
 const title=n=>route[n]||'Test personalizado'
+let refreshTerms
 function view(html,learn=false){
+ refreshTerms=null
  $('#backCards').hidden=learn===-1||!!state.run
  $('[data-act="portal"]').disabled=!!state.run
  $('main').oninput=null
@@ -4898,9 +5144,13 @@ function showResult(r){
  ${errors.length?'<h2>Preguntas para revisar</h2>'+list(errors,i=>reviewItem(r,i)):'<h2 class="good">¡Todas correctas!</h2>'}
  ${correct.length?box('Ver respuestas correctas · '+correct.length,list(correct,i=>reviewItem(r,i))):''}
  <div class="row">${btn('custom','Configurar otro test','primary')}${btn('home','Volver a Test')}</div></div>`)
+ const review=$('main .read')
+ refreshTerms=mountGlossary(review,()=>review.innerText)
+ review.addEventListener('toggle',refreshTerms,true)
 }
 function explanation(q,x,ok){
  const info=explainResponse(q,x)
+ const criterion=units[q.m??lesson]?.[unitFor({...q,m:q.m??lesson},chapter({...q,m:q.m??lesson}))]?.criterion
  const part=(title,text)=>text?`<p class="copy"><b>${title}</b><br>${esc(text)}</p>`:''
  const error=!ok&&x!=null&&x!==''&&x!=='?'?info.mistake:''
  return `<aside class="reasoning">
@@ -4909,6 +5159,7 @@ function explanation(q,x,ok){
  ${part(q.t===0?'Por qué':'Cómo se resuelve',info.method)}
  ${part('Ejemplo',info.example)}
  ${part('Para recordar',info.rule)}
+ ${!ok&&criterion!==info.rule?part('Cómo decidir',criterion):''}
  </aside>`
 }
 function solution(q,x,ok){
@@ -4972,7 +5223,7 @@ function openLesson(m,focus){
  <h1>${esc(u.title)}</h1>
  <section class="short-unit">
  <h2>Definición</h2>${lessonParagraphs(u.definition)}
- <h2>Diferencias</h2>${lessonParagraphs(u.difference)}
+ <h2>Diferencias</h2>${lessonParagraphs(u.difference)}<p class="criterion"><b>Cómo decidir</b><br>${esc(u.criterion)}</p>
  <h2>Ejemplo resuelto</h2>${lessonParagraphs(u.example)}
  <h2>Practica tú</h2>
  ${pos===0?categoryExercise():''}<div id="slot0"></div>
@@ -4981,13 +5232,16 @@ function openLesson(m,focus){
  ${btn('read:'+activeUnit,done?'✓ Leído':'Marcar leído')}
  ${number<12?btn('unit:'+(pos+1),'Siguiente →','primary'):btn('learn','Volver a materias →','primary')}</div>
  ${box('Material de consulta · Lecturas ampliadas',list(lessons.slice(5*m,5*m+5),(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),reading(l.body)+cards(m*5+i)+lessonGuide(m*5+i))))}
- ${m===1?box('Diccionario · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
+ ${m===1?box('Catálogo · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
  <section><h2>Laboratorio</h2><p>Corrige al momento. La práctica asistida queda fuera de las notas.</p><div class="row">
  ${m===1?btn('lab:basic','Activo, pasivo y patrimonio')+btn('lab:class','Clasificar')+btn('lab:nature','Saldos y presentación')+btn('lab:guided','Asiento guiado')+btn('lab:entry','Debe y Haber'):btn('lab:calc','Nuevo ejercicio')}
  ${m===2?btn('lab:columns','Ocho columnas')+btn('lab:classified','Balance clasificado')+btn('lab:income','Estado de resultados'):''}
  ${btn('lab:case','Caso integrado')}${btn('lab:all','Práctica mixta')}</div><div id="slot5"></div></section></div>`,true)
  $('#unitIndex').onchange=e=>openLesson(m,+e.target.value)
- if(pos!==0)nextPractice('unit',0,true)
+ nextPractice('unit',0,true)
+ const article=$('main .read')
+ refreshTerms=mountGlossary(article,()=>[u.title,$('.short-unit').innerText,$('#slot5').innerText,...all('.read>details[open]').map(el=>el.innerText)].join(' '))
+ article.addEventListener('toggle',refreshTerms,true)
  if($('#search')){
  const search=()=>{$('#dict').innerHTML=list(accounts.filter(a=>a.name.toLowerCase().includes($('#search').value.toLowerCase())),a=>`<div class="item"><b>${a.name}</b> · ${classes[a.k]} · ${a.sub}<p>${a.desc}. ${a.report} · aumenta al ${a.side}.</p><small>Ejemplo: un aumento de $1.000 se registra al ${a.side}. Al disminuir, usa el lado contrario.</small></div>`)}
  $('#search').oninput=search;search()
@@ -5026,6 +5280,7 @@ function renderLab(){
  $('#slot'+slot).innerHTML=`<aside>${cap('Práctica · '+esc(q.f))}<p>${esc(q.p)}</p>
  ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q,lab.x,lab.ok)}${practiceMode==='unit'||target===activeUnit?'':btn('unit:'+(lesson*12+target),'Repasar · '+units[lesson][target].title)} ${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
  if(!done)bind('#practice',x=>lab.x=x)
+ refreshTerms?.()
 }
 function restore(e){
  const file=e.target.files[0]

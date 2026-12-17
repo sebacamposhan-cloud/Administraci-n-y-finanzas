@@ -1,3 +1,4 @@
+import {mountGlossary} from './glossary.js'
 import {stations,journalCases,explainLine,postingError} from "./simulation.js"
 import {fmt,number,classes,canonical} from "./ledger.js"
 
@@ -52,6 +53,7 @@ export function siteView(state,save,view){
  <p>Comprueba que la suma del Debe coincida con la del Haber. Revisa también el sentido de cada movimiento. CP significa corto plazo y LP, largo plazo.</p></details>
  <small>Casos independientes en pesos chilenos. Se omiten impuestos y descuentos de remuneraciones para aislar cada asiento.</small></div>`,2)
  const root=find('construction')
+ const updateTerms=mountGlossary(root,()=>find('mission').innerText)
 
  function chooseArea(i){
  filter=i
@@ -152,6 +154,7 @@ export function siteView(state,save,view){
  ${show?stepsOf(item).map((step,i)=>(item.steps?`<h3>Asiento ${i+1}</h3><p>${step.prompt}</p>`:'')+answer(step,i)).join(''):form(item)}
  <div class="row step-footer"><button data-post="prev" ${pos===0?'disabled':''}>← Anterior</button>${show?'<button data-post="try">Intentar de nuevo</button>':''}<button data-post="next">${pos===ids.length-1?'Volver al primero ↻':'Siguiente →'}</button></div>`
  if(!show)bindForm(item)
+ updateTerms()
  find('tally').innerHTML=`<small>${progress.solved.length} de ${journalCases.length} casos resueltos en práctica</small><progress max="${journalCases.length}" value="${progress.solved.length}"></progress>`
  }
  find('area').onchange=e=>chooseArea(+e.target.value)

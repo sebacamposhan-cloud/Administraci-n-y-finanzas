@@ -1,3 +1,4 @@
+import {mountGlossary} from './glossary.js'
 import {units,unitFor} from './short-lessons.js'
 import {paths,pathProgress,stageName,stageQuestions} from './paths.js'
 import {explainResponse} from './feedback.js'
@@ -43,7 +44,9 @@ const progressByTopic=()=>pathProgress(state.results)
 const examReady=()=>progressByTopic().every(count=>count===9)
 const testName=r=>r.stage==null?title(r.level):stageName(r.stage)
 const title=n=>route[n]||'Test personalizado'
+let refreshTerms
 function view(html,learn=false){
+ refreshTerms=null
  $('#backCards').hidden=learn===-1||!!state.run
  $('[data-act="portal"]').disabled=!!state.run
  $('main').oninput=null
@@ -215,9 +218,13 @@ function showResult(r){
  ${errors.length?'<h2>Preguntas para revisar</h2>'+list(errors,i=>reviewItem(r,i)):'<h2 class="good">¡Todas correctas!</h2>'}
  ${correct.length?box('Ver respuestas correctas · '+correct.length,list(correct,i=>reviewItem(r,i))):''}
  <div class="row">${btn('custom','Configurar otro test','primary')}${btn('home','Volver a Test')}</div></div>`)
+ const review=$('main .read')
+ refreshTerms=mountGlossary(review,()=>review.innerText)
+ review.addEventListener('toggle',refreshTerms,true)
 }
 function explanation(q,x,ok){
  const info=explainResponse(q,x)
+ const criterion=units[q.m??lesson]?.[unitFor({...q,m:q.m??lesson},chapter({...q,m:q.m??lesson}))]?.criterion
  const part=(title,text)=>text?`<p class="copy"><b>${title}</b><br>${esc(text)}</p>`:''
  const error=!ok&&x!=null&&x!==''&&x!=='?'?info.mistake:''
  return `<aside class="reasoning">
@@ -226,6 +233,7 @@ function explanation(q,x,ok){
  ${part(q.t===0?'Por qué':'Cómo se resuelve',info.method)}
  ${part('Ejemplo',info.example)}
  ${part('Para recordar',info.rule)}
+ ${!ok&&criterion!==info.rule?part('Cómo decidir',criterion):''}
  </aside>`
 }
 function solution(q,x,ok){
@@ -289,7 +297,7 @@ function openLesson(m,focus){
  <h1>${esc(u.title)}</h1>
  <section class="short-unit">
  <h2>Definición</h2>${lessonParagraphs(u.definition)}
- <h2>Diferencias</h2>${lessonParagraphs(u.difference)}
+ <h2>Diferencias</h2>${lessonParagraphs(u.difference)}<p class="criterion"><b>Cómo decidir</b><br>${esc(u.criterion)}</p>
  <h2>Ejemplo resuelto</h2>${lessonParagraphs(u.example)}
  <h2>Practica tú</h2>
  ${pos===0?categoryExercise():''}<div id="slot0"></div>
@@ -298,13 +306,16 @@ function openLesson(m,focus){
  ${btn('read:'+activeUnit,done?'✓ Leído':'Marcar leído')}
  ${number<12?btn('unit:'+(pos+1),'Siguiente →','primary'):btn('learn','Volver a materias →','primary')}</div>
  ${box('Material de consulta · Lecturas ampliadas',list(lessons.slice(5*m,5*m+5),(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),reading(l.body)+cards(m*5+i)+lessonGuide(m*5+i))))}
- ${m===1?box('Diccionario · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
+ ${m===1?box('Catálogo · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
  <section><h2>Laboratorio</h2><p>Corrige al momento. La práctica asistida queda fuera de las notas.</p><div class="row">
  ${m===1?btn('lab:basic','Activo, pasivo y patrimonio')+btn('lab:class','Clasificar')+btn('lab:nature','Saldos y presentación')+btn('lab:guided','Asiento guiado')+btn('lab:entry','Debe y Haber'):btn('lab:calc','Nuevo ejercicio')}
  ${m===2?btn('lab:columns','Ocho columnas')+btn('lab:classified','Balance clasificado')+btn('lab:income','Estado de resultados'):''}
  ${btn('lab:case','Caso integrado')}${btn('lab:all','Práctica mixta')}</div><div id="slot5"></div></section></div>`,true)
  $('#unitIndex').onchange=e=>openLesson(m,+e.target.value)
- if(pos!==0)nextPractice('unit',0,true)
+ nextPractice('unit',0,true)
+ const article=$('main .read')
+ refreshTerms=mountGlossary(article,()=>[u.title,$('.short-unit').innerText,$('#slot5').innerText,...all('.read>details[open]').map(el=>el.innerText)].join(' '))
+ article.addEventListener('toggle',refreshTerms,true)
  if($('#search')){
  const search=()=>{$('#dict').innerHTML=list(accounts.filter(a=>a.name.toLowerCase().includes($('#search').value.toLowerCase())),a=>`<div class="item"><b>${a.name}</b> · ${classes[a.k]} · ${a.sub}<p>${a.desc}. ${a.report} · aumenta al ${a.side}.</p><small>Ejemplo: un aumento de $1.000 se registra al ${a.side}. Al disminuir, usa el lado contrario.</small></div>`)}
  $('#search').oninput=search;search()
@@ -343,6 +354,7 @@ function renderLab(){
  $('#slot'+slot).innerHTML=`<aside>${cap('Práctica · '+esc(q.f))}<p>${esc(q.p)}</p>
  ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q,lab.x,lab.ok)}${practiceMode==='unit'||target===activeUnit?'':btn('unit:'+(lesson*12+target),'Repasar · '+units[lesson][target].title)} ${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
  if(!done)bind('#practice',x=>lab.x=x)
+ refreshTerms?.()
 }
 function restore(e){
  const file=e.target.files[0]

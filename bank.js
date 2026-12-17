@@ -1,3 +1,5 @@
+import {units} from './short-lessons.js'
+import {decisions} from './decisions.js'
 import {theoryQuestion} from './theory.js'
 import {formulaItems} from './formulas.js'
 import {transfer} from './transfer.js'
@@ -132,7 +134,7 @@ const recon=[
  ['Margen bruto',250,'400 de ventas − 150 de costo'],
  ['Resultado antes de amortización e IDPC',182,'405 − 150 − 70 − 3'],
  ['Resultado financiero antes de IDPC',172,'182 − 10 de amortización'],
- ['Agregado por el gasto que la pauta marca como no deducible',3,'El gasto ya redujo la utilidad contable'],
+ ['Monto a reincorporar por el gasto no deducible',3,'El gasto redujo la utilidad en 3. Como la ley impide esa rebaja, hay que devolver a la base los 3'],
  ['Base fiscal corregida',175,'172 + 3, sin otras diferencias'],
  ['Impuesto según la fórmula original, antes de corregir',43,'172 × 25%'],
  ['IDPC tras el agregado',43.75,'175 × 25%'],
@@ -143,7 +145,7 @@ const recon=[
  ['Base si la amortización admitida fuera solo 6',179,'172 + 3 + 4'],
  ['Saldo por pagar si ya se anticiparon 20',23.75,'43,75 − 20']
 ]
-for(const [label,v,e] of recon)add(0,2,'Conciliación de pauta',2,ay,{p:'Datos en millones: ventas 400, rendimientos afectos 5, costo 150, administración 70, gasto adicional 3 no deducible sujeto a agregado, amortización contable y fiscal 10. Tasa supuesta 25%. La fórmula original omite el agregado. Responde en pesos. '+label+'.',v:v*1e6,e:e+' millones. En pesos: '+fmt(v*1e6)})
+for(const [label,v,e] of recon)add(0,2,'Conciliación de pauta',2,ay,{p:'Datos en millones: ventas 400, rendimientos afectos 5, costo 150, administración 70, gasto adicional de 3 registrado en contabilidad que la ley no permite rebajar, amortización contable y fiscal 10. Tasa supuesta 25%. El cálculo inicial aplicó la tasa a la utilidad contable sin ajustes. Responde en pesos. '+label+'.',v:v*1e6,e:e+' millones. En pesos: '+fmt(v*1e6)})
 for(const [f,v,e] of [
  ['Ventas totales',45,'15 + 30'],['Costo de ventas',27,'9 + 18'],['Margen bruto',18,'45 − 27'],['Clientes pendientes',10,'30 − 20'],['Existencias finales',3,'20 + 10 − 27'],['Saldo del banco',105,'100 − 20 + 15 + 20 − 10'],['Total de activos',138,'105 + 20 + 3 + 10'],['Patrimonio final',138,'100 + 20 + 18'],['Activo corriente',118,'105 + 3 + 10'],['Stock inicial mínimo para evitar saldo final negativo',17,'27 − 10']
 ])add(2,2,'Reconstruir balance',2,'Pauta Examen AyF · P2 filas 2–40 · stock inicial añadido y cifras adaptadas',{p:'Aportes: banco 100 y mercaderías 20. Compra mobiliario de uso por 20 vía banco. Vende por 15 al contado depositado y 30 a crédito, con costos 9 y 18. Cobra 20 por banco y compra stock por 10 vía banco. Sin otros movimientos. Cifras en miles, responde en pesos. '+f+'.',v:1000*v,e:e+' miles = '+fmt(1000*v)})
@@ -187,3 +189,5 @@ export function worksheet(mode,s){
  return {p,source,f:'Estado de resultados',fields:['Ventas','Costo de ventas','Utilidad bruta','Resultado operacional','Resultado antes de impuestos','Utilidad neta'],v:[sales,cost,sales-cost,sales-cost-admin,sales-cost-admin-interest,profit],e:'A ventas descuenta primero el costo, después arriendo, intereses y finalmente el gasto de impuesto. No vuelvas a descontar el pasivo por impuesto ni la depreciación acumulada.'}
 }
 for(const q of formulaItems())(q.reserved?reserve:bank).push(q)
+
+for(const q of decisions)bank.push({...q,f:'Decisión · '+units[q.m][q.unit].title})

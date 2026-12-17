@@ -266,7 +266,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "Un gasto contable no aceptado redujo el resultado y el enunciado exige agregarlo. ¿Qué haces?",
+  "prompt": "El gasto familiar de un socio redujo la utilidad de la empresa. La ley no permite esa rebaja. ¿Cómo corriges la base del IDPC?",
   "options": [
    "Sumarlo al impuesto directamente",
    "Restarlo de nuevo",
@@ -287,7 +287,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "Una deducción tributaria autorizada todavía no se ha reflejado en el resultado contable. ¿Qué haces?",
+  "prompt": "La empresa incluyó en su utilidad una renta que por ley debe excluir de la base del IDPC. ¿Cómo tratas esa renta?",
   "options": [
    "Sumarla a ventas",
    "Sumarla a la base",
@@ -295,7 +295,7 @@ export const legacy = [
    "Restarla al calcular la base"
   ],
   "correctIndex": 3,
-  "explanation": "La deducción disminuye la base cuando procede.",
+  "explanation": "Ese ingreso elevó la utilidad contable. Restarlo evita que la tasa se aplique a un monto excluido por ley.",
   "sourceIds": [
    "T2",
    "T4",
@@ -371,7 +371,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "Si un gasto aceptado ya está descontado del resultado contable, ¿qué haces en un caso sin diferencias tributarias?",
+  "prompt": "El sueldo del administrador cumple los requisitos para deducirse y ya redujo la utilidad por el mismo monto. ¿Qué haces al calcular la RLI?",
   "options": [
    "Lo descuentas dos veces",
    "Lo tratas como capital",
