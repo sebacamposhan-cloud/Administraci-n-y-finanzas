@@ -28,7 +28,7 @@ export const formulas=[
  ({section,name,rule,inverse,condition,wrong:[w1,w2,w3],scenario,amounts,result,work,tip,id}))
 
 // La reserva cambia la incógnita. El caso y las cifras quedan fuera de las fichas.
-const reverseCases=[
+export const reverseCases=[
  ['Resultado 32, costos 40 y gastos 9. Reconstruye ingresos.',81,'32 + 40 + 9','Resultado − costos − gastos','Resultado + costos − gastos'],
  ['PPM 6 a una tasa de anticipo del 3%. Recupera la base mensual.',200,'6 ÷ 0,03','Anticipo × tasa','Anticipo − tasa'],
  ['RLI 48, resultado 41 y deducciones 8. Determina los agregados.',15,'48 − 41 + 8','RLI − resultado − deducciones','Resultado − RLI + deducciones'],

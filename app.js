@@ -1,3 +1,4 @@
+import {explainResponse} from './feedback.js'
 import {journalCases} from './simulation.js'
 import {portalCards,siteView,symbols} from './site-ui.js'
 import {formulas,examples} from './formulas.js'
@@ -179,8 +180,8 @@ function reviewItem(r,i){
  <h3 class="copy">${esc(q.p)}</h3>
  ${row.ok?'':`<p class="copy"><b>Tu respuesta</b><br>${esc(showValue(q,r.answers[i]))}</p>`}
  <p class="good copy"><b>Respuesta correcta</b><br>${esc(showValue(q,q.v))}</p>
- <aside><b>Por qué</b><p class="copy">${esc(q.e)}</p></aside>
- ${box('Fuente y lectura relacionada',`<p>${esc(q.source)}</p>${btn('study:'+chapter(q),course[chapter(q)][0])}`)}
+ ${explanation(q,r.answers[i],row.ok)}
+ ${btn('study:'+chapter(q),'Repasar la lección')}
  </section>`
 }
 function showResult(r){
@@ -197,7 +198,21 @@ function showResult(r){
  ${correct.length?box('Ver respuestas correctas · '+correct.length,list(correct,i=>reviewItem(r,i))):''}
  <div class="row">${btn('custom','Configurar otro test','primary')}${btn('home','Volver a Test')}</div></div>`)
 }
-function solution(q){return `<aside><b class="good copy">${esc(showValue(q,q.v))}</b><p class="copy">${esc(q.e)}</p><small>${esc(q.source)}</small></aside>`}
+function explanation(q,x,ok){
+ const info=explainResponse(q,x)
+ const part=(title,text)=>text?`<p class="copy"><b>${title}</b><br>${esc(text)}</p>`:''
+ const error=!ok&&x!=null&&x!==''&&x!=='?'?info.mistake:''
+ return `<aside class="reasoning">
+ ${part('¿Dónde está el error?',error)}
+ ${part('El concepto',info.concept)}
+ ${part(q.t===0?'Por qué':'Cómo se resuelve',info.method)}
+ ${part('Ejemplo',info.example)}
+ ${part('Para recordar',info.rule)}
+ </aside>`
+}
+function solution(q,x,ok){
+ return `<p class="good copy"><b>Respuesta correcta</b><br>${esc(showValue(q,q.v))}</p>${explanation(q,x,ok)}`
+}
 function learn(){
  view(`${cap('Biblioteca / 03 materias')}<h1>Lecciones</h1><p>Orden sugerido: cuentas → estados financieros → impuesto. Practica junto a cada explicación.</p>
  <div class="trio">${list(topics,(t,m)=>`<section>${cap('0'+(m+1))}<h2>${t}</h2><p>${['Base imponible, ajustes, tasas y depreciación tributaria.','Diccionario, clasificación y laboratorio de asientos.','Balance clasificado, cierre y estados conectados.'][m]}</p>
@@ -285,7 +300,7 @@ function renderLab(){
  const {q,slot,x,done}=lab
  const target=chapter({...q,m:lesson})
  $('#slot'+slot).innerHTML=`<aside>${cap('Práctica · '+esc(q.f))}<p>${esc(q.p)}</p>
- ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q)}${target===lesson*5+slot?'':btn('study:'+target,'Repasar · '+course[target][0])} ${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
+ ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q,lab.x,lab.ok)}${target===lesson*5+slot?'':btn('study:'+target,'Repasar · '+course[target][0])} ${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
  if(!done)bind('#practice',x=>lab.x=x)
 }
 function restore(e){
