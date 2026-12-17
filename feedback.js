@@ -1,7 +1,7 @@
 import {formulas,examples,reverseCases} from './formulas.js'
 import {chapter} from './course.js'
 import {fmt,number,classes,account,canonical} from './ledger.js'
-import {theoryPairs} from './theory.js'
+import {explainLine} from './simulation.js'
 import {concepts} from './concepts.js'
 
 // Concepto y explicación de cada alternativa incorrecta, según el orden de la ficha.
@@ -52,6 +52,64 @@ const taxBridge={
  example:'Si la utilidad es $1.000.000 y hay una deducción de $200.000, la RLI queda en $800.000. Al 25 % supuesto, el IDPC es $200.000. Con $50.000 ya anticipados quedan $150.000 por pagar.',
  rule:'La deducción se resta antes de aplicar la tasa. El PPM se descuenta después de calcular el impuesto.'
 }
+// Fundamento común al caso de aplicación y a su variante de examen.
+// La clave es el concepto, no la posición de la respuesta en pantalla.
+export const appliedReasons={
+ 'Renta generada':'La empresa ya obtuvo la utilidad. Reinvertirla cambia su destino, pero por sí solo no reduce la base del IDPC en el régimen general.',
+ 'Retiro efectivo':'La empresa ganó el dinero antes. El hecho que se pregunta ahora es la entrega de parte de esas ganancias al dueño.',
+ 'PPM':'Son anticipos que se acumulan durante el año. Al cierre se comparan con el impuesto determinado para saber cuánto falta o sobra.',
+ 'Saldo a favor':'Si se adelantaron $120 y se debían $100, los $20 de exceso quedan a favor de la empresa.',
+ 'Impuesto por pagar':'La empresa todavía debe al fisco la parte que los anticipos y créditos no alcanzaron a cubrir. Esa obligación es un pasivo.',
+ 'Devengo del impuesto':'Se reconoce la obligación al generarse y se cancela la deuda cuando se paga.',
+ 'Año comercial':'Fíjate en el período en que se ganó la renta. La declaración anual habitual se presenta al año siguiente, llamado año tributario.',
+ 'Tasa de anticipo':'La pista es que se aplica sobre los ingresos del mes para adelantar dinero. La tasa anual se aplica sobre la renta afecta.',
+ 'Tasa de IDPC':'Este porcentaje convierte la base anual afecta en impuesto. Los anticipos se descuentan después.',
+ 'Impuesto determinado':'Al multiplicar la base positiva por la tasa anual se obtiene el impuesto del ejercicio. Todavía falta restar los anticipos para conocer el saldo.',
+ 'Agregado':'El gasto ya hizo bajar la utilidad. Para impedir que también rebaje el impuesto, se suma una sola vez el importe rechazado al calcular la base.',
+ 'Deducción':'El ingreso ya hizo subir la utilidad. Si la ley lo excluye de la base, hay que restarlo una vez. Con utilidad de $100 que incluye $15 excluidos, la base queda en $85 sin otros ajustes.',
+ 'Resultado contable antes de impuesto':'El estado de resultados muestra la ganancia o pérdida antes de impuestos. Se parte de esa cifra con su signo y luego se hacen los ajustes tributarios.',
+ 'RLI':'Una vez sumados los agregados y restadas las deducciones ya se tiene la renta tributaria. Falta aplicar la tasa si la base es positiva.',
+ 'Diferencia tributaria':'Compara lo descontado en los libros con lo admitido por la ley. Si se descontaron $10 y solo se admiten $6, hay que sumar $4. Si se admiten $14, se restan $4.',
+ 'Conciliación tributaria':'Hay que explicar cada cambio desde la utilidad contable hasta la renta imponible. Para ello se identifican y cuantifican los agregados y las deducciones.',
+ 'Pago definitivo':'La deuda ya estaba registrada. Al transferir el saldo disminuyen Banco y el impuesto por pagar. El gasto se reconoció antes.',
+ 'Gasto por impuesto corriente':'El estado de resultados recoge el impuesto del período. Se carga el gasto al Debe y se abona la obligación al Haber.',
+ 'Activo':'La empresa controla el uso del recurso y espera obtener beneficios de él. También un derecho sin forma física puede ser un activo.',
+ 'Pasivo':'La empresa ya recibió algo y quedó obligada a entregar dinero, bienes o servicios. Esa obligación existe aunque aún no venza.',
+ 'Patrimonio':'Si se usan recursos para pagar todas las deudas, el remanente corresponde a los propietarios. Por eso se calcula activo menos pasivo.',
+ 'Ingreso':'El servicio ya se prestó. La empresa ganó el precio y puede reconocerlo aunque el cliente pague después.',
+ 'Gasto':'El recurso se consumió en la administración de este período y ya no queda un derecho a usarlo en el futuro.',
+ 'Dividendo':'La junta distribuye ganancias ya obtenidas. Disminuye el patrimonio y se crea una deuda con los accionistas hasta el pago.',
+ 'Débito':'Un cargo al Debe aumenta un activo como Caja o reduce una deuda. El efecto depende de la clase de cuenta.',
+ 'Crédito contable':'Un abono al Haber aumenta un pasivo o reduce un activo como Caja. La palabra crédito aquí indica el lado del asiento.',
+ 'Saldo deudor':'El Debe supera al Haber. Al restar los abonos de los cargos queda una diferencia a la izquierda.',
+ 'Saldo acreedor':'El Haber supera al Debe. Al restar los cargos de los abonos queda una diferencia a la derecha.',
+ 'Costo histórico':'El punto de partida es el precio de adquisición más lo necesario para dejar el equipo operativo. Una cotización posterior no modifica por sí sola ese costo.',
+ 'Inventario':'La empresa compró el bien para venderlo dentro de su giro. El destino del bien permite distinguirlo de un equipo para uso propio.',
+ 'Propiedades, planta y equipo':'El bien físico se mantendrá en uso durante varios períodos para operar la empresa.',
+ 'Costo directamente atribuible':'Sin ese desembolso inicial el equipo no estaría en condiciones de funcionar donde se necesita. Por eso forma parte del costo del activo.',
+ 'Cuenta temporal':'Al cierre, el saldo pasa al resultado del ejercicio. El período siguiente debe medir únicamente los ingresos y gastos de ese nuevo período.',
+ 'Devengo':'Identifica cuándo se hizo el trabajo. Ese período recibe el ingreso o el gasto aunque el dinero o la factura lleguen en otra fecha.',
+ 'Pago anticipado':'La empresa entregó dinero y conserva el derecho a recibir el servicio. Ese activo pasa a gasto a medida que se consume.',
+ 'Cobro anticipado':'La empresa recibió dinero y quedó obligada a cumplir. Primero registra un pasivo y reconoce el ingreso al prestar el servicio.',
+ 'Balance':'Se necesitan los saldos que existen en una fecha concreta. El balance reúne los recursos, las obligaciones y el patrimonio a esa fecha.',
+ 'Estado de resultados':'Se busca explicar qué se ganó y qué se consumió entre dos fechas. La diferencia determina la utilidad o la pérdida.',
+ 'Notas':'El estado principal resume importes. Las notas que lo acompañan detallan su composición y los criterios usados para medirlos.',
+ 'Activo corriente':'Se incluye lo que se espera vender o consumir dentro del ciclo normal, aunque dure más de un año. También se incluye lo cobrable en los próximos doce meses.',
+ 'Pasivo corriente':'Se debe pagar dentro del ciclo normal o en los próximos doce meses sin poder aplazarlo. Se separa de la deuda de largo plazo.',
+ 'Utilidades retenidas':'La parte de las ganancias que no se reparte permanece en el patrimonio. Puede estar invertida en bienes o derechos de cobro.',
+ 'Ecuación patrimonial':'Cada peso de activo se financia con deuda o con patrimonio. Si la deuda se convierte en capital, baja un componente y sube el otro por igual.',
+ 'Cierre':'Se traspasan los ingresos y gastos al resultado del período. Así las cuentas temporales empiezan el nuevo año en cero.',
+ 'Balance de ocho columnas':'Hay cuatro pares de columnas. Sumas, saldos, cuentas de balance y cuentas de resultado. Así se sigue cada cuenta hasta su destino.',
+ 'Depreciación del ejercicio':'Se pide solo el consumo del período. Por ejemplo, con una cuota anual de $120 y uso uniforme, un trimestre consume $30.',
+ 'Depreciación acumulada':'Para determinar el valor libro hay que descontar todo el desgaste reconocido hasta la fecha, incluidas las cuotas de años anteriores.',
+ 'Base de caja':'El registro espera a que entre el dinero. Bajo devengo, la entrega del bien o del servicio permitiría reconocer el ingreso antes del cobro.',
+ 'Ingreso a crédito':'La entrega ya se cumplió. Se registra un ingreso y un derecho a cobrar en Clientes. Cuando se cobre solo cambiará la composición del activo.',
+ 'Gasto pendiente de pago':'El servicio ya se consumió. Se reconoce un gasto y una deuda que quedará pendiente hasta el pago.',
+ 'Gasto pagado al contado':'El servicio se consumió y se pagó a la vez. Se reconoce el gasto y disminuye el dinero disponible.',
+ 'Ingreso al contado':'Se completó la prestación y se recibió el dinero al mismo tiempo. Aumentan el disponible y el ingreso.',
+ 'Entidad separada':'Los recursos y las obligaciones del negocio se distinguen de los personales del dueño. Sus consumos privados no son gastos de la empresa.',
+ 'Medición al costo':'El bien se reconoce inicialmente por el precio acordado más los desembolsos necesarios para dejarlo listo. Una rebaja frente al precio de lista no genera una ganancia al comprar.'
+}
 function answerGap(q,x){
  if(q.fields&&Array.isArray(x)){
  const errors=q.fields.flatMap((field,i)=>number(x[i])===q.v[i]?[]:[field+' debería ser '+fmt(q.v[i])])
@@ -100,11 +158,21 @@ function formulaFeedback(q,x){
 }
 
 export function explainResponse(q,x){
+ if(q.archived)return {method:q.e}
  if(q.criterion)return {mistake:q.errors[x],method:q.e,rule:q.criterion}
  if(q.intro)return {method:q.e}
+ if(Array.isArray(q.v)&&!q.fields)return {mistake:answerGap(q,x),method:q.v.map(row=>row[0]+' · '+explainLine(row)).join('\n'),rule:'Comprueba que las dos columnas sumen '+fmt(q.v.reduce((sum,row)=>sum+row[1],0))+'. El orden de las filas es libre.'}
  if(q.formula!=null)return formulaFeedback(q,x)
  let mistake=answerGap(q,x)
  const section=chapter(q)
+ if(q.f==='Clasificación aplicada'){
+ const meaning={'Activo':'un recurso controlado','Pasivo':'una obligación con terceros','Patrimonio':'la participación de los propietarios','Ingreso':'un importe ganado','Costo':'un consumo vinculado a lo vendido','Gasto':'un consumo del período','Correctora':'una rebaja del valor de un activo'}
+ const key=v=>v?.split(' ')[0]
+ if(meaning[key(x)]&&x!==q.v){
+ mistake=key(x)===key(q.v)?'La clase es correcta. Revisa el plazo y el ciclo normal de la empresa.':'Elegiste '+x+', que representa '+meaning[key(x)]+'. Aquí se identifica '+meaning[key(q.v)]+'.'
+ }
+ return {mistake,method:q.e}
+ }
  const topic=concepts[q.m]?.find(c=>c[1]===q.f)
  const chosen=concepts[q.m]?.find(c=>c[1]===x||c[2]===x)
  if(chosen&&chosen!==topic&&x!==q.v)mistake=taxDefinitions[chosen[1]]??(chosen[1]+' · '+chosen[2]+'.')
@@ -112,12 +180,11 @@ export function explainResponse(q,x){
  const why={'Un PPM imputable':'El anticipo que elegiste reduce lo que queda por pagar. La base ya se calculó antes de usarlo.','Una deducción tributaria procedente':'Esa rebaja modifica la renta afecta antes de calcular el impuesto. Aquí se pide descontar dinero ya pagado.','Un retiro de utilidades':'Un retiro distribuye ganancias a los socios. No constituye un gasto deducible ni un anticipo al fisco.','Una amortización de capital de un préstamo':'Devolver capital cancela una deuda con el banco. No reduce la renta ni adelanta impuestos.'}
  return {...taxBridge,mistake:x===q.v?'':why[x],method:q.e}
  }
- if(q.f==='Devengo del impuesto'){
+ if(q.f==='Devengo del impuesto'&&q.t===0){
  return {mistake:x&&x!=='?'&&x!==q.v?'La fecha elegida no corresponde al hecho preguntado. Identifica si se pide reconocer el gasto o registrar la salida de dinero.':'',concept:'Devengar el impuesto significa reconocer el gasto en el ejercicio que generó la obligación, aunque el dinero salga después.',method:q.e,example:'Si en diciembre se generan $250.000 de impuesto sin anticipos, se reconoce ese gasto y una deuda de $250.000. En abril se cancela la deuda contra Banco. El gasto ya se registró en diciembre.',rule:'El gasto sigue a la obligación. Banco sigue al pago.'}
  }
- if(topic&&q.t===1){
- const method=theoryPairs[q.m][concepts[q.m].indexOf(topic)][6]
- return {mistake,concept:taxDefinitions[q.f]??topic[1]+' · '+topic[2]+'.',method,rule:memoryRules[section]}
+ if(q.application&&appliedReasons[q.f]){
+ return {mistake,method:appliedReasons[q.f]}
  }
  if(q.m===0&&taxDefinitions[q.f]){
  const exampleId={'Tasa de anticipo':1,'PPM':1,'Tasa de IDPC':5,'Agregado':2,'Deducción':2,'Conciliación tributaria':2,'Impuesto por pagar':6,'Saldo a favor':7,'Impuesto determinado':5,'Diferencia tributaria':4}[q.f]

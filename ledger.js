@@ -60,18 +60,40 @@ post('Se cobra a clientes por banco $@.','Banco','Clientes','Cobro')
 post('Se recibe anticipo por banco para obra del próximo mes por $@.','Banco','Anticipos de clientes CP','Anticipo')
 post('El banco deposita préstamo a 6 meses por $@.','Banco','Préstamos CP','Financiamiento')
 export function number(x){
- const s=String(x??'').trim().replace(/^\$\s*/,'')
+ const s=String(x??'').trim().replace(/^−/,'-').replace(/^(-?)\$\s*/,'$1')
  return /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(s)?Number(s.replaceAll('.','')):NaN
 }
+// El estado de una respuesta se calcula sin revelar si es correcta.
+const emptyCell=x=>x==null||String(x).trim()===''
+export function answerState(q,x){
+ if(x==='?')return 'skip'
+ if(!Array.isArray(x))return emptyCell(x)?'blank':'answered'
+ if(x.flat().every(emptyCell))return 'blank'
+ if(x.length!==q.v.length)return 'partial'
+ const complete=q.fields?x.every(v=>!emptyCell(v)):
+ x.every(row=>Array.isArray(row)&&!emptyCell(row[0])&&!emptyCell(row[1])&&(!emptyCell(row[2])||!emptyCell(row[3])))
+ return complete?'answered':'partial'
+}
 export function check(q,x){
- if(q.fields)return q.v.every((n,i)=>number(x?.[i])===n)
- if(Array.isArray(q.v))return q.v.length===x?.length&&q.v.every(([n,d,h])=>x.some(([name,k,a,b])=>canonical(name)===n&&classes[account(n).k]===k&&number(a||'0')===d&&number(b||'0')===h))
+ if(answerState(q,x)!=='answered')return false
+ if(q.fields)return Array.isArray(x)&&q.v.every((n,i)=>number(x[i])===n)
+ if(Array.isArray(q.v)){
+ if(!Array.isArray(x))return false
+ const unmatched=x.slice()
+ for(const [n,d,h] of q.v){
+ const i=unmatched.findIndex(([name,k,a,b])=>canonical(name)===n&&classes[account(n).k]===k&&number(a||'0')===d&&number(b||'0')===h)
+ if(i===-1)return false
+ unmatched.splice(i,1)
+ }
+ return unmatched.length===0
+ }
  return typeof q.v==='number'?number(x)===q.v:q.v===x
 }
+const accountKey=name=>String(name).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')
 export function canonical(name){
- const s=name.trim().toLowerCase()
+ const s=accountKey(name)
  const aliases={'bancos':'Banco','cuenta corriente bancaria':'Banco','mercaderías en stock':'Mercaderías','cuentas por cobrar comerciales':'Clientes','cuentas por pagar comerciales':'Proveedores','capital social':'Capital','equipos computacionales':'Equipos informáticos','crédito bancario cp':'Préstamos CP','créditos bancarios cp':'Préstamos CP','remuneraciones por pagar':'Sueldos por pagar','impuesto de primera categoría por pagar':'IDPC por pagar','costo de venta':'Costo de ventas','materiales en bodega':'Materiales','anticipo de clientes':'Anticipos de clientes CP'}
- return accounts.find(a=>a.name.toLowerCase()===s)?.name||aliases[s]||name
+ return accounts.find(a=>accountKey(a.name)===s)?.name||Object.entries(aliases).find(([alias])=>accountKey(alias)===s)?.[1]||name
 }
 
 // Cada escenario pide identificar el recurso, su financiación o el efecto

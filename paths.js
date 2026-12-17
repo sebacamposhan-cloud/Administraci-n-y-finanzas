@@ -55,9 +55,12 @@ const curriculum=[
 ]
 const pathBank=new Map(bank.map(q=>[q.id,q]))
 export const paths=curriculum.flatMap((units,m)=>[foundations[m],...units.map(ids=>ids.split(' ').map(id=>pathBank.get(id.startsWith('F')?id:'B'+id)))])
+// En práctica libre se usa el nivel que la ruta asigna a cada pregunta.
+const pathDifficulty=new Map(paths.flatMap((qs,k)=>qs.map(q=>[q.id,k%3])))
+export const practiceBank=[...bank,...foundations.flat()].map(q=>({...q,d:pathDifficulty.get(q.id)??q.d}))
 export const stageName=k=>types[Math.floor(k%9/3)]+' · Nivel '+(k%3+1)
 export function stageQuestions(k){
- return paths[k].map(q=>({...q,opts:q.opts?shuffle(q.opts):undefined}))
+ return paths[k].map(q=>({...q,d:k%3,opts:q.opts?shuffle(q.opts):undefined}))
 }
 export function stagePass(run,score){
  const qs=paths[run.stage]

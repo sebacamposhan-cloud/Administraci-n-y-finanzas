@@ -23,6 +23,7 @@ export function portalCards(){
 
 export function siteView(state,save,view){
  const find=id=>document.getElementById(id)
+ const previous=state.postings
  const progress=state.postings??={index:0,filter:-1,solved:[]}
  const solved=new Set(progress.solved)
  const ids=shuffle(journalCases.map((_,i)=>i))
@@ -35,7 +36,10 @@ export function siteView(state,save,view){
  order.push(...short)
  }
  const stepsOf=item=>item.steps??[item]
- let filter=-1,index=order[0]
+ // Al volver, conservar el caso y filtro elegidos si aún queda por resolver.
+ let filter=previous?.filter??-1
+ const visible=order.filter(i=>filter<0||journalCases[i].zone===filter)
+ let index=previous&&!solved.has(previous.index)&&visible.includes(previous.index)?previous.index:visible[0]
  const drafts=new Map()
  const cash=n=>n?'$'+fmt(n):'—'
  const subset=()=>order.filter(i=>filter<0||journalCases[i].zone===filter)

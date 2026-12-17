@@ -71,7 +71,19 @@ export function calc(m,j,s){
  return {...item,p:item.p+' Registra únicamente la operación descrita.',source:'Laboratorio original · partida doble, Gálvez y Clarke II p. 139'}
  }
  const [f,p,v,e]=(m?bal:taxCases)[j%18]
- return {f,p:(m?'':'Caso simplificado · IDPC supuesto 25%, sin otros ajustes. ')+p,v:Math.round(v),e:e+' = '+fmt(v),source:m?(j%18===17?book(140):i2):([3,4,15].includes(j%18)?book(605):ay)}
+ // Las expresiones usan múltiplos de z, igual que los datos del caso.
+ const steps=(m?[
+ '40 − 15','33 − 18','18 + 3 + 2','3 + 2 + 4','18 − 3','(84 − 12) ÷ [72 meses]',
+ '18 − 7','18 − 3 − 2','18 − 3 + 2','18 − 4','18 + 3 − 2 − 1','18 + 2 − 3',
+ '18 − 2','3 + 18 − 7','80 × [0,01]','18 − 3 − 2','84 − 20','18 + 2 + 1'
+ ]:[
+ '18 + 3 − 2','19 × [0,25]','18 − (19 × [0,25])','4.75 − 3','6 − 4.75',
+ '19 − 18 + 2','18 + 3 − 19','4.75 ÷ [0,25]','(3 − 2) × [0,25]',
+ '84 ÷ [84 meses] × [3 meses]','90 ÷ [3 años] − 90 ÷ [9 años]','18 + (5 − 3)',
+ '40 − 15 − 7 + 3','(40 − 15 − 7 − 2) × [0,25]','(18 + 3 − 2) × [0,25] − 2',
+ '40 × [0,02]','18 + 2 − 5','2 − 3'
+ ])[j%18].replace(/\[([^\]]+)\]|\d+(?:\.\d+)?/g,(n,literal)=>literal??fmt(+n*z))
+ return {f,p:(m?'':'Caso simplificado · IDPC supuesto 25%, sin otros ajustes. ')+p,v:Math.round(v),e:e+'. '+steps+' = '+fmt(v),source:m?(j%18===17?book(140):i2):([3,4,15].includes(j%18)?book(605):ay)}
 }
 for(let m=0;m<3;m++){
  const rows=concepts[m]
@@ -79,9 +91,9 @@ for(let m=0;m<3;m++){
  const others=[1,5,11].map(k=>rows[(i+k)%18])
  const e=f+' · '+def+'.'
  add(m,0,f,0,book(page),theoryQuestion(m,i))
- add(m,1,f,1,book(page),{p:caseText,v:f,opts:[f,...others.map(x=>x[1])],e})
+ add(m,1,f,1,book(page),{application:true,p:caseText,v:f,opts:[f,...others.map(x=>x[1])],e})
  add(m,0,f,1,book(page),theoryQuestion(m,i,true),true)
- add(m,1,f,2,book(page),{p:transfer[m][i]+' Elige el fundamento.',v:def,opts:[def,...others.map(x=>x[2])],e},true)
+ add(m,1,f,2,book(page),{application:true,p:transfer[m][i]+' Elige el fundamento.',v:def,opts:[def,...others.map(x=>x[2])],e},true)
  })
  for(let j=0;j<54;j++){
  const q=calc(m,m===1?(j*37)%entries.length:j,7+j*2)
@@ -91,16 +103,22 @@ for(let m=0;m<3;m++){
 for(const q of legacy){
  const m=['IDPC','CUENTAS','ESTADOS'].indexOf(q.topic),n=+q.id.slice(-3)
  const t=q.type==='numeric'?2:(m===0?[4,7,8,9,16,17,21,22,23,24,25].includes(n):m===1?n>=11&&n<=44||n===50:n>=11&&n<=19)?1:0
- add(m,t,q.subtopic,['basico','intermedio','avanzado'].indexOf(q.difficulty),'Banco previo · '+q.id+' · referencias declaradas: '+q.sourceIds.map(k=>refs[k]?.title).join(', '),{p:q.prompt,v:q.answer??q.options[q.correctIndex],opts:q.options,e:q.explanation})
+ const opts=q.options?.map(x=>x==='Gasto (costo de ventas)'?'Costo de ventas':x)
+ add(m,t,q.subtopic,['basico','intermedio','avanzado'].indexOf(q.difficulty),'Banco previo · '+q.id+' · referencias declaradas: '+q.sourceIds.map(k=>refs[k]?.title).join(', '),{p:q.prompt,v:q.answer??opts[q.correctIndex],opts,e:q.explanation})
 }
 add(2,1,'Inventario',2,'Pauta Examen AyF · P2 filas 34–40',{p:'Una tienda sin ventas en corto presenta inventario físico negativo y el balance cuadra. ¿Qué revisarías primero?',opts:['Saldos iniciales, entradas y costo descargado','Solo la suma de columnas','El capital para absorber el signo'],v:'Saldos iniciales, entradas y costo descargado',e:'Un cuadre aritmético no demuestra que las salidas estén respaldadas por unidades disponibles.'})
 export function integrated(m,s){
  const z=s*1000
- const p='Obra '+s+' · Aporte bancario '+20*z+', préstamo CP '+10*z+', compra de materiales al contado '+6*z+', obra entregada y cobrada '+15*z+', consumo '+4*z+', administración pagada '+3*z+' (incluye '+z+' sujeto a agregado). IDPC supuesto 25% pendiente, sin diferidos ni otras operaciones. '
+ const p=`Obra ${s} · Los socios depositan $${fmt(20*z)} en Banco y la empresa recibe allí un préstamo a corto plazo de $${fmt(10*z)}. Compra materiales por $${fmt(6*z)} y consume $${fmt(4*z)} en una obra que entrega y cobra por $${fmt(15*z)}. Paga $${fmt(3*z)} de administración, incluidos $${fmt(z)} que debe agregar a la base tributaria. Todos los pagos y cobros pasan por Banco. El IDPC queda pendiente de pago. Usa una tasa supuesta de 25 %, sin impuestos diferidos ni otras operaciones. `
  const cases=[
- {fields:['Resultado antes de impuesto','RLI','IDPC','Utilidad neta'],v:[8*z,9*z,2.25*z,5.75*z],e:'Ventas − consumo − administración = '+8*z+'. Suma el agregado y aplica 25% a la RLI. Resta el impuesto al resultado financiero.'},
+ {p:p+'Determina la utilidad contable antes de impuestos, la base tributaria, el impuesto y la utilidad neta en pesos.',fields:['Resultado antes de impuesto','RLI','IDPC','Utilidad neta'],v:[8*z,9*z,2.25*z,5.75*z],e:`Resultado contable = ${fmt(15*z)} − ${fmt(4*z)} − ${fmt(3*z)} = ${fmt(8*z)}. Solo se consumió parte de los materiales.
+RLI = ${fmt(8*z)} + ${fmt(z)} = ${fmt(9*z)}. El agregado revierte el gasto que la ley impide rebajar.
+IDPC = ${fmt(9*z)} × 25 % = ${fmt(2.25*z)}.
+Utilidad neta = ${fmt(8*z)} − ${fmt(2.25*z)} = ${fmt(5.75*z)}. El impuesto se resta de la utilidad contable.`},
  {p:p+'Registra solo el consumo de materiales asociado a la obra vendida.',v:[['Costo de ventas',4*z,0],['Materiales',0,4*z]],e:'Carga el costo de lo entregado y abona el inventario consumido.'},
- {fields:['Banco','Materiales finales','Activo','Pasivo','Patrimonio'],v:[36*z,2*z,38*z,12.25*z,25.75*z],e:'Banco = aporte + préstamo − compra + cobro − administración. Materiales = compra − consumo. Pasivo = préstamo + IDPC sobre la RLI. Patrimonio = aporte + utilidad neta.'}]
+ {p:p+'Calcula en pesos los saldos finales de Banco y Materiales y los totales del balance. Incluye el impuesto pendiente.',fields:['Banco','Materiales finales','Activo','Pasivo','Patrimonio'],v:[36*z,2*z,38*z,12.25*z,25.75*z],e:`Banco = ${fmt(20*z)} + ${fmt(10*z)} − ${fmt(6*z)} + ${fmt(15*z)} − ${fmt(3*z)} = ${fmt(36*z)}. Materiales = ${fmt(6*z)} − ${fmt(4*z)} = ${fmt(2*z)}. Activo = ${fmt(38*z)}.
+Resultado = ${fmt(15*z)} − ${fmt(4*z)} − ${fmt(3*z)} = ${fmt(8*z)}. IDPC pendiente = (${fmt(8*z)} + ${fmt(z)}) × 25 % = ${fmt(2.25*z)}.
+Pasivo = préstamo + impuesto = ${fmt(12.25*z)}. Patrimonio = aporte + resultado − impuesto = ${fmt(25.75*z)}. Juntos suman ${fmt(38*z)}, igual al activo.`}]
  return {m,t:2,d:2,f:'Caso integrado',p,source:i2+' · variante original',id:'X'+m+'-'+s,...cases[m]}
 }
 // Reconstrucción de movimientos del libro diario y del mayor, con montos adaptados.
@@ -108,7 +126,7 @@ const moves=[
  ['01/03','Aporte de socios por banco','Banco','Capital'],
  ['01/03','Préstamo recibido por banco a seis meses','Banco','Préstamos CP'],
  ['05/03','Retiro del banco para caja chica','Caja chica','Banco'],
- ['12/03','Anticipo de cliente por banco para obra del trimestre','Banco','Anticipos de clientes CP'],
+ ['12/03','Anticipo de cliente por banco para una obra pendiente del próximo trimestre','Banco','Anticipos de clientes CP'],
  ['20/03','Sueldos de administración del mes pagados por transferencia','Sueldos administrativos','Banco'],
  ['22/03','Arriendo de oficina del mes por transferencia','Arriendo de oficina','Banco'],
  ['27/03','Materiales aplicados al costo de la obra vendida','Costo de ventas','Materiales'],
@@ -147,8 +165,8 @@ const recon=[
 ]
 for(const [label,v,e] of recon)add(0,2,'Conciliación de pauta',2,ay,{p:'Datos en millones: ventas 400, rendimientos afectos 5, costo 150, administración 70, gasto adicional de 3 registrado en contabilidad que la ley no permite rebajar, amortización contable y fiscal 10. Tasa supuesta 25%. El cálculo inicial aplicó la tasa a la utilidad contable sin ajustes. Responde en pesos. '+label+'.',v:v*1e6,e:e+' millones. En pesos: '+fmt(v*1e6)})
 for(const [f,v,e] of [
- ['Ventas totales',45,'15 + 30'],['Costo de ventas',27,'9 + 18'],['Margen bruto',18,'45 − 27'],['Clientes pendientes',10,'30 − 20'],['Existencias finales',3,'20 + 10 − 27'],['Saldo del banco',105,'100 − 20 + 15 + 20 − 10'],['Total de activos',138,'105 + 20 + 3 + 10'],['Patrimonio final',138,'100 + 20 + 18'],['Activo corriente',118,'105 + 3 + 10'],['Stock inicial mínimo para evitar saldo final negativo',17,'27 − 10']
-])add(2,2,'Reconstruir balance',2,'Pauta Examen AyF · P2 filas 2–40 · stock inicial añadido y cifras adaptadas',{p:'Aportes: banco 100 y mercaderías 20. Compra mobiliario de uso por 20 vía banco. Vende por 15 al contado depositado y 30 a crédito, con costos 9 y 18. Cobra 20 por banco y compra stock por 10 vía banco. Sin otros movimientos. Cifras en miles, responde en pesos. '+f+'.',v:1000*v,e:e+' miles = '+fmt(1000*v)})
+ ['Ventas totales',45,'15 + 30'],['Costo de ventas',27,'9 + 18'],['Margen bruto',18,'45 − 27'],['Clientes pendientes',10,'30 − 20'],['Existencias finales',3,'20 + 10 − 27'],['Saldo del banco',105,'100 − 20 − 10 + 15 + 20'],['Total de activos',138,'105 + 20 + 3 + 10'],['Patrimonio final',138,'100 + 20 + 18'],['Activo corriente',118,'105 + 3 + 10'],['Stock inicial mínimo para evitar saldo final negativo',17,'27 − 10']
+])add(2,2,'Reconstruir balance',2,'Pauta Examen AyF · P2 filas 2–40 · stock inicial añadido y cifras adaptadas',{p:'Aportes: banco 100 y mercaderías 20. Compra mobiliario de uso por 20 y mercaderías por 10, ambos vía banco. Vende por 15 al contado depositado y 30 a crédito, con costos 9 y 18. Cobra 20 de la venta a crédito por banco. Sin otros movimientos. Cifras en miles, responde en pesos. '+f+'.',v:1000*v,e:e+' miles = '+fmt(1000*v)})
 // Orden editorial del núcleo. Los identificadores permanecen estables.
 const core=[]
 for(const [i,[a,o]] of [[17,11],[18,10],[15,12],[18,10],[28,0],[4,23],[17,11],[19,9],[14,14]].entries()){

@@ -1,5 +1,7 @@
 # Auditoría de la edición de estudio
 
+Este documento conserva las cifras de la edición inicial. La [auditoría de aprendizaje y funcionamiento](AUDITORIA_APRENDIZAJE.md) recoge las comprobaciones y cifras actualizadas.
+
 ## Material consultado
 
 - Julio Gálvez B. y Vivian Clarke L., Contabilidad financiera para dirección de empresas, UC, 2013. PDF aportado por el estudiante. I, pp. 87–88, ejercicios 1–4 sobre estados, saldos, entidad y medición. II, pp. 139–140, ejercicios 1–4 sobre mayor, anticipos, terrenos, inventario y costo inicial. III, pp. 205–206, ejercicios 1–4 sobre devengo, cierre, columnas y depreciación. IX, pp. 604–607, secciones 2.4–2.4.3 sobre modelos históricos, anticipos, devengo y conciliación. Las preguntas son adaptaciones y desarrollos propios. La comparación histórica del capítulo IX no describe la vigencia actual. Localizador del ejemplar indicado por el estudiante: https://ftpeauc.integralit.cl/mbauc/files/jgalvez/Libro/Libro-Contabilidad-JulioGalvez-2013.pdf

@@ -6,7 +6,7 @@ Con Node 22 o superior ejecutar `npm test`. La lógica está separada en banco y
 
 El avance se conserva en IndexedDB en el navegador. Conviene usar una pestaña y exportar el progreso antes de borrar datos o cambiar de dispositivo. El simulacro y los bloqueos son de autoestudio. El código cliente y sus soluciones son inspeccionables. La hora del dispositivo controla el vencimiento y al reabrir se corrige automáticamente un intento vencido.
 
-Ver [auditoría](AUDITORIA.md) para procedencia, supuestos y limitaciones.
+Ver la [auditoría de aprendizaje y funcionamiento](AUDITORIA_APRENDIZAJE.md) y la [revisión de fuentes y supuestos](AUDITORIA.md).
 
 ## Archivo único
 
