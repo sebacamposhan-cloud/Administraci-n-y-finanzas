@@ -152,3 +152,8 @@ nav button{padding:9px}
 .path-card progress{width:100%}
 .path-card summary{font-size:15px}
 @media(min-width:901px){.path-card h2{min-height:2.6em}}
+#unitIndex{max-width:100%;min-width:0;width:min(100%,390px);text-overflow:ellipsis}
+.short-unit h2{font-size:21px;color:var(--green);margin:22px 0 6px}
+.short-unit h2:first-child{margin-top:0}
+.short-unit p{margin:6px 0 14px}
+.short-unit strong{color:#e3ffbd}

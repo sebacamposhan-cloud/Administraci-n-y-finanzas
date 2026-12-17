@@ -25,3 +25,7 @@ Edita template.html y los módulos fuente. Ejecuta `node portable.mjs` antes de 
 Cada materia avanza por separado en tres niveles de teoría, tres de aplicación y tres de ejercicios. Cada nivel tiene diez preguntas sin límite de tiempo. Se aprueba con nueve aciertos. Los 27 niveles abren Dominio integral y Simulacro final. Las prácticas libres y las evaluaciones anteriores conservan sus resultados sin acreditar niveles de las rutas.
 
 Los índices de etapa y los identificadores de las preguntas en paths.js se utilizan para reconstruir el progreso al importar un respaldo.
+
+## Lecciones breves
+
+Cada materia incluye 12 lecturas con definición, diferencias, ejemplo resuelto y práctica. Las fórmulas se explican dentro de la definición. El índice permite cambiar de tema y «Marcar leído» guarda el avance. Las 15 lecturas anteriores y sus marcas se mantienen como consulta ampliada. Los enlaces de repaso usan short-lessons.js.

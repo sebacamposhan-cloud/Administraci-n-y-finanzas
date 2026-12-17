@@ -41,3 +41,15 @@ test('Introducción al IDPC y contraste entre rentas del trabajo y empresariales
  for(const idea of ['ganancias','capital','sueldo','honorarios','Impuesto Único','préstamo','base imponible'])assert.ok(intro.includes(idea),idea)
  assert.deepEqual(categoryPractice.map(row=>row[1]),[0,1,1,2])
 })
+
+import {units,unitFor} from './short-lessons.js'
+import {paths} from './paths.js'
+test('Doce lecturas breves por materia con práctica y enlaces de repaso',()=>{
+ assert.deepEqual(units.map(group=>group.length),[12,12,12])
+ assert.equal(new Set(units.flat().map(l=>l.id)).size,36)
+ for(const [m,group] of units.entries())for(const l of group){
+ assert.ok(l.definition&&l.difference&&l.example&&l.questions.length>=2)
+ for(const id of l.questions)assert.equal(bank.find(q=>q.id===id)?.m,m,id)
+ }
+ for(const q of [...bank,...reserve,...paths.flat()])assert.ok(units[q.m][unitFor(q,chapter(q))],q.id)
+})

@@ -1,3 +1,4 @@
+import {units,unitFor} from './short-lessons.js'
 import {paths,pathProgress,stageName,stageQuestions} from './paths.js'
 import {explainResponse} from './feedback.js'
 import {journalCases} from './simulation.js'
@@ -35,7 +36,7 @@ function save(){
  tx.objectStore('progress').put(state,'data')
  tx.onabort=()=>alert('El navegador no pudo guardar los cambios. Exporta tu respaldo.')
 }
-let lab,lesson=0,guide=0,filters=[],practiceMode='all'
+let activeUnit=0,lab,lesson=0,guide=0,filters=[],practiceMode='all'
 const rows=()=>state.history
 const byCell=i=>rows().filter(r=>cell(r)===i)
 const progressByTopic=()=>pathProgress(state.results)
@@ -196,7 +197,7 @@ function reviewItem(r,i){
  ${row.ok?'':`<p class="copy"><b>Tu respuesta</b><br>${esc(showValue(q,r.answers[i]))}</p>`}
  <p class="good copy"><b>Respuesta correcta</b><br>${esc(showValue(q,q.v))}</p>
  ${explanation(q,r.answers[i],row.ok)}
- ${q.intro?btn('lesson:'+q.m,'Ver lecciones'):btn('study:'+chapter(q),'Repasar la lección')}
+ ${btn('unit:'+(12*q.m+unitFor(q,chapter(q))),'Repasar la lección')}
  </section>`
 }
 function showResult(r){
@@ -231,9 +232,9 @@ function solution(q,x,ok){
  return `<p class="good copy"><b>Respuesta correcta</b><br>${esc(showValue(q,q.v))}</p>${explanation(q,x,ok)}`
 }
 function learn(){
- view(`${cap('Biblioteca / 03 materias')}<h1>Lecciones</h1><p>Orden sugerido: cuentas → estados financieros → impuesto. Practica junto a cada explicación.</p>
+ view(`${cap('Biblioteca / 03 materias')}<h1>Lecciones</h1><p>12 lecciones cortas por materia. Elige una para comenzar o retoma donde quedaste.</p>
  <div class="trio">${list(topics,(t,m)=>`<section>${cap('0'+(m+1))}<h2>${t}</h2><p>${['Base imponible, ajustes, tasas y depreciación tributaria.','Diccionario, clasificación y laboratorio de asientos.','Balance clasificado, cierre y estados conectados.'][m]}</p>
- <small>${lessons.slice(5*m,5*m+5).filter(l=>state.read.includes(l.id)).length}/5 lecturas · ${pct(rows().filter(r=>r.m===m))} en test</small><div class="item">${btn('lesson:'+m,'Abrir lección →','primary')}</div></section>`)}</div>
+ <small>${units[m].filter(l=>state.read.includes(l.id)).length}/12 lecturas · ${pct(rows().filter(r=>r.m===m))} en test</small><div class="item">${btn('lesson:'+m,'Abrir lección →','primary')}</div></section>`)}</div>
  <aside>Los casos tributarios usan tasas indicadas como supuestos. La normativa vigente y las referencias externas del banco previo están pendientes de verificación.</aside>`,true)
 }
 function categoryExercise(){
@@ -266,28 +267,43 @@ function lessonGuide(i){
  const count=bank.filter(q=>chapter(q)===i).length
  return `<aside>${cap('Cómo resolver · '+count+' preguntas de práctica')}<h3>${heading}</h3><p class="copy">${esc(body)}</p>${example}</aside>${box('Comprueba tu razonamiento · '+checks[i][0],checks[i][1])}`
 }
-function openLesson(m,focus=0){
+function openLesson(m,focus){
  lesson=m
- const section=lessons.slice(5*m,5*m+5)
- view(`<div class="read">${btn('learn','← Lecciones')}<h1>${topics[m]}</h1>
- <p>Gálvez y Clarke (2013) · ${['IX, pp. 604–607','I y II, pp. 87–88 y 139–140','III, pp. 205–206'][m]} · Síntesis y ejercicios de estudio.</p>
- ${m===0?'<aside>Tasas didácticas. Verifica régimen y período con la normativa vigente antes de extrapolar.</aside>':''}
- ${list(section,(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),`${reading(l.body)}${m===0&&i===0?categoryExercise():""}
- ${cards(m*5+i)}${lessonGuide(m*5+i)}
- <div class="row">${btn('read:'+i,state.read.includes(l.id)?'✓ Leído':'Marcar leído')}${btn('inline:'+i,'Practicar concepto','primary')}</div><div id="slot${i}"></div>`,i===focus))}
-
+ lab=null
+ const section=units[m]
+ const pending=section.findIndex(l=>!state.read.includes(l.id))
+ activeUnit=focus??Math.max(0,pending)
+ const u=section[activeUnit],pos=m*12+activeUnit
+ const done=state.read.includes(u.id)
+ const number=activeUnit+1
+ view(`<div class="read">${btn('learn','← Lecciones')}
+ <div class="spread item">${cap(topics[m]+' · '+number+' / 12')}
+ <select id="unitIndex" aria-label="Índice de lecciones">${list(section,(l,i)=>`<option value="${i}" ${i===activeUnit?'selected':''}>${state.read.includes(l.id)?'✓ ':''}${i+1}. ${esc(l.title)}</option>`)}</select></div>
+ <h1>${esc(u.title)}</h1>
+ <section class="short-unit">
+ <h2>Definición</h2><p>${esc(u.definition).replace(/[^.]+ = [^.]+/g,t=>'<strong>'+t+'</strong>')}</p>
+ <h2>Diferencias</h2><p>${esc(u.difference)}</p>
+ <h2>Ejemplo resuelto</h2><p>${esc(u.example)}</p>
+ <h2>Practica tú</h2>
+ ${pos===0?categoryExercise():''}<div id="slot0"></div>
+ </section>
+ <div class="row">${btn('unit:'+(pos-1),'← Anterior','',!activeUnit)}
+ ${btn('read:'+activeUnit,done?'✓ Leído':'Marcar leído')}
+ ${number<12?btn('unit:'+(pos+1),'Siguiente →','primary'):btn('learn','Volver a materias →','primary')}</div>
+ ${box('Material de consulta · Lecturas ampliadas',list(lessons.slice(5*m,5*m+5),(l,i)=>box((state.read.includes(l.id)?'✓ ':'')+esc(l.title),reading(l.body)+cards(m*5+i)+lessonGuide(m*5+i))))}
  ${m===1?box('Diccionario · '+accounts.length+' cuentas','<input id="search" placeholder="Buscar una cuenta"><div id="dict"></div>'):''}
  <section><h2>Laboratorio</h2><p>Corrige al momento. La práctica asistida queda fuera de las notas.</p><div class="row">
  ${m===1?btn('lab:basic','Activo, pasivo y patrimonio')+btn('lab:class','Clasificar')+btn('lab:nature','Saldos y presentación')+btn('lab:guided','Asiento guiado')+btn('lab:entry','Debe y Haber'):btn('lab:calc','Nuevo ejercicio')}
  ${m===2?btn('lab:columns','Ocho columnas')+btn('lab:classified','Balance clasificado')+btn('lab:income','Estado de resultados'):''}
  ${btn('lab:case','Caso integrado')}${btn('lab:all','Práctica mixta')}</div><div id="slot5"></div></section></div>`,true)
- if(focus)all('.read>details')[focus].scrollIntoView({block:'start'})
+ $('#unitIndex').onchange=e=>openLesson(m,+e.target.value)
+ if(pos!==0)nextPractice('unit',0,true)
  if($('#search')){
  const search=()=>{$('#dict').innerHTML=list(accounts.filter(a=>a.name.toLowerCase().includes($('#search').value.toLowerCase())),a=>`<div class="item"><b>${a.name}</b> · ${classes[a.k]} · ${a.sub}<p>${a.desc}. ${a.report} · aumenta al ${a.side}.</p><small>Ejemplo: un aumento de $1.000 se registra al ${a.side}. Al disminuir, usa el lado contrario.</small></div>`)}
  $('#search').oninput=search;search()
  }
 }
-function nextPractice(mode,slot=5){
+function nextPractice(mode,slot=5,initial=false){
  all('[id^="slot"]').forEach(node=>node.replaceChildren())
  practiceMode=mode
  const random=n=>Math.floor(Math.random()*n)
@@ -303,21 +319,22 @@ function nextPractice(mode,slot=5){
  else if(mode==='calc')q=calc(lesson,random(18),random(490)+10)
  else if(mode==='case')q=integrated(lesson,random(490)+10)
  else {
- const pool=bank.filter(x=>x.m===lesson&&(slot===5||chapter(x)===lesson*5+slot))
- q=shuffle(pool.filter(x=>x.id!==lab?.q.id))[0]||pool[0]
+ const ids=units[lesson][activeUnit].questions
+ const pool=mode==='unit'?ids.map(id=>bank.find(q=>q.id===id)):bank.filter(x=>x.m===lesson)
+ q=mode==='unit'?pool[(ids.indexOf(lab?.q.id)+1)%pool.length]:shuffle(pool.filter(x=>x.id!==lab?.q.id))[0]||pool[0]
  if(q.opts)q={...q,opts:shuffle(q.opts)}
- state.seen=[...new Set([...state.seen,q.id])];save()
+ if(!initial){state.seen=[...new Set([...state.seen,q.id])];save()}
  }
- if(lab?.q.p===q.p&&mode!=='all')return nextPractice(mode,slot)
+ if(lab?.q.p===q.p&&mode!=='all'&&mode!=='unit')return nextPractice(mode,slot)
  lab={q,slot}
  renderLab()
- $('#slot'+slot).scrollIntoView({block:'nearest'})
+ if(!initial)$('#slot'+slot).scrollIntoView({block:'nearest'})
 }
 function renderLab(){
  const {q,slot,x,done}=lab
- const target=chapter({...q,m:lesson})
+ const target=unitFor({...q,m:lesson},chapter({...q,m:lesson}))
  $('#slot'+slot).innerHTML=`<aside>${cap('Práctica · '+esc(q.f))}<p>${esc(q.p)}</p>
- ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q,lab.x,lab.ok)}${target===lesson*5+slot?'':btn('study:'+target,'Repasar · '+course[target][0])} ${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
+ ${done?`<b class="${lab.ok?'good':'bad'}">${lab.ok?'Correcto':'Revisa el procedimiento'}</b>${solution(q,lab.x,lab.ok)}${practiceMode==='unit'||target===activeUnit?'':btn('unit:'+(lesson*12+target),'Repasar · '+units[lesson][target].title)} ${btn('next','Otra situación →','primary')}`:`<div id="practice">${answerUI(q,x,practiceMode==='guided'?3-guide:0)}</div>${btn('check','Comprobar','primary')}`}</aside>`
  if(!done)bind('#practice',x=>lab.x=x)
 }
 function restore(e){
@@ -338,7 +355,7 @@ function restore(e){
  if(![0,1,2].includes(mode)||![learned,solved].every(n=>Number.isInteger(n)&&n>=0&&n<=11)||![1,2,3,4].includes(factor)||!Array.isArray(results)||!results.every(x=>typeof x==='boolean')||!(results.length===solved||solved===11&&results.length===17))throw Error()
  validated.site={mode,learned,solved,results,factor,responses:Array.isArray(data.site.responses)?data.site.responses.filter(x=>typeof x==="string"):[],points:results.filter(Boolean).length}
  }
- validated.cut=data.cut;validated.practice=data.practice;validated.read=data.read.filter(id=>lessons.some(l=>l.id===id));validated.seen=data.seen.filter(id=>bank.some(q=>q.id===id))
+ validated.cut=data.cut;validated.practice=data.practice;validated.read=data.read.filter(id=>[...lessons,...units.flat()].some(l=>l.id===id));validated.seen=data.seen.filter(id=>bank.some(q=>q.id===id))
  for(const r of data.results){
  if(!Number.isInteger(r.level)||r.level< -1||r.level>5||![r.start,r.at,r.cut].every(Number.isFinite)||r.cut<=0||r.cut>=100)throw Error()
  if(r.stage!=null&&(!Number.isInteger(r.stage)||!paths[r.stage]||r.level!==-1))throw Error()
@@ -393,10 +410,9 @@ document.addEventListener('click',event=>{
  }
 
  case 'lesson':openLesson(n);break
- case 'study':openLesson(Math.floor(n/5),n%5);break
- case 'read':{const id=lessons[lesson*5+n].id;state.read=[...new Set([...state.read,id])];save();b.textContent='✓ Leído';break}
+ case 'unit':openLesson(Math.floor(n/12),n%12);break
+ case 'read':{const id=units[lesson][n].id;state.read=[...new Set([...state.read,id])];save();b.textContent='✓ Leído';$('#unitIndex').selectedOptions[0].textContent='✓ '+(n+1)+'. '+units[lesson][n].title;break}
  case 'lab':guide=0;nextPractice(v);break
- case 'inline':nextPractice('all',n);break
  case 'pick':lab.x=lab.q.opts[n];renderLab();break
  case 'check':{
  const el=$('#practice input,#practice select')
