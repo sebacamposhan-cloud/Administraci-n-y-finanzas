@@ -1,3 +1,4 @@
+import {theoryQuestion} from './theory.js'
 import {formulaItems} from './formulas.js'
 import {transfer} from './transfer.js'
 import {concepts} from './concepts.js'
@@ -75,9 +76,9 @@ for(let m=0;m<3;m++){
  rows.forEach(([page,f,def,caseText],i)=>{
  const others=[1,5,11].map(k=>rows[(i+k)%18])
  const e=f+' · '+def+'.'
- add(m,0,f,0,book(page),{p:'¿Qué describe mejor «'+f+'» en este contexto?',v:def,opts:[def,...others.map(x=>x[2])],e})
+ add(m,0,f,0,book(page),theoryQuestion(m,i))
  add(m,1,f,1,book(page),{p:caseText,v:f,opts:[f,...others.map(x=>x[1])],e})
- add(m,0,f,1,book(page),{p:'Identifica el concepto según su definición. '+def+'.',v:f,opts:[f,...others.map(x=>x[1])],e},true)
+ add(m,0,f,1,book(page),theoryQuestion(m,i,true),true)
  add(m,1,f,2,book(page),{p:transfer[m][i]+' Elige el fundamento.',v:def,opts:[def,...others.map(x=>x[2])],e},true)
  })
  for(let j=0;j<54;j++){

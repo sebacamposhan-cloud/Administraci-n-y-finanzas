@@ -5,7 +5,7 @@ export const legacy = [
   "subtopic": "Fundamentos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué grava principalmente el IDPC?",
+  "prompt": "En Chile, ¿qué tipo de renta grava principalmente el Impuesto de Primera Categoría (IDPC)?",
   "options": [
    "Las compras de activos",
    "El saldo bancario",
@@ -25,7 +25,7 @@ export const legacy = [
   "subtopic": "Fundamentos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Sobre qué se aplica la tasa en régimen general?",
+  "prompt": "Una sociedad del régimen general ya hizo sus ajustes tributarios. ¿Sobre qué base aplica la tasa de IDPC?",
   "options": [
    "Ventas brutas",
    "Capital social",
@@ -45,7 +45,7 @@ export const legacy = [
   "subtopic": "Fundamentos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué describe mejor la RLI?",
+  "prompt": "Al determinar el IDPC, ¿qué representa la renta líquida imponible (RLI)?",
   "options": [
    "Base tributaria determinada según la ley",
    "Saldo de caja al cierre",
@@ -85,7 +85,7 @@ export const legacy = [
   "subtopic": "Fundamentos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿El IDPC se calcula siempre sobre la utilidad contable sin modificar?",
+  "prompt": "Una empresa registra un gasto que la normativa le exige agregar. ¿Puede usar directamente la utilidad contable como base del IDPC sin revisar los ajustes?",
   "options": [
    "No, pueden existir ajustes tributarios",
    "Sí, cuando existe deuda bancaria",
@@ -105,7 +105,7 @@ export const legacy = [
   "subtopic": "Fundamentos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué diferencia existe entre año comercial y tributario en el caso anual habitual?",
+  "prompt": "Una empresa cierra en diciembre y declara el IDPC en abril siguiente. ¿Cómo se distinguen el año comercial y el tributario?",
   "options": [
    "El tributario precede al comercial",
    "Son conceptos de ventas mensuales",
@@ -185,7 +185,7 @@ export const legacy = [
   "subtopic": "Fundamentos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Cuál es el orden general de determinación del IDPC?",
+  "prompt": "Una sociedad conoce su utilidad contable y su régimen. ¿En qué orden obtiene el IDPC antes de créditos?",
   "options": [
    "Determinar base y luego aplicar tasa",
    "Aplicar tasa al activo y restar pasivos",
@@ -205,7 +205,7 @@ export const legacy = [
   "subtopic": "Tasas y regímenes",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué dato permite elegir correctamente la tasa de IDPC?",
+  "prompt": "Antes de aplicar una tasa de IDPC que aparece en un ejercicio de otro año, ¿qué información debes comprobar?",
   "options": [
    "Saldo de caja solamente",
    "Régimen y período tributario",
@@ -225,7 +225,7 @@ export const legacy = [
   "subtopic": "Tasas y regímenes",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Toda empresa pequeña queda automáticamente exenta de IDPC?",
+  "prompt": "Una constructora tiene pocos trabajadores y ventas bajas. ¿Eso basta para asegurar que está exenta de IDPC?",
   "options": [
    "No, depende de su régimen y requisitos",
    "Sí, por definición",
@@ -245,7 +245,7 @@ export const legacy = [
   "subtopic": "Tasas y regímenes",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿En Pro Pyme Transparente qué sucede con el IDPC de la empresa?",
+  "prompt": "Una empresa cumple los requisitos y tributa en Pro Pyme Transparente. ¿Cómo se trata el IDPC a nivel de la empresa?",
   "options": [
    "Siempre paga 12,5%",
    "Paga según su saldo de caja",
@@ -308,7 +308,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué requisito deben cumplir los gastos aceptados en régimen general?",
+  "prompt": "Una empresa del régimen general quiere rebajar un gasto de su renta afecta al IDPC. ¿Qué debe poder demostrar?",
   "options": [
    "Ser siempre superiores a las ventas",
    "Ser aprobados solo por un socio",
@@ -329,7 +329,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Puede descontarse dos veces un mismo costo, como costo directo y gasto?",
+  "prompt": "Un costo ya se descontó de los ingresos al determinar la base de IDPC. ¿Puede volver a rebajarse como gasto administrativo?",
   "options": [
    "Sí, si lo aprueba un gerente",
    "Sí, si se pagó",
@@ -350,7 +350,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué significa que un gasto tenga aptitud para producir renta?",
+  "prompt": "Una campaña publicitaria no consiguió ventas inmediatas. Para evaluar su deducibilidad en el IDPC, ¿qué significa que tenga aptitud para producir renta?",
   "options": [
    "Que sea un aporte de socios",
    "Que tenga potencial de generar renta en el negocio bajo las condiciones legales",
@@ -476,7 +476,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué diferencia hay entre costo de venta y gasto administrativo en el esquema tributario general?",
+  "prompt": "Al determinar la renta afecta al IDPC, ¿en qué se diferencia el tratamiento del costo de ventas del de un gasto administrativo?",
   "options": [
    "El costo se suma a las ventas",
    "El costo se resta de ingresos antes de los gastos necesarios",
@@ -497,7 +497,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Todo gasto rechazado tiene necesariamente idéntico tratamiento tributario?",
+  "prompt": "Se detectan dos gastos que no pueden deducirse al calcular el IDPC. ¿Deben recibir siempre el mismo tratamiento tributario adicional?",
   "options": [
    "Sí, siempre se ignora",
    "Sí, siempre se deduce doble",
@@ -518,7 +518,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "En régimen general, ¿un gasto adeudado puede ser aceptado si cumple las reglas legales?",
+  "prompt": "Una empresa del régimen general adeuda un servicio recibido antes del cierre. ¿Puede deducir el gasto para el IDPC si cumple los requisitos legales?",
   "options": [
    "No, jamás",
    "Solo si es capital",
@@ -539,7 +539,7 @@ export const legacy = [
   "subtopic": "Gastos y ajustes",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿El régimen Pro Pyme General usa necesariamente las mismas reglas de devengo que el general?",
+  "prompt": "Para determinar la base del IDPC, ¿Pro Pyme General sigue siempre el mismo criterio de reconocimiento que el régimen general?",
   "options": [
    "No, tiene reglas propias, en general ingresos percibidos y egresos pagados",
    "No, porque no tiene base",
@@ -906,7 +906,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué caracteriza a un activo?",
+  "prompt": "Una empresa puede exigir el cobro de una factura. ¿Qué característica permite clasificar ese derecho como activo?",
   "options": [
    "Obligación con terceros",
    "Aporte de propietarios únicamente",
@@ -927,7 +927,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué caracteriza a un pasivo?",
+  "prompt": "Al recibir insumos con pago a 30 días, ¿qué característica de la deuda permite reconocer un pasivo?",
   "options": [
    "Bien que usa la empresa",
    "Utilidad del ejercicio",
@@ -948,7 +948,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué representa el patrimonio?",
+  "prompt": "Si una empresa utilizara sus activos para cancelar todas sus obligaciones, ¿qué representa el patrimonio que quedaría?",
   "options": [
    "Interés residual después de deducir pasivos de activos",
    "Todas las deudas",
@@ -969,7 +969,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué diferencia un ingreso de un aporte de socios?",
+  "prompt": "Cobrar un servicio recién prestado y recibir capital de los socios aumentan Banco. ¿Qué distingue al ingreso del aporte?",
   "options": [
    "El ingreso aumenta patrimonio por causas distintas de aportes",
    "El ingreso es siempre deuda",
@@ -990,7 +990,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué diferencia un gasto de un dividendo?",
+  "prompt": "Una empresa paga arriendo y distribuye dividendos. ¿Por qué solo el arriendo consumido afecta el resultado como gasto?",
   "options": [
    "Son idénticos",
    "El dividendo es distribución a propietarios, no gasto del resultado",
@@ -1011,7 +1011,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué criterio general distingue un activo corriente de uno no corriente?",
+  "prompt": "Para clasificar los recursos de una constructora entre activos corrientes y no corrientes, ¿qué criterios se revisan?",
   "options": [
    "Ciclo operativo, plazo de realización y naturaleza del recurso",
    "Si tiene factura",
@@ -1032,7 +1032,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué criterio general distingue un pasivo corriente?",
+  "prompt": "¿Qué criterio permite presentar una deuda con proveedores como pasivo corriente al cierre?",
   "options": [
    "Si la deuda es frecuente",
    "Si se recibió efectivo",
@@ -1053,7 +1053,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué es una cuenta correctora de activo?",
+  "prompt": "La depreciación acumulada se presenta junto al equipo correspondiente. ¿Qué función cumple como cuenta correctora de activo?",
   "options": [
    "Deuda con el proveedor",
    "Cuenta que reduce el valor contable del activo relacionado",
@@ -1074,7 +1074,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué distingue el costo de ventas de las existencias?",
+  "prompt": "Una tienda vende parte de sus existencias. ¿Cómo se distingue el costo de ventas del inventario que queda?",
   "options": [
    "Ambos son pasivo",
    "Ambos son ingresos",
@@ -1095,7 +1095,7 @@ export const legacy = [
   "subtopic": "Conceptos",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué significa devengo en contabilidad?",
+  "prompt": "Un trabajo se completa antes de cobrar la factura. ¿Qué criterio de reconocimiento exige el principio de devengo?",
   "options": [
    "Registrar solo al fin de año",
    "Registrar solo si hay préstamo",
@@ -1805,7 +1805,7 @@ export const legacy = [
   "subtopic": "Naturaleza del saldo",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué lado incrementa normalmente las cuentas de activo?",
+  "prompt": "La empresa recibe dinero en su cuenta bancaria. ¿En qué lado registra el aumento del activo Banco?",
   "options": [
    "Ninguno",
    "Haber",
@@ -1826,7 +1826,7 @@ export const legacy = [
   "subtopic": "Naturaleza del saldo",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué lado incrementa normalmente las cuentas de pasivo?",
+  "prompt": "Al comprar a crédito aumenta la deuda con Proveedores. ¿En qué lado se registra ese aumento del pasivo?",
   "options": [
    "Debe",
    "Ambos por igual",
@@ -1847,7 +1847,7 @@ export const legacy = [
   "subtopic": "Naturaleza del saldo",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué lado incrementa normalmente los gastos?",
+  "prompt": "La oficina consume electricidad durante el mes. ¿En qué lado se registra el aumento del gasto?",
   "options": [
    "Ninguno",
    "Debe",
@@ -1868,7 +1868,7 @@ export const legacy = [
   "subtopic": "Naturaleza del saldo",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué lado incrementa normalmente los ingresos?",
+  "prompt": "Al completar un servicio se reconoce un ingreso. ¿En qué lado aumenta la cuenta de ingresos?",
   "options": [
    "Haber",
    "Ambos por igual",
@@ -1889,7 +1889,7 @@ export const legacy = [
   "subtopic": "Naturaleza del saldo",
   "difficulty": "intermedio",
   "type": "multiple_choice",
-  "prompt": "¿Qué lado incrementa normalmente el capital social?",
+  "prompt": "Los socios aportan dinero a la empresa. ¿En qué lado se registra el aumento de Capital social?",
   "options": [
    "Haber",
    "Ambos por igual",
@@ -1932,7 +1932,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué informa el balance general?",
+  "prompt": "Un banco pide el balance general de la constructora al 31 de diciembre. ¿Qué información obtiene de ese informe?",
   "options": [
    "Situación financiera en una fecha",
    "Tasa de impuesto",
@@ -1953,7 +1953,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué informa el estado de resultados?",
+  "prompt": "¿Qué información entrega el estado de resultados de enero a diciembre sobre el desempeño de la empresa?",
   "options": [
    "Rendimiento: ingresos, costos y gastos de un período",
    "Solo bienes a una fecha",
@@ -1974,7 +1974,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Cuál es la ecuación contable básica?",
+  "prompt": "Al revisar los totales del balance, ¿qué igualdad debe cumplirse entre recursos, obligaciones y patrimonio?",
   "options": [
    "Patrimonio = Ingresos + Pasivos",
    "Activo = Pasivo − Patrimonio",
@@ -1995,7 +1995,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Cómo se determina la utilidad bruta?",
+  "prompt": "Antes de considerar los gastos de administración y ventas, ¿cómo se calcula la utilidad bruta?",
   "options": [
    "Ventas menos todos los impuestos",
    "Banco menos capital",
@@ -2016,7 +2016,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Cómo se determina la utilidad operacional en un esquema simple?",
+  "prompt": "Una empresa solo registra gastos operacionales entre el margen bruto y el resultado operacional. ¿Cómo calcula este último?",
   "options": [
    "Ventas más deuda",
    "Activo menos pasivo",
@@ -2037,7 +2037,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Cómo se determina el resultado antes de impuestos en un esquema simple?",
+  "prompt": "Después del resultado operacional hay otros ingresos, otros gastos e intereses. ¿Cómo se llega al resultado antes de impuestos?",
   "options": [
    "Utilidad bruta más capital",
    "Ventas menos activos",
@@ -2058,7 +2058,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Cómo se obtiene la utilidad neta, sin impuesto diferido?",
+  "prompt": "Si no hay impuesto diferido ni otros ajustes posteriores al impuesto corriente, ¿cómo se calcula la utilidad neta?",
   "options": [
    "Resultado antes de impuestos menos gasto por impuesto a la renta",
    "Resultado antes de impuestos más capital",
@@ -2079,7 +2079,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Dónde se incorpora el resultado del período al cierre, antes de distribuirlo?",
+  "prompt": "Al cerrar el ejercicio, ¿en qué parte del balance se incorpora la utilidad pendiente de distribución?",
   "options": [
    "Cuentas por pagar siempre",
    "Patrimonio del balance",
@@ -2100,7 +2100,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Una pérdida del período qué efecto tiene sobre patrimonio, manteniendo lo demás constante?",
+  "prompt": "La empresa termina el año con pérdidas, sin aportes ni retiros. ¿Qué efecto tiene la pérdida sobre el patrimonio?",
   "options": [
    "Aumenta siempre el efectivo",
    "Lo aumenta",
@@ -2121,7 +2121,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Una utilidad positiva garantiza dinero en banco?",
+  "prompt": "Una empresa vende a crédito con margen positivo. ¿La utilidad del período garantiza dinero disponible en Banco?",
   "options": [
    "Sí, siempre",
    "Sí, si hay deuda",
@@ -2331,7 +2331,7 @@ export const legacy = [
   "subtopic": "Conceptos y relación",
   "difficulty": "basico",
   "type": "multiple_choice",
-  "prompt": "¿Qué documento permite distinguir una deuda a corto y largo plazo al cierre?",
+  "prompt": "¿Qué estado financiero muestra por separado los pasivos corrientes y no corrientes al cierre?",
   "options": [
    "Cálculo de utilidad bruta",
    "Listado de ventas únicamente",

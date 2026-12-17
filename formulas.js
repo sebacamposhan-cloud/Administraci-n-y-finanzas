@@ -54,6 +54,30 @@ const reverseCases=[
  ['Patrimonio final 130, aportes 24, utilidad neta 21 y dividendos 5. Obtén el patrimonio de apertura.',90,'130 − 24 − 21 + 5','Final + aportes + resultado − dividendos','Final − aportes − resultado − dividendos'],
  ['Stock inicial 45, compras 60 y stock final 28. Determina el costo vendido sin mermas.',77,'45 + 60 − 28','Inicial − compras + final','Final + compras − inicial']
 ]
+const formulaPrompts=`Una constructora solo reconoce ingresos, costos y gastos antes del IDPC. ¿Cómo obtiene el resultado contable previo al impuesto?|Conoces el resultado antes del IDPC, los costos y los gastos. ¿Cómo reconstruyes los ingresos del período?
+¿Qué operación permite calcular el PPM si conoces la base mensual y la tasa de anticipo en decimal?|Una empresa pagó un PPM calculado con una tasa positiva conocida. ¿Cómo recuperas la base mensual?
+Al conciliar la utilidad antes del IDPC, ¿cómo incorporas agregados y deducciones para obtener la renta líquida imponible (RLI)?|Conoces la RLI, el resultado antes del IDPC y las deducciones. ¿Cómo hallas los agregados?
+¿Qué expresión permite revisar cuánto se dedujo si conoces el resultado contable, los agregados y la RLI?|La conciliación para el IDPC muestra resultado contable, agregados y deducciones. ¿Cómo reconstruyes la RLI?
+La depreciación contable ya redujo la utilidad. ¿Qué ajuste neto sumas al resultado para reemplazarla por la cuota fiscal al calcular el IDPC?|Se sumó la cuota contable y se restó la fiscal al conciliar la base de IDPC. ¿Cómo recuperas la cuota fiscal con el ajuste neto y la cuota contable?
+Si una RLI negativa no genera impuesto corriente, ¿qué fórmula da el IDPC antes de créditos para cualquier signo de la RLI?|Se calculó IDPC sobre una renta positiva con una tasa conocida mayor que cero. ¿Cómo recuperas la base a partir del impuesto antes de créditos?
+Solo se imputan PPM al IDPC. ¿Cómo calculas cuánto queda por pagar, incluso si los anticipos superan el impuesto?|Después de descontar únicamente los PPM todavía hay saldo por pagar. ¿Cómo obtienes el IDPC original?
+¿Qué fórmula mide el saldo a favor si se imputan solo PPM al IDPC y el excedente nunca puede ser negativo?|Los PPM superaron el IDPC. Si conoces el excedente y el impuesto determinado, ¿cómo recuperas el total anticipado?
+¿Qué operación muestra cuánto queda para los dueños tras descontar las obligaciones del total de recursos?|¿Cómo se reconstruye el activo total a partir de la deuda y la participación de los dueños?
+El banco informa el total de una deuda y la parte corriente. ¿Cómo calculas la porción no corriente?|Una deuda se presenta en dos partidas, corriente y no corriente. ¿Cómo obtienes el total adeudado?
+Se paga parte de una compra al contado y el proveedor financia el resto sin intereses. ¿Qué deuda nace?|Conoces el precio de compra y la deuda inicial con el proveedor. Sin otros pagos ni descuentos, ¿cuánto se pagó al contado?
+Si los débitos acumulados superan los créditos, ¿cómo calculas el saldo deudor en valor positivo?|Una cuenta tiene saldo deudor y conoces el total de créditos. ¿Cómo reconstruyes los débitos acumulados?
+Los créditos superan a los débitos. ¿Qué operación da el saldo acreedor en valor positivo?|Conoces el saldo acreedor y los débitos acumulados. ¿Qué expresión recupera el total de créditos?
+Todos los cargos están registrados y falta un solo abono para cuadrar el asiento. ¿Cómo lo calculas?|Si conoces el abono que faltaba y los demás abonos, ¿cuánto debe sumar el Debe para que el asiento cuadre?
+Un cliente adelantó dinero y parte ya se aplicó a servicios prestados. ¿Qué importe sigue como pasivo?|Sin devoluciones, ¿cómo reconstruyes el anticipo original a partir de lo aplicado y lo aún pendiente?
+Se pagó una prima de seguro por adelantado. ¿Qué parte permanece en el activo tras reconocer el gasto acumulado?|Si conoces la prima pagada y el activo que queda por consumir, ¿qué gasto de seguro se ha acumulado?
+Al revisar un balance conoces los activos y el patrimonio. ¿Cómo obtienes las obligaciones totales?|El balance informa el activo y el pasivo. ¿Qué expresión permite verificar el patrimonio?
+¿Qué cálculo muestra el margen bruto de las ventas antes de los gastos administrativos?|Si conoces ventas netas y utilidad bruta, ¿cómo determinas el costo de ventas?
+Solo hay gastos operacionales después del margen bruto y antes del resultado operacional. ¿Cómo calculas ese resultado?|Sin otros rubros operativos, ¿cómo recuperas la utilidad bruta desde el resultado operacional?
+El único cargo posterior al resultado antes de impuestos es el gasto por impuesto. ¿Cómo obtienes la utilidad neta?|Si solo se descontó el gasto por impuesto, ¿cómo reconstruyes el resultado antes de impuestos desde la utilidad neta?
+Una máquina tiene valor residual y vida útil en años. ¿Cómo distribuyes su importe depreciable en cuotas anuales iguales?|Conoces la cuota lineal anual, la vida útil y el valor residual. ¿Cómo recuperas el costo original?
+Un equipo se mide al costo sin deterioro ni revaluaciones. ¿Qué expresión da su valor libro?|Si el único ajuste al costo fue la depreciación acumulada, ¿cómo recuperas el costo desde el valor libro?
+Solo hubo aportes, resultado neto y dividendos declarados. ¿Cómo actualizas el patrimonio inicial al cierre?|¿Cómo reconstruyes el patrimonio inicial si conoces el saldo final, los aportes, el resultado neto y los dividendos del año?
+Solo hubo compras y salidas por ventas. ¿Qué costo queda en inventario al cierre?|Sin mermas ni devoluciones, ¿cómo obtienes el costo vendido con ambos inventarios y las compras?`.split('\n').map(line=>line.split('|'))
 export function formulaItems(){
  return formulas.flatMap(x=>{
  const {id,section,name,rule,inverse,condition,wrong,scenario,result,work,tip}=x
@@ -62,14 +86,14 @@ export function formulaItems(){
  const eq=name+' = '+rule
  const choices=[rule,...wrong]
  const answer=inverse.split(' = ')[1]
- const target=inverse.split(' = ')[0]
+ const [direct,reverse]=formulaPrompts[id]
  const prompt='Usa pesos enteros. '+scenario+' Calcula «'+name+'».'
  const explain=eq+'. '+condition+' '+tip
  return [
- {p:'¿Qué expresión permite calcular «'+name+'» en el modelo simplificado de la lección?',opts:choices,v:rule,e:explain},
+ {p:direct,opts:choices,v:rule,e:explain},
  {p:scenario+' ¿Qué operación corresponde para obtener «'+name+'»?',opts:choices,v:rule,e:explain+' '+work+' = '+result+'.'},
  {p:prompt,v:result,e:explain+' '+work+' = '+result+'.'},
- {p:'Al despejar en la relación de «'+name+'», ¿qué expresión corresponde a «'+target+'»?',opts:[answer,w1,w2],v:answer,e:inverse+'. '+condition},
+ {p:reverse,opts:[answer,w1,w2],v:answer,e:inverse+'. '+condition},
  {p:other+' Elige el despeje antes de calcular.',opts:[answer,w1,w2],v:answer,e:inverse+'. '+steps+' = '+value+'.'},
  {p:'Responde en pesos enteros. '+other,v:value,e:inverse+'. '+steps+' = '+value+'.'}
  ].map((item,j)=>({...base,...item,id:'F'+id+'-'+j,t:j%3,d:j<3?j:Math.min(2,j-2),reserved:j>=3}))

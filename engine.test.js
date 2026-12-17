@@ -96,3 +96,10 @@ test('Fórmulas por nivel y test personalizado sin cruces con la reserva',async(
  assert.ok(fs.every(x=>x.reserved===(n===5)))
  }
 })
+
+test('Preguntas teóricas autónomas en práctica y reserva',()=>{
+ for(const q of [...bank,...reserve].filter(q=>q.t===0)){
+ assert.doesNotMatch(q.p,/en este contexto|según su definición|modelo simplificado de la lección|al despejar en la relación/i)
+ assert.ok(q.opts?.length>=3&&q.e.trim().length,q.id)
+ }
+})
