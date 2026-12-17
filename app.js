@@ -269,7 +269,8 @@ function lessonGuide(i){
 }
 function lessonParagraphs(text){
  return list(text.split('~'),paragraph=>{
- const html=esc(paragraph).replace(/^(Ingresos|Costo de ventas|Gastos)\./,'<strong>$1.</strong>')
+ const html=esc(paragraph).replace(/^¿Por qué se usa la RLI\?/, '<strong>$&</strong>').replace(/^(Ingresos|Costo de ventas|Gastos)\./,'<strong>$1.</strong>')
+ if(/^(Utilidad contable|RLI) = /.test(html))return '<p>'+html.replace(/^.*?(?=\. |\.$)/,'<strong>$&</strong>')+'</p>'
  return '<p>'+html.replace(/[^.]+ = [^.]+/g,t=>'<strong>'+t+'</strong>')+'</p>'
  })
 }

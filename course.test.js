@@ -61,3 +61,11 @@ test('El cálculo del IDPC se presenta después de sus conceptos',()=>{
  for(const term of ['base imponible','renta líquida imponible (RLI)','régimen general','tasa'])assert.ok(before.includes(term))
  assert.match(tax[7].definition,/crédito tributario es .*IDPC antes de créditos =/)
 })
+
+test('La lección de RLI explica el motivo del ajuste antes de calcularlo',()=>{
+ const unit=units[0][2]
+ assert.match(unit.definition,/¿Por qué se usa la RLI\? Porque/)
+ assert.ok(unit.example.includes('Utilidad contable = $100.000 − $60.000 − $10.000 = $30.000'))
+ assert.ok(unit.example.includes('RLI = $30.000 + $10.000 = $40.000'))
+ assert.equal(unit.questions[0],'B220')
+})
