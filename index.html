@@ -4461,24 +4461,15 @@ function home(){
  <div class="grid"><section><div class="spread"><h2>Ruta de dominio</h2>${tag((n-1)+' / 4 niveles')}</div>
  ${list(route.slice(1),(s,i)=>`<div class="spread item"><div class="row"><span class="num">0${i+1}</span><div><b>${s}</b><br><small>${quota(i+1).reduce((a,b)=>a+b)} preguntas · ${minutes[i+1]} min</small></div></div>${btn('start:'+(i+1),i+1>n?'Bloqueado':i+1<n?'✓ Repetir':'Iniciar →','',i+1>n)}</div>`)}
  <small>Exige 90% global (85% en el simulacro) y 80% por materia. Desde nivel 4, también 80% por tipo.</small></section>
- <section><h2>Dominio demostrado</h2>${tag(readiness())}
- ${matrix(i=>{let v=mastery(byCell(i));return v==null?'—':v+'%'})}
- <p>El guion indica que falta evidencia. Se necesitan 15 respuestas, seis familias, tres sesiones, dificultad intermedia o superior y tres comprobaciones tras 24 horas por celda.</p>
- ${btn('stats','Ver diagnóstico')} ${!first?btn('start:0','Repetir diagnóstico'):''}</section></div>
- ${scores.length?box('Historial de evaluaciones · '+scores.length,list(scores,(r,i)=>`<div class="spread item"><span>${title(r.level)} · ${new Date(r.at).toLocaleDateString('es-CL')} · ${Math.round(r.score)}%</span>${btn('result:'+(scores.length-i-1),'Revisar')}</div>`)):''}
+ <section><h2>${first?'Cómo revisar tus respuestas':'Último test'}</h2>
+ ${first?'<p>Al finalizar verás tus errores explicados pregunta por pregunta.</p>':`
+ <h3>${scopeOf(scores[0])}</h3>
+ <p>${scores[0].rows.filter(x=>x.ok).length} de ${scores[0].rows.length} correctas · ${new Date(scores[0].at).toLocaleString('es-CL')}</p>
+ <div class="row">${btn('result:'+(scores.length-1),'Ver corrección','primary')}${btn('start:0','Repetir diagnóstico')}</div>`}</section></div>
+ ${scores.length?box('Historial de evaluaciones · '+scores.length,list(scores,(r,i)=>`<div class="spread item"><span>${scopeOf(r)} · ${new Date(r.at).toLocaleString('es-CL')} · ${Math.round(r.score)}%</span>${btn('result:'+(scores.length-i-1),'Revisar')}</div>`)):''}
  ${box('Respaldo y escala de notas',`<p>El avance queda en este navegador. Exporta para cambiar de dispositivo. Importar sustituye el historial local.</p><div class="row">${btn('export','Exportar progreso')}<label>Importar respaldo<input id="file" type="file" accept=".json"></label><label>Exigencia para nota 4,0 (%)<input id="cut" type="number" min="1" max="99" value="${state.cut}"></label></div>`)}`)
  $('#cut').onchange=e=>{state.cut=Math.max(1,Math.min(99,Math.round(+e.target.value||60)));save();home()}
  $('#file').onchange=restore
-}
-function stats(){
- const h=rows(),recent=h.slice(-90)
- const groups=[...new Set(recent.map(family))].map(k=>recent.filter(r=>family(r)===k)).sort((a,b)=>percent(a)-percent(b))
- view(`${btn('home','← Test')}<h1>Diagnóstico</h1><section><h2>${readiness()}</h2>
- <p>Últimas 90 respuestas · ${pct(recent)} correctas · ${pct(recent.filter(r=>r.fresh))} en familias nuevas · ${pct(recent.filter(r=>r.retained))} en repasos diferidos.</p>
- <p>Banco principal visto en test: ${bank.filter(q=>h.some(r=>r.id===q.id)).length} / ${bank.length}. Lecturas: ${state.read.length} / ${lessons.length}. Prácticas: ${state.practice}.</p>
- ${matrix(i=>pct(byCell(i))+' · '+byCell(i).length)}
- <small>Porcentaje acumulado · cantidad de respuestas. El dominio pondera desempeño reciente (25%), novedad (25%), retención (20%), dificultad (15%) y variedad (15%). Estimación de estudio sin garantía de aprobación.</small></section>
- <section><h2>Competencias recientes</h2>${list(groups,g=>`<div class="spread item"><span>${esc(g[0].f)} · ${pct(g)}<br><small>${types[g[0].t]} · ${g.length} intentos · ${g.filter(r=>!r.ok&&r.confidence==='Seguro').length} errores con alta seguridad</small></span>${btn('lesson:'+g[0].m,'Reforzar')}</div>`)} </section>`)
 }
 function custom(){
  view(`${btn('home','← Test')}<h1>Test personalizado</h1><section><label class="row"><input id="formulaOnly" type="checkbox"> Solo fórmulas</label><p>Teoría para recordar la expresión, aplicación para elegirla y ejercicios para calcular sin alternativas.</p><h2>Distribución</h2><p>Define la cantidad por celda. Debajo verás cuántas preguntas hay disponibles con los filtros actuales.</p>
@@ -4551,7 +4542,9 @@ function submit(){
  const r=state.run
  const result=finish(r,rows(),Math.min(Date.now(),r.end||Infinity))
  state.history.push(...result.rows)
- state.results.push(result);delete state.run;save();showResult(result)
+ state.results.push(result)
+ result.readiness=readiness()
+ delete state.run;save();showResult(result)
 }
 function showValue(q,x){
  if(x==='?')return 'No sé'
@@ -4560,17 +4553,35 @@ function showValue(q,x){
  if(Array.isArray(x))return x.map(r=>r.join(' / ')).join('\n')
  return typeof x==='number'?fmt(x):x
 }
+function scopeOf(r){
+ const labels=(key,names)=>names.filter((_,i)=>r.rows.some(row=>row[key]===i)).join(' · ')
+ return labels('m',topics)+' / '+labels('t',types)
+}
+function reviewItem(r,i){
+ const q=r.list[i],row=r.rows[i]
+ const status=row.ok?'Correcta':row.skip?'No sé':row.blank?'Sin responder':'Incorrecta'
+ return `<section class="correction">
+ ${cap('Pregunta '+(i+1)+' · '+status)}
+ <h3 class="copy">${esc(q.p)}</h3>
+ ${row.ok?'':`<p class="copy"><b>Tu respuesta</b><br>${esc(showValue(q,r.answers[i]))}</p>`}
+ <p class="good copy"><b>Respuesta correcta</b><br>${esc(showValue(q,q.v))}</p>
+ <aside><b>Por qué</b><p class="copy">${esc(q.e)}</p></aside>
+ ${box('Fuente y lectura relacionada',`<p>${esc(q.source)}</p>${btn('study:'+chapter(q),course[chapter(q)][0])}`)}
+ </section>`
+}
 function showResult(r){
- const a=r.rows,blank=a.filter(x=>x.blank).length,skip=a.filter(x=>x.skip).length,ok=a.filter(x=>x.ok).length
- const weak=[...new Set(a.filter(x=>!x.ok).map(x=>x.f))]
- view(`${btn('home','← Test')}${cap(title(r.level))}<h1>${r.level>0?r.pass?'Aprobado':'Sigue practicando':'Resultados'}</h1>
- <section><div class="spread"><b class="big">${ok} / ${a.length} · ${r.score.toFixed(1)}%</b><b>Nota ${grade(r.score,r.cut)} · ${duration(r.at-r.start)}</b></div>
- <p>${a.length-ok-blank-skip} incorrectas · ${skip} «No sé» · ${blank} pendientes · Exigencia ${r.cut}%</p>
- ${matrix(i=>pct(a.filter(x=>cell(x)===i)))}
- <p>${topics.map((t,i)=>t+' '+pct(a.filter(x=>x.m===i))).join(' · ')}<br>${types.map((t,i)=>t+' '+pct(a.filter(x=>x.t===i))).join(' · ')}</p>
- ${weak.length?'<p>Refuerza: '+esc(weak.join(' · '))+'</p>':''}${btn('stats','Ver diagnóstico')}</section>
- ${r.list.some(q=>q.formula!=null)?'<aside>Fórmulas · '+pct(a.filter((_,i)=>r.list[i].formula!=null))+' de aciertos en '+r.list.filter(q=>q.formula!=null).length+' preguntas</aside>':''}
- <h2>Revisión</h2>${list(r.list,(q,i)=>box('<span class="'+(a[i].ok?'good':'bad')+'">'+(a[i].ok?'✓':'×')+' '+(i+1)+'. '+esc(q.f)+'</span>',`<p>${esc(q.p)}</p><p class="copy">Tu respuesta · ${esc(showValue(q,r.answers[i]))}</p>${solution(q)}${btn('study:'+chapter(q),'Estudiar · '+course[chapter(q)][0])}</div>`))}`)
+ const indices=r.rows.map((_,i)=>i)
+ const errors=indices.filter(i=>!r.rows[i].ok)
+ const correct=indices.filter(i=>r.rows[i].ok)
+ const blank=r.rows.filter(x=>x.blank).length,skip=r.rows.filter(x=>x.skip).length
+ view(`${btn('home','← Test')}<div class="read">${cap(title(r.level))}
+ <h1>${r.level>0?r.pass?'Aprobado':'Sigue practicando':'Resultados'}</h1>
+ <h2>${scopeOf(r)}</h2>
+ <section><div class="spread"><b class="big">${correct.length} / ${indices.length} · ${r.score.toFixed(1)}%</b><b>Nota ${grade(r.score,r.cut)} · ${duration(r.at-r.start)}</b></div>
+ <p>${errors.length-blank-skip} incorrectas · ${skip} «No sé» · ${blank} sin responder</p></section>
+ ${errors.length?'<h2>Preguntas para revisar</h2>'+list(errors,i=>reviewItem(r,i)):'<h2 class="good">¡Todas correctas!</h2>'}
+ ${correct.length?box('Ver respuestas correctas · '+correct.length,list(correct,i=>reviewItem(r,i))):''}
+ <div class="row">${btn('custom','Configurar otro test','primary')}${btn('home','Volver a Test')}</div></div>`)
 }
 function solution(q){return `<aside><b class="good copy">${esc(showValue(q,q.v))}</b><p class="copy">${esc(q.e)}</p><small>${esc(q.source)}</small></aside>`}
 function learn(){
@@ -4745,7 +4756,6 @@ document.addEventListener('click',event=>{
  if(el)el.dispatchEvent(new Event('input',{bubbles:true}))
  lab.ok=check(lab.q,lab.x);lab.done=true;state.practice++;save();renderLab();break}
  case 'next':if(lab.ok)guide=Math.min(3,guide+1);nextPractice(practiceMode,lab.slot);break
- case 'stats':stats();break
  case 'custom':custom();break
  case 'formulaTest':custom();$('#formulaOnly').checked=true;update();break
  case 'general':case 'clear':all('.qty').forEach(x=>x.value=a==='general'?2:0);update();break
